@@ -10,7 +10,7 @@ App web instal·lable (PWA): https://paaucoomino.github.io/kalyos/
 | --- | --- |
 | `index.html` | L'estructura de la pàgina (és curt: només carrega la resta). |
 | `css/kalyos.css` | Els estils: colors, mides i animacions. |
-| `src/` | **El codi, en 24 mòduls petits.** És on es fan els canvis. |
+| `src/` | **El codi, en 42 mòduls ordenats per temes.** És on es fan els canvis. |
 | `js/kalyos.js` | El codi que carrega el navegador. **No s'edita a mà**: es genera a partir de `src/` amb `npm run build`. |
 | `fonts/` | Les lletres Inter i Barlow Condensed (llicència SIL OFL), servides des de l'app perquè no calgui Google. |
 | `sw.js` | El *service worker*: guarda l'app al mòbil perquè funcioni sense connexió. |
@@ -20,12 +20,17 @@ App web instal·lable (PWA): https://paaucoomino.github.io/kalyos/
 
 ### Els mòduls de `src/`
 
-S'uneixen per ordre de nom (per això comencen amb un número):
+S'uneixen per ordre de nom (per això comencen amb un número) dins d'una sola funció, així que l'ordre de les funcions no importa. **Cada funció existeix una sola vegada**: per canviar una pantalla, només cal editar el seu fitxer.
 
 - `0-idiomes/` — un fitxer per llengua (ara `es.js`, castellà). Per afegir-ne una, copia'l (p. ex. `en.js`) i tradueix-ne els valors.
-- `1-base/` — utilitats (dates, formats, dades) i el **motor del pla** (ritmes, setmanes, sessió del dia, puntuacions, nutrició).
-- `2-v4.0/` a `6-v4.4/` i `8-v4.5/` — les pantalles i accions, agrupades per la versió en què es van afegir. Cada versió pot substituir funcions de les anteriors amb el mateix nom.
-- `7-idioma/motor.js` — el motor de traducció.
+- `1-base/` — utilitats (dates, formats, desar i llegir dades).
+- `2-pla/` — el **motor del pla**: constants, ritmes, generador (en dues etapes: estructura i adaptació a la persona), sessió de cada dia (pla → canvis de dia → salut), puntuacions, nutrició i salut.
+- `3-continguts/` — textos i dades: fonts científiques, assistent, receptes, formularis, pantalles informatives i entrevistes.
+- `4-ui/` — estat de la interfície, components, efectes, navegació, ginys i avisos.
+- `5-pantalles/` — un fitxer per pantalla (`avui.js`, `entrenar.js`, `menjar.js`…).
+- `6-entrevistes/` — proves amb usuaris i sincronització.
+- `7-accions/accions.js` — què fa cada botó (`data-act`), una acció per cas.
+- `8-idioma/motor.js` — el motor de traducció.
 - `9-inici.js` — esdeveniments (tocs, formularis, gestos) i arrencada.
 
 Les dades de cada persona es guarden només al seu mòbil (`localStorage`).
@@ -56,5 +61,5 @@ Les proves obren l'app en un navegador invisible i comproven:
 
 1. Fes els canvis a `src/` (o `css/`).
 2. `npm run build` i `npm test`.
-3. Canvia el número de `CACHE` a `sw.js` (per exemple, `kalyos-v47-1` → `kalyos-v47-2`) perquè els mòbils baixin la versió nova.
+3. Canvia el número de `CACHE` a `sw.js` (per exemple, `kalyos-v48-1` → `kalyos-v48-2`) perquè els mòbils baixin la versió nova.
 4. Puja els canvis a la branca `main`: GitHub Pages la publica sola en un o dos minuts.

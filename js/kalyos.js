@@ -1,7 +1,1057 @@
-/* Kalyos · lògica de l’app */
+/* Kalyos · FITXER GENERAT per tools/build.js a partir de src/. No l’editis: edita src/ i torna a executar «npm run build». */
+
+/* ═══ src/0-idiomes/es.js ═══ */
+/* Kalyos · paquet d'idioma: castellà.
+   Cada entrada és «text en català»: «text en castellà». El text català fa de clau
+   (com el sistema gettext): si una frase no hi és, es queda en català.
+   «#» dins d'una clau vol dir «qualsevol número» (per exemple, "Falten # dies").
+   Per afegir una llengua nova, copia aquest fitxer (p. ex. js/i18n/en.js), canvia «es»
+   pel codi de la llengua i tradueix els valors. */
+(function(){
+var days = { dilluns: 'lunes', dimarts: 'martes', dimecres: 'miércoles', dijous: 'jueves', divendres: 'viernes', dissabte: 'sábado', diumenge: 'domingo' };
+var months = { gener: 'enero', febrer: 'febrero', 'març': 'marzo', abril: 'abril', maig: 'mayo', juny: 'junio', juliol: 'julio', agost: 'agosto', setembre: 'septiembre', octubre: 'octubre', novembre: 'noviembre', desembre: 'diciembre' };
+var monthsShort = { 'gen.': 'ene.', 'febr.': 'feb.', 'març': 'mar.', 'abr.': 'abr.', 'maig': 'may.', 'juny': 'jun.', 'jul.': 'jul.', 'ag.': 'ago.', 'set.': 'sept.', 'oct.': 'oct.', 'nov.': 'nov.', 'des.': 'dic.' };
+var dayAbbr = { DL: 'LU', DT: 'MA', DC: 'MI', DJ: 'JU', DV: 'VI', DS: 'SÁ', DG: 'DO', Dl: 'Lu', Dt: 'Ma', Dc: 'Mi', Dj: 'Ju', Dv: 'Vi', Ds: 'Sá', Dg: 'Do' };
+function cap(x){ return x.charAt(0).toUpperCase() + x.slice(1); }
+window.KALYOS_LANG = window.KALYOS_LANG || {};
+window.KALYOS_LANG.es = {
+  code: 'es',
+  name: 'Castellano',
+  /* Frases senceres */
+  phrases: Object.assign({},
+    /* Bàsiques */
+    { 'Avui': 'Hoy', 'Entrenar': 'Entrenar', 'Menjar': 'Comer', 'Progrés': 'Progreso', 'Perfil': 'Perfil', 'El pla d’avui': 'El plan de hoy', 'Descans': 'Descanso', 'Rodatge suau': 'Rodaje suave', 'Tirada llarga': 'Tirada larga', 'Check-in del matí': 'Check-in de la mañana', 'Següent': 'Siguiente', 'Desar': 'Guardar', 'Tornar': 'Volver', 'Cancel·lar': 'Cancelar', 'Ahir': 'Ayer', 'Demà': 'Mañana', 'Esmorzar': 'Desayuno', 'Dinar': 'Comida', 'Berenar': 'Merienda', 'Sopar': 'Cena', 'Hidrats': 'Hidratos', 'Proteïnes': 'Proteínas', 'Greixos': 'Grasas', 'Recuperació': 'Recuperación', 'Son': 'Sueño', 'Esforç': 'Esfuerzo', 'Pregunta a Kalyos': 'Pregunta a Kalyos', 'Fonts ›': 'Fuentes ›', 'El teu dia': 'Tu día', 'Medalles': 'Medallas', 'Setmana': 'Semana', 'Mes': 'Mes', 'Quilòmetres': 'Kilómetros', 'Sessions': 'Sesiones', 'Els teus ritmes': 'Tus ritmos', 'Pla de cursa': 'Plan de carrera', 'Idioma i veu': 'Idioma y voz', 'Personalitzar aquesta pantalla': 'Personalizar esta pantalla', 'Pròximament': 'Próximamente', 'Començar': 'Empezar', 'Registrar': 'Registrar', 'Feta': 'Hecha', 'Com has dormit?': '¿Cómo has dormido?', 'Com de cansat et notes?': '¿Cómo de cansado te notas?', 'Com tens les cames?': '¿Cómo tienes las piernas?', 'Quin nivell d’estrès tens?': '¿Qué nivel de estrés tienes?', 'Com està el teu ànim?': '¿Cómo está tu ánimo?', 'Tens dolor o molèsties?': '¿Tienes dolor o molestias?', 'Desar el check-in': 'Guardar el check-in', 'Saltar': 'Saltar', 'Mode malaltia': 'Modo enfermedad', 'Ja estic bé': 'Ya estoy bien', 'Proposta del pla': 'Propuesta del plan', 'D’acord': 'De acuerdo', 'Ara no': 'Ahora no' },
+    /* Registre i perfil */
+    { 'Quin és el teu objectiu?': '¿Cuál es tu objetivo?', 'Com corres ara?': '¿Cómo corres ahora?', 'Quan pots entrenar?': '¿Cuándo puedes entrenar?', 'La teva salut': 'Tu salud', 'Uns últims detalls': 'Unos últimos detalles', 'Cursa en carretera': 'Carrera en asfalto', 'Cursa de muntanya': 'Carrera de montaña', 'Començar a córrer': 'Empezar a correr', 'Estar en forma': 'Estar en forma', 'Salut i benestar': 'Salud y bienestar', 'Crear el meu pla': 'Crear mi plan', 'Data de la cursa': 'Fecha de la carrera', 'Temps objectiu': 'Tiempo objetivo', 'Km per setmana ara': 'Km por semana ahora', 'Edat': 'Edad', 'Pes (kg, opcional)': 'Peso (kg, opcional)', 'Alçada (cm, opcional)': 'Altura (cm, opcional)', 'Dies per setmana': 'Días por semana', 'Dia de la tirada llarga': 'Día de la tirada larga', 'Començo': 'Empiezo', 'Intermedi': 'Intermedio', 'Avançat': 'Avanzado', 'Competició': 'Competición', 'Marca el que t’apliqui': 'Marca lo que te aplique', 'No': 'No', 'Lleu': 'Leve', 'Moderada': 'Moderada', 'Forta': 'Fuerte', 'No aplica': 'No aplica', 'Regla natural': 'Regla natural', 'Anticonceptius hormonals': 'Anticonceptivos hormonales', 'Embarassada': 'Embarazada', 'Part recent': 'Parto reciente', 'Perimenopausa': 'Perimenopausia', 'Menopausa': 'Menopausia', 'Diabetis tipus 1': 'Diabetes tipo 1', 'Diabetis tipus 2': 'Diabetes tipo 2', 'Malaltia renal': 'Enfermedad renal', 'Asma': 'Asma', 'Al·lèrgies o intoleràncies': 'Alergias o intolerancias', 'Rodatge suau amb rectes': 'Rodaje suave con rectas', 'Tirada contínua': 'Tirada continua', 'Escalfament': 'Calentamiento', 'Tornada a la calma': 'Vuelta a la calma', 'Intensitat': 'Intensidad', 'Per què': 'Por qué', 'Registra la sessió': 'Registra la sesión', 'Minuts': 'Minutos', 'Km': 'Km', 'Desar la sessió': 'Guardar la sesión', 'Començar la sessió en directe': 'Empezar la sesión en directo', 'Canviar de dia': 'Cambiar de día', 'Fer bici o natació': 'Hacer bici o natación', 'Pla de cursa': 'Plan de carrera', 'Llista de comprovació': 'Lista de comprobación', 'Notificacions': 'Notificaciones', 'Què vols fer?': '¿Qué quieres hacer?', 'Registrar la sessió': 'Registrar la sesión', 'Registrar la regla': 'Registrar la regla', 'Enviar una opinió': 'Enviar una opinión', 'Importar del rellotge (GPX o TCX)': 'Importar del reloj (GPX o TCX)', 'Com hauria de ser el plat avui': 'Cómo debería ser el plato hoy', 'Toca cada part per veure exemples.': 'Toca cada parte para ver ejemplos.', 'Llista de la compra ›': 'Lista de la compra ›', 'Calculadora de gels': 'Calculadora de geles', 'Calculadora de cafeïna': 'Calculadora de cafeína', 'Suplements i ferro': 'Suplementos y hierro', 'Dies de calor': 'Días de calor', 'Verdura i fruita': 'Verdura y fruta', 'Proteïna': 'Proteína', 'Puntuació del dia': 'Puntuación del día', 'Predicció': 'Predicción', 'Repte del mes': 'Reto del mes', 'Informe': 'Informe', 'Diari': 'Diario', 'Fites': 'Hitos', 'Pregunta del dia': 'Pregunta del día', 'Qüestionari de la setmana': 'Cuestionario de la semana', 'Mites': 'Mitos', 'Més detall': 'Más detalle', 'Què vol dir per a tu': 'Qué significa para ti', 'Escriu una pregunta': 'Escribe una pregunta', 'La cursa': 'La carrera', 'Com corres': 'Cómo corres', 'Entrenaments': 'Entrenamientos', 'Més detalls': 'Más detalles', 'Editar ›': 'Editar ›', 'Pausar el pla': 'Pausar el plan', 'Estic malalt': 'Estoy enfermo', 'Vacances': 'Vacaciones', 'Menjar i horaris': 'Comida y horarios', 'Objectiu corporal (opcional)': 'Objetivo corporal (opcional)', 'Aparença i accessibilitat': 'Apariencia y accesibilidad', 'Mode senzill': 'Modo sencillo', 'Pla de baix impacte': 'Plan de bajo impacto', 'Ja tinc el vistiplau mèdic': 'Ya tengo el visto bueno médico', 'Vistiplau mèdic': 'Visto bueno médico', 'Mode embaràs': 'Modo embarazo', 'Córrer-caminar': 'Correr-caminar', 'Entesos ›': 'Entendido ›', 'Sí': 'Sí', 'No, gràcies': 'No, gracias', 'Mode complet': 'Modo completo', 'Dubtes': 'Dudas', 'Com estàs avui': 'Cómo estás hoy', 'Atenció': 'Atención', 'Tornada després de la lesió': 'Vuelta tras la lesión', 'Ja estic recuperat ›': 'Ya estoy recuperado ›', 'Com t’has llevat? (3 preguntes)': '¿Cómo te has levantado? (3 preguntas)', 'Fer el check-in complet (8 preguntes)': 'Hacer el check-in completo (8 preguntas)', 'Com et trobes?': '¿Cómo te encuentras?', 'Molt malament': 'Muy mal', 'Malament': 'Mal', 'Normal': 'Normal', 'Bé': 'Bien', 'Molt bé': 'Muy bien', 'Cap': 'Ninguno', 'Moderat': 'Moderado', 'Fort': 'Fuerte', 'Me’n vaig anar a dormir': 'Me fui a dormir', 'Em vaig llevar': 'Me levanté', 'hores de son': 'horas de sueño', 'Check-in ràpid': 'Check-in rápido', 'Bona nit': 'Buenas noches', 'Bon dia': 'Buenos días', 'Bona tarda': 'Buenas tardes', 'Setmana': 'Semana', 'Descans (ajustat)': 'Descanso (ajustado)', 'Feta': 'Hecha', 'Sessions': 'Sesiones', 'Recuperació mitjana': 'Recuperación media', 'Compartir': 'Compartir', 'Tancar': 'Cerrar', 'Privadesa i IA': 'Privacidad e IA', 'Preguntes freqüents': 'Preguntas frecuentes', 'Qui som': 'Quiénes somos', 'Còpia de seguretat amb codi': 'Copia de seguridad con código', 'Historial de molèsties': 'Historial de molestias', 'Connectar el rellotge': 'Conectar el reloj', 'Mode entrenador': 'Modo entrenador', 'Club': 'Club' },
+    /* Resta de pantalles */
+    {
+"Estudis i consensos internacionals, sobretot de PubMed. No substitueixen un professional sanitari.": "Estudios y consensos internacionales, sobre todo de PubMed. No sustituyen a un profesional sanitario.",
+"+ Força · nivell # de # · # min": "+ Fuerza · nivel # de # · # min",
+"+ força # min": "+ fuerza # min",
+". Practica-ho a les tirades llargues.": ". Practícalo en las tiradas largas.",
+"# de # plats complets": "# de # platos completos",
+"# entrevistes guardades": "# entrevistas guardadas",
+"# si no corres": "# si no corres",
+"# de #": "# de #",
+"# · Quin és el teu objectiu?": "# · ¿Cuál es tu objetivo?",
+"# check-ins": "# check-ins",
+"# km en total": "# km en total",
+"# min · Molt suau": "# min · Muy suave",
+"# sessions · rec. #": "# sesiones · rec. #",
+"#–# km per setmana": "#–# km por semana",
+"# de # sessions fetes. Cada sessió compta.": "# de # sesiones hechas. Cada sesión cuenta.",
+"# litres cada hora": "# litros cada hora",
+"# min trotant entre sèries · #/km": "# min trotando entre series · #/km",
+"# · Com corres ara?": "# · ¿Cómo corres ahora?",
+"# plats complets": "# platos completos",
+"# km en un dia": "# km en un día",
+"# de # km": "# de # km",
+"# km per setmana · # kg": "# km por semana · # kg",
+"# preguntes": "# preguntas",
+"# · Quan pots entrenar?": "# · ¿Cuándo puedes entrenar?",
+"# × # per cama": "# × # por pierna",
+"# × # s per costat": "# × # s por lado",
+"# dies": "# días",
+"#–# mg/kg · uns # min abans": "#–# mg/kg · unos # min antes",
+"# dies per setmana": "# días por semana",
+"# setmanes seguides": "# semanas seguidas",
+"# · La teva salut": "# · Tu salud",
+"# · Opcional": "# · Opcional",
+"# · Uns últims detalls": "# · Unos últimos detalles",
+"# · Molt dur": "# · Muy duro",
+"Abans de prendre qualsevol suplement, parla amb un dietista-nutricionista o un metge. Tria productes amb certificació antidopatge si competeixes.": "Antes de tomar cualquier suplemento, habla con un dietista-nutricionista o un médico. Elige productos con certificación antidopaje si compites.",
+"Abans d’entrenar": "Antes de entrenar",
+"Abans: pa amb plàtan i un iogurt, #–# h abans": "Antes: pan con plátano y un yogur, #–# h antes",
+"Acabar": "Terminar",
+"Acabar la sessió": "Terminar la sesión",
+"Accions ràpides": "Acciones rápidas",
+"Aconseguida": "Conseguida",
+"Afegeix el cicle menstrual, les al·lèrgies i el nom quan vulguis. Ajuda a afinar el pla i el menjar.": "Añade el ciclo menstrual, las alergias y el nombre cuando quieras. Ayuda a afinar el plan y la comida.",
+"Afegeix ingredients des de les receptes de la pantalla Menjar.": "Añade ingredientes desde las recetas de la pantalla Comer.",
+"Afegir a la llista de la compra": "Añadir a la lista de la compra",
+"Afegir la setmana a la llista de la compra": "Añadir la semana a la lista de la compra",
+"Ajustar la sessió": "Ajustar la sesión",
+"Ajustos recents": "Ajustes recientes",
+"Alta": "Alta",
+"Altres": "Otros",
+"Al·lèrgies o intoleràncies": "Alergias o intolerancias",
+"Alçada (cm)": "Altura (cm)",
+"Alçada (cm, opcional)": "Altura (cm, opcional)",
+"Amagar d’Avui": "Ocultar de Hoy",
+"Amagar els números de menjar": "Ocultar los números de comida",
+"Amb el check-in: son, cansament, cames, estrès i ànim. Si indiques dolor, baixa. Toca la puntuació a Avui per veure-ho en detall.": "Con el check-in: sueño, cansancio, piernas, estrés y ánimo. Si indicas dolor, baja. Toca la puntuación en Hoy para verlo en detalle.",
+"Amb el teu pes, seria entre # i # mg. Un cafè sol en pot tenir uns # mg, però varia molt. Prova-la primer en un entrenament, mai el dia de la cursa, i evita-la a la tarda si et costa dormir.": "Con tu peso, sería entre # y # mg. Un café solo puede tener unos # mg, pero varía mucho. Pruébala primero en un entrenamiento, nunca el día de la carrera, y evítala por la tarde si te cuesta dormir.",
+"Amb la corredora de prova veuràs l’app plena de dades en un segon. Amb les teves dades, faràs el registre i veuràs el teu propi pla.": "Con la corredora de prueba verás la app llena de datos en un segundo. Con tus datos, harás el registro y verás tu propio plan.",
+"Amb una dieta variada no solen caldre suplements.": "Con una dieta variada no suelen hacer falta suplementos.",
+"Anterior": "Anterior",
+"Anticonceptius hormonals": "Anticonceptivos hormonales",
+"Aparença i accessibilitat": "Apariencia y accesibilidad",
+"Aquesta resposta no és correcta": "Esta respuesta no es correcta",
+"Aquesta setmana": "Esta semana",
+"Aquesta setmana: # km, fase construcció.": "Esta semana: # km, fase de construcción.",
+"Aquí no es compten calories: només mirem que cada plat tingui el que necessites per entrenar i recuperar-te.": "Aquí no se cuentan calorías: solo miramos que cada plato tenga lo que necesitas para entrenar y recuperarte.",
+"Ara": "Ahora",
+"Ara no": "Ahora no",
+"Arròs amb pollastre i verdures": "Arroz con pollo y verduras",
+"Arròs, pasta o cuscús": "Arroz, pasta o cuscús",
+"Pa (amb tomàquet!)": "Pan (¡con tomate!)",
+"Patata o moniato": "Patata o boniato",
+"Llegums": "Legumbres",
+"Fruita": "Fruta",
+"Amanida": "Ensalada",
+"Verdures de temporada": "Verduras de temporada",
+"Escalivada": "Escalivada",
+"Bròquil o espinacs": "Brócoli o espinacas",
+"Artrosi, osteoporosi o problemes d’ossos o articulacions": "Artrosis, osteoporosis o problemas de huesos o articulaciones",
+"Asma": "Asma",
+"Avançat": "Avanzado",
+"Avui": "Hoy",
+"Avui hi ha sèries: el que menges abans hi compta.": "Hoy hay series: lo que comes antes cuenta.",
+"Avui m’ha vingut la regla": "Hoy me ha venido la regla",
+"Avui tens «# × # m». Pa amb plàtan i un iogurt #–# h abans et deixa marge per digerir-ho.": "Hoy tienes «# × # m». Pan con plátano y un yogur #–# h antes te deja margen para digerirlo.",
+"Avui, una mica més de pa, arròs, pasta o fruita que un dia suau, sobretot abans i després de la sessió.": "Hoy, un poco más de pan, arroz, pasta o fruta que un día suave, sobre todo antes y después de la sesión.",
+"Valors orientatius per a esportistes sans; no substitueixen un dietista-nutricionista.": "Valores orientativos para deportistas sanos; no sustituyen a un dietista-nutricionista.",
+"Avui: # × # m": "Hoy: # × # m",
+"Baix": "Bajo",
+"Baixa": "Baja",
+"Basat en les recomanacions de #–# g/h fins a # h i fins a # g/h en esforços més llargs.": "Basado en las recomendaciones de #–# g/h hasta # h y hasta # g/h en esfuerzos más largos.",
+"Base": "Base",
+"Base aeròbica amb poc desgast": "Base aeróbica con poco desgaste",
+"Bastant": "Bastante",
+"Berenar": "Merienda",
+"Bessons amb una cama": "Gemelos a una pierna",
+"Bessó": "Gemelo",
+"Bessó o tíbia": "Gemelo o tibia",
+"Beu segons la set i pesa’t abans i després de les sessions llargues: perdre més d’un # % del pes en suor pot empitjorar el rendiment. A les sessions de més d’una hora amb calor, afegeix sal (beguda esportiva). Entrena a primera hora.": "Bebe según la sed y pésate antes y después de las sesiones largas: perder más de un # % del peso en sudor puede empeorar el rendimiento. En las sesiones de más de una hora con calor, añade sal (bebida deportiva). Entrena a primera hora.",
+"Bicarbonat sòdic": "Bicarbonato sódico",
+"Bol de quinoa, mongetes i alvocat": "Bol de quinoa, alubias y aguacate",
+"Bona": "Buena",
+"Bull l’arròs. Salta el pollastre a daus amb les verdures i barreja-ho.": "Hierve el arroz. Saltea el pollo en dados con las verduras y mézclalo.",
+"Busquem CTO": "Buscamos CTO",
+"Busquem soci/a": "Buscamos socio/a",
+"Bé": "Bien",
+"Cada consell porta el nivell d’evidència i les fonts, revisades per dietistes-nutricionistes i científics de l’esport.": "Cada consejo lleva el nivel de evidencia y las fuentes, revisadas por dietistas-nutricionistas y científicos del deporte.",
+"Cafeïna": "Cafeína",
+"Cal córrer cada dia per millorar.": "Hay que correr cada día para mejorar.",
+"Cal menjar hidrats abans de les sèries?": "¿Hay que comer hidratos antes de las series?",
+"Cal menjar hidrats abans?": "¿Hay que comer hidratos antes?",
+"Calculadora de cafeïna": "Calculadora de cafeína",
+"Calculadora de gels": "Calculadora de geles",
+"Calcular": "Calcular",
+"Calculats a partir del teu objectiu amb la fórmula de Riegel. Ritmes en min/km.": "Calculados a partir de tu objetivo con la fórmula de Riegel. Ritmos en min/km.",
+"Cames": "Piernas",
+"Cancel·lar": "Cancelar",
+"Cansament": "Cansancio",
+"Canvia verds i vermells per blaus i taronges": "Cambia verdes y rojos por azules y naranjas",
+"Canviar de dia": "Cambiar de día",
+"Cap": "Ninguno",
+"Cap condició indicada": "Ninguna condición indicada",
+"Cap molèstia registrada. Que duri!": "Ninguna molestia registrada. ¡Que dure!",
+"Carregades": "Cargadas",
+"Castellano": "Castellano",
+"Català": "Català",
+"Check-in del matí": "Check-in de la mañana",
+"Check-in ràpid": "Check-in rápido",
+"Cicle": "Ciclo",
+"Cicle · dia # ›": "Ciclo · día # ›",
+"Científic/a de l’esport": "Científico/a del deporte",
+"Cigrons amb bacallà i espinacs": "Garbanzos con bacalao y espinacas",
+"Cigrons amb espinacs i ou dur": "Garbanzos con espinacas y huevo duro",
+"Ciència que pots comprovar.": "Ciencia que puedes comprobar.",
+"Cofundador/a tècnic/a": "Cofundador/a técnico/a",
+"Colors per a daltonisme": "Colores para daltonismo",
+"Com afecta la menopausa a l’entrenament?": "¿Cómo afecta la menopausia al entrenamiento?",
+"Com arribaràs a la sortida i a quina hora": "Cómo llegarás a la salida y a qué hora",
+"Com començo a córrer des de zero?": "¿Cómo empiezo a correr desde cero?",
+"Com corres": "Cómo corres",
+"Com corro quan fa calor?": "¿Cómo corro cuando hace calor?",
+"Com de cansat et notes?": "¿Cómo de cansado te notas?",
+"Com es calcula": "Cómo se calcula",
+"Com es calcula la puntuació del dia?": "¿Cómo se calcula la puntuación del día?",
+"Com està el teu ànim?": "¿Cómo está tu ánimo?",
+"Com et dius? (opcional)": "¿Cómo te llamas? (opcional)",
+"Com et trobes avui?": "¿Cómo te encuentras hoy?",
+"Com et trobes avui? El pla s’adapta als teus símptomes, no a la fase.": "¿Cómo te encuentras hoy? El plan se adapta a tus síntomas, no a la fase.",
+"Com funciona l’assistent": "Cómo funciona el asistente",
+"Com funciona l’assistent ›": "Cómo funciona el asistente ›",
+"Com ha anat el dia? Què has notat?": "¿Cómo ha ido el día? ¿Qué has notado?",
+"Com has dormit?": "¿Cómo has dormido?",
+"Com hauria de ser el plat avui": "Cómo debería ser el plato hoy",
+"Com he de descansar abans de la cursa?": "¿Cómo debo descansar antes de la carrera?",
+"Com preparo una cursa de muntanya?": "¿Cómo preparo una carrera de montaña?",
+"Com tens les cames?": "¿Cómo tienes las piernas?",
+"Com t’has trobat?": "¿Cómo te has encontrado?",
+"Començar": "Empezar",
+"Començar a córrer": "Empezar a correr",
+"Començar amb les meves dades": "Empezar con mis datos",
+"Començar amb una corredora de prova": "Empezar con una corredora de prueba",
+"Començar la sessió en directe": "Empezar la sesión en directo",
+"Començar una entrevista": "Empezar una entrevista",
+"Començar-ne una": "Empezar una",
+"Començo": "Empiezo",
+"Comitè científic": "Comité científico",
+"Comparació (períodes de # setmanes)": "Comparación (periodos de # semanas)",
+"Comparteix el pla amb el teu entrenador o dietista i rep els seus comentaris.": "Comparte el plan con tu entrenador o dietista y recibe sus comentarios.",
+"Compartir el progrés": "Compartir el progreso",
+"Compartir la setmana": "Compartir la semana",
+"Competició": "Competición",
+"Completa el teu perfil": "Completa tu perfil",
+"Completar": "Completar",
+"Comunitat i clubs": "Comunidad y clubes",
+"Confiança baixa · basada en # sessions de qualitat": "Confianza baja · basada en # sesiones de calidad",
+"Connexió amb el rellotge": "Conexión con el reloj",
+"Consell del dia": "Consejo del día",
+"Consell: La cafeïna funciona a #–# mg per kg de pes, uns # minuts abans. Prova-la sempre en un entrenament.": "Consejo: La cafeína funciona a #–# mg por kg de peso, unos # minutos antes. Pruébala siempre en un entrenamiento.",
+"Construcció": "Construcción",
+"Construeix resistència": "Construye resistencia",
+"Constància": "Constancia",
+"Consultes amb professionals col·legiats que veuen el teu pla.": "Consultas con profesionales colegiados que ven tu plan.",
+"Copia aquest codi i guarda’l. Per recuperar les dades en un altre mòbil, enganxa’l a sota.": "Copia este código y guárdalo. Para recuperar los datos en otro móvil, pégalo abajo.",
+"Copiar": "Copiar",
+"Copiar el codi": "Copiar el código",
+"Copiar l’informe": "Copiar el informe",
+"Corres els rodatges suaus # s/km més ràpid que fa # setmanes amb el mateix esforç.": "Corres los rodajes suaves # s/km más rápido que hace # semanas con el mismo esfuerzo.",
+"Creatina": "Creatina",
+"Cuixa": "Muslo",
+"Cursa acabada": "Carrera terminada",
+"Cursa de muntanya": "Carrera de montaña",
+"Cursa en carretera": "Carrera en asfalto",
+"Cursa en directe al rellotge": "Carrera en directo en el reloj",
+"Càrrega dels últims # dies": "Carga de los últimos # días",
+"Càrrega d’hidrats · #–# dies abans": "Carga de hidratos · #–# días antes",
+"Càrrega estable respecte a les últimes setmanes. És una guia orientativa: la ciència no ha trobat un llindar exacte de risc.": "Carga estable respecto a las últimas semanas. Es una guía orientativa: la ciencia no ha encontrado un umbral exacto de riesgo.",
+"Càrrega relativa": "Carga relativa",
+"Còpia de seguretat": "Copia de seguridad",
+"Còpia de seguretat amb codi": "Copia de seguridad con código",
+"Data de la cursa": "Fecha de la carrera",
+"De # àpats registrats. Continua així.": "De # comidas registradas. Sigue así.",
+"De mitjana, el rendiment només baixa una mica (un efecte trivial) a l’inici de la fase fol·licular, i la variació entre dones és molt gran. Per això Kalyos no canvia el pla segons la fase, sinó segons com et trobes cada dia.": "De media, el rendimiento solo baja un poco (un efecto trivial) al inicio de la fase folicular, y la variación entre mujeres es muy grande. Por eso Kalyos no cambia el plan según la fase, sino según cómo te encuentras cada día.",
+"De mitjana, molt poc: una metaanàlisi va trobar un efecte trivial a l’inici de la fase fol·licular i una gran variació entre dones.": "De media, muy poco: un metaanálisis encontró un efecto trivial al inicio de la fase folicular y una gran variación entre mujeres.",
+"Demostració": "Demostración",
+"Demostració · Sortir": "Demostración · Salir",
+"Demostració: la Laia prepara una mitja marató.": "Demostración: Laia prepara una media maratón.",
+"Demà": "Mañana",
+"Demà ›": "Mañana ›",
+"Des de": "Desde",
+"Desar": "Guardar",
+"Desar com a feta": "Guardar como hecha",
+"Desar el check-in": "Guardar el check-in",
+"Desar i recalcular el pla": "Guardar y recalcular el plan",
+"Descans": "Descanso",
+"Descarregar-les, copiar-ne una còpia de seguretat, importar-les en un altre mòbil o esborrar-les quan vulguis, des del perfil.": "Descargarlos, hacer una copia de seguridad, importarlos en otro móvil o borrarlos cuando quieras, desde el perfil.",
+"Desnivell positiu (m)": "Desnivel positivo (m)",
+"Després d’entrenar": "Después de entrenar",
+"Després:": "Después:",
+"Dia": "Día",
+"Dia # de #, Fase fol·licular": "Día # de #, Fase folicular",
+"Dia anterior": "Día anterior",
+"Dia de descans": "Día de descanso",
+"Dia de la tirada llarga": "Día de la tirada larga",
+"Dia de qualitat · més hidrats": "Día de calidad · más hidratos",
+"Dia següent": "Día siguiente",
+"Dia suau": "Día suave",
+"Diabetis tipus #": "Diabetes tipo #",
+"Diari": "Diario",
+"Dies amb entrenament de les últimes # setmanes": "Días con entrenamiento de las últimas # semanas",
+"Dies de calor": "Días de calor",
+"Dies per setmana": "Días por semana",
+"Dietista-nutricionista a l’app": "Dietista-nutricionista en la app",
+"Dietistes, fisioterapeutes i metges de l’esport": "Dietistas, fisioterapeutas y médicos del deporte",
+"Dinar": "Comida",
+"Dinars i sopars segons cada entrenament, amb la llista de la compra.": "Comidas y cenas según cada entrenamiento, con la lista de la compra.",
+"Distància (km)": "Distancia (km)",
+"Dolenta": "Mala",
+"Dolor": "Dolor",
+"Dolor al pit, marejos o desmais fent esport": "Dolor en el pecho, mareos o desmayos haciendo deporte",
+"Dona": "Mujer",
+"Dorsal i imperdibles": "Dorsal e imperdibles",
+"Durada (dies)": "Duración (días)",
+"Durada prevista (minuts)": "Duración prevista (minutos)",
+"Durant aquests dies el pla queda en pausa.": "Durante estos días el plan queda en pausa.",
+"Edat": "Edad",
+"Edat, sexe i alçada": "Edad, sexo y altura",
+"Editar ›": "Editar ›",
+"El castellà encara és parcial en aquest prototip.": "El castellano ya está disponible en las pantallas principales.",
+"El cicle menstrual afecta el rendiment?": "¿El ciclo menstrual afecta al rendimiento?",
+"El pes i l’alçada només serveixen per calcular hidrats i proteïnes. Si no els poses, et mostrarem el plat sense números.": "El peso y la altura solo sirven para calcular hidratos y proteínas. Si no los pones, te mostraremos el plato sin números.",
+"El pla d’avui": "El plan de hoy",
+"El que has respost": "Lo que has respondido",
+"El ritme objectiu i els avisos per als gels, al canell.": "El ritmo objetivo y los avisos para los geles, en la muñeca.",
+"El temps és opcional. Si el deixes buit, l’estimem pel teu nivell.": "El tiempo es opcional. Si lo dejas vacío, lo estimamos por tu nivel.",
+"El teu any corrent": "Tu año corriendo",
+"El teu dia": "Tu día",
+"El teu objectiu és #: et convé practicar la ingesta a les tirades llargues.": "Tu objetivo es #: te conviene practicar la ingesta en las tiradas largas.",
+"El teu pla s’ha adaptat": "Tu plan se ha adaptado",
+"Els banys de gel ajuden a recuperar?": "¿Los baños de hielo ayudan a recuperar?",
+"Els dies marcats amb «+ força» tens una rutina de # minuts. Estirar pot ser agradable, però no és la clau per evitar lesions.": "Los días marcados con «+ fuerza» tienes una rutina de # minutos. Estirar puede ser agradable, pero no es la clave para evitar lesiones.",
+"Els estiraments eviten les lesions.": "Los estiramientos evitan las lesiones.",
+"Els gels em fan mal de panxa. Què faig?": "Los geles me sientan mal al estómago. ¿Qué hago?",
+"Els hidrats engreixen.": "Los hidratos engordan.",
+"Els teus ritmes": "Tus ritmos",
+"Em vaig llevar": "Me levanté",
+"Embarassada": "Embarazada",
+"En aquest prototip només es guarden al teu mòbil. Pots esborrar-les quan vulguis.": "En este prototipo solo se guardan en tu móvil. Puedes borrarlos cuando quieras.",
+"En aquest prototip, tot es guarda només al teu mòbil. A l’app final, les dades de salut (son, dolor, cicle) es xifraran i mai es vendran ni es faran servir per a publicitat.": "En este prototipo, todo se guarda solo en tu móvil. En la app final, los datos de salud (sueño, dolor, ciclo) se cifrarán y nunca se venderán ni se usarán para publicidad.",
+"En esforços de menys d’una hora n’hi ha prou amb aigua.": "En esfuerzos de menos de una hora basta con agua.",
+"En les #–# hores següents, combina hidrats per reomplir el glucogen i una ració de proteïna (uns # g per kg de pes, o #–# g) per a la reparació muscular.": "En las #–# horas siguientes, combina hidratos para rellenar el glucógeno y una ración de proteína (unos # g por kg de peso, o #–# g) para la reparación muscular.",
+"En sessions intenses, arribar amb els dipòsits de glucogen plens ajuda a mantenir el ritme a les últimes sèries. Un àpat ric en hidrats #–# hores abans és la pauta més estudiada.": "En sesiones intensas, llegar con los depósitos de glucógeno llenos ayuda a mantener el ritmo en las últimas series. Una comida rica en hidratos #–# horas antes es la pauta más estudiada.",
+"Encara no hi ha entrevistes guardades.": "Todavía no hay entrevistas guardadas.",
+"Encara no n’has fet cap. Les respostes es guarden en aquest mòbil.": "Todavía no has hecho ninguna. Las respuestas se guardan en este móvil.",
+"Enganxa aquí el codi": "Pega aquí el código",
+"Enquesta": "Encuesta",
+"Entre # i # hores, #–# g d’hidrats per hora. En esforços més llargs, fins a # g per hora combinant glucosa i fructosa, sempre provat abans en entrenaments.": "Entre # y # horas, #–# g de hidratos por hora. En esfuerzos más largos, hasta # g por hora combinando glucosa y fructosa, siempre probado antes en entrenamientos.",
+"Entrenament": "Entrenamiento",
+"Entrenaments": "Entrenamientos",
+"Entrenar": "Entrenar",
+"Entreno a les": "Entreno a las",
+"Entreno a primera hora": "Entreno a primera hora",
+"Entrepà petit i fruita": "Bocadillo pequeño y fruta",
+"Entrevista en curs · Toca per acabar": "Entrevista en curso · Toca para terminar",
+"Entrevistes amb corredors": "Entrevistas con corredores",
+"Enviar": "Enviar",
+"Enviar una opinió": "Enviar una opinión",
+"Envia’l per missatge o correu. No conté dades del cicle.": "Envíalo por mensaje o correo. No contiene datos del ciclo.",
+"Equivalent aproximat: #–# cafès espresso (uns # mg cadascun, varia molt). Prova-ho primer en un entrenament i evita-la a la tarda si et costa dormir.": "Equivalente aproximado: #–# cafés expreso (unos # mg cada uno, varía mucho). Pruébalo primero en un entrenamiento y evítala por la tarde si te cuesta dormir.",
+"Escalfament": "Calentamiento",
+"Escalfament suau": "Calentamiento suave",
+"Escriu una pregunta": "Escribe una pregunta",
+"Esforç": "Esfuerzo",
+"Esforç percebut de # a #": "Esfuerzo percibido de # a #",
+"Esforç percebut:": "Esfuerzo percibido:",
+"Esmorzar": "Desayuno",
+"Esmorzar conegut, ric en hidrats i amb poca fibra, unes # hores abans: pa amb plàtan i un iogurt. Prova’l abans en una tirada llarga.": "Desayuno conocido, rico en hidratos y con poca fibra, unas # horas antes: pan con plátano y un yogur. Pruébalo antes en una tirada larga.",
+"Esmorzar decidit i provat": "Desayuno decidido y probado",
+"Específic": "Específico",
+"Esquat búlgar": "Sentadilla búlgara",
+"Esquena": "Espalda",
+"Estar en forma": "Estar en forma",
+"Estic malalt": "Estoy enfermo",
+"Estirar prevé lesions?": "¿Estirar previene lesiones?",
+"Estàs veient les dades d’una corredora fictícia. El que canviïs aquí no afecta les teves dades.": "Estás viendo los datos de una corredora ficticia. Lo que cambies aquí no afecta a tus datos.",
+"Et diem cap on anar segons l’entrenament del dia. I si ho prefereixes, sense cap número.": "Te decimos hacia dónde ir según el entrenamiento del día. Y si lo prefieres, sin ningún número.",
+"Et farem un pla de # setmanes, sense cursa, que es renova sol quan s’acaba.": "Te haremos un plan de # semanas, sin carrera, que se renueva solo cuando termina.",
+"Evidència alta": "Evidencia alta",
+"Evidència baixa": "Evidencia baja",
+"Evidència moderada": "Evidencia moderada",
+"Evita posar dues sessions dures seguides.": "Evita poner dos sesiones duras seguidas.",
+"Exemples per al plat": "Ejemplos para el plato",
+"Fa més de # mesos que no tinc la regla": "Hace más de # meses que no tengo la regla",
+"Fa un any": "Hace un año",
+"Fa un mes": "Hace un mes",
+"Fals. El descans és quan el cos s’adapta.": "Falso. El descanso es cuando el cuerpo se adapta.",
+"Fals. Els corredors en necessiten #–# g/kg per recuperar-se.": "Falso. Los corredores necesitan #–# g/kg para recuperarse.",
+"Fals. La força és el que té més evidència per prevenir lesions.": "Falso. La fuerza es lo que tiene más evidencia para prevenir lesiones.",
+"Fals. La suor depèn sobretot de la calor i de cada persona.": "Falso. El sudor depende sobre todo del calor y de cada persona.",
+"Fals. Pot ser un senyal de poca energia. Consulta un professional.": "Falso. Puede ser una señal de poca energía. Consulta a un profesional.",
+"Fals. Són el combustible principal de les sessions intenses. El que compta és el total del dia.": "Falso. Son el combustible principal de las sesiones intensas. Lo que cuenta es el total del día.",
+"Falten # dies": "Faltan # días",
+"Fase fol·licular": "Fase folicular",
+"Fase: Construcció. Sessió clau: # × # m.": "Fase: Construcción. Sesión clave: # × # m.",
+"Fer el check-in complet (# preguntes)": "Hacer el check-in completo (# preguntas)",
+"Fer la força guiada": "Hacer la fuerza guiada",
+"Fer un test de nivell ›": "Hacer un test de nivel ›",
+"Ferro": "Hierro",
+"Fes una còpia de seguretat": "Haz una copia de seguridad",
+"Feta": "Hecha",
+"Fideuà de verdures amb allioli lleuger": "Fideuá de verduras con alioli ligero",
+"Fins a": "Hasta",
+"Fites": "Hitos",
+"Flocs de civada amb fruita": "Copos de avena con fruta",
+"Font ›": "Fuente ›",
+"Fonts d’aquestes quantitats ›": "Fuentes de estas cantidades ›",
+"Fonts ›": "Fuentes ›",
+"Fort": "Fuerte",
+"Forta": "Fuerte",
+"Força": "Fuerza",
+"Força guiada amb vídeos": "Fuerza guiada con vídeos",
+"Fresques": "Frescas",
+"Fruita i un grapat de fruits secs": "Fruta y un puñado de frutos secos",
+"Fruits secs": "Frutos secos",
+"Fundador · Nutrició Humana i Dietètica": "Fundador · Nutrición Humana y Dietética",
+"Garmin, Apple Salut, Strava i Coros: sessions automàtiques i recuperació amb la variabilitat cardíaca.": "Garmin, Apple Salud, Strava y Coros: sesiones automáticas y recuperación con la variabilidad cardiaca.",
+"Gels o menjar per a la cursa, provats abans": "Geles o comida para la carrera, probados antes",
+"Genoll": "Rodilla",
+"Gens": "Nada",
+"Gira les targetes": "Gira las tarjetas",
+"Gluten": "Gluten",
+"Gran": "Grande",
+"Greix saludable": "Grasa saludable",
+"Greixos · ~# g/kg": "Grasas · ~# g/kg",
+"Grups del teu club i reptes de constància, mai de pes ni de calories.": "Grupos de tu club y retos de constancia, nunca de peso ni de calorías.",
+"Gràcies per ajudar-nos": "Gracias por ayudarnos",
+"Has dormit # h i tens les cames fresques.": "Has dormido # h y tienes las piernas frescas.",
+"He de menjar durant la cursa?": "¿Tengo que comer durante la carrera?",
+"He de prendre ferro?": "¿Tengo que tomar hierro?",
+"Hi estic d’acord": "Estoy de acuerdo",
+"Hidrats": "Hidratos",
+"Hidrats · # g/kg": "Hidratos · # g/kg",
+"Historial de molèsties": "Historial de molestias",
+"Home": "Hombre",
+"Hora de prendre hidrats: #–# g (un gel o uns dàtils) i aigua.": "Hora de tomar hidratos: #–# g (un gel o unos dátiles) y agua.",
+"Hora de sortida i esmorzar": "Hora de salida y desayuno",
+"Hores de son": "Horas de sueño",
+"I la cafeïna?": "¿Y la cafeína?",
+"Idees per avui · menys de # min": "Ideas para hoy · menos de # min",
+"Idioma i veu": "Idioma y voz",
+"Importar": "Importar",
+"Importar del rellotge (GPX o TCX)": "Importar del reloj (GPX o TCX)",
+"Importar un codi": "Importar un código",
+"Informe": "Informe",
+"Informe per al teu entrenador o dietista": "Informe para tu entrenador o dietista",
+"Ingredients": "Ingredientes",
+"Inici": "Inicio",
+"Inici del pla": "Inicio del plan",
+"Intensitat": "Intensidad",
+"Intermedi": "Intermedio",
+"Iogurt amb flocs de civada i fruita": "Yogur con copos de avena y fruta",
+"Iogurt amb fruita i fruits secs": "Yogur con fruta y frutos secos",
+"Iogurt o fruita": "Yogur o fruta",
+"Kalyos està en fase de proves. Durant uns minuts faràs servir l’app com vulguis i al final et farem # preguntes curtes.": "Kalyos está en fase de pruebas. Durante unos minutos usarás la app como quieras y al final te haremos # preguntas cortas.",
+"Kalyos no diagnostica ni tracta malalties. Davant de dolor persistent o qualsevol dubte de salut, consulta un professional.": "Kalyos no diagnostica ni trata enfermedades. Ante un dolor persistente o cualquier duda de salud, consulta a un profesional.",
+"Kalyos no és un producte sanitari. Si marques alguna opció, et donarem un pla més prudent i et recomanarem parlar amb un professional.": "Kalyos no es un producto sanitario. Si marcas alguna opción, te daremos un plan más prudente y te recomendaremos hablar con un profesional.",
+"Kalyos substitueix un dietista o un entrenador?": "¿Kalyos sustituye a un dietista o a un entrenador?",
+"Kalyos uneix el pla de cursa, el que menges i com descanses, i ho ajusta cada dia segons com et trobes.": "Kalyos une el plan de carrera, lo que comes y cómo descansas, y lo ajusta cada día según cómo te encuentras.",
+"Kalyos és una app de benestar, no un producte sanitari.": "Kalyos es una app de bienestar, no un producto sanitario.",
+"Km de la setmana": "Km de la semana",
+"Km fets": "Km hechos",
+"Km i recuperació per setmana": "Km y recuperación por semana",
+"Km per setmana ara": "Km por semana ahora",
+"Km setmana": "Km semana",
+"La cafeïna funciona a #–# mg per kg de pes, uns # minuts abans. Prova-la sempre en un entrenament.": "La cafeína funciona a #–# mg por kg de peso, unos # minutos antes. Pruébala siempre en un entrenamiento.",
+"La constància és el que més pesa": "La constancia es lo que más pesa",
+"La cursa": "La carrera",
+"La distància de la mitja": "La distancia de la media",
+"La més llarga: # km": "La más larga: # km",
+"La nit d’abans": "La noche antes",
+"La nostra idea": "Nuestra idea",
+"La proteïna només cal si fas peses.": "La proteína solo hace falta si haces pesas.",
+"La puntuació combina un qüestionari de benestar, com els que es fan servir en esport, amb el son. La càrrega es mesura amb minuts × esforç percebut, un mètode validat.": "La puntuación combina un cuestionario de bienestar, como los que se usan en el deporte, con el sueño. La carga se mide con minutos × esfuerzo percibido, un método validado.",
+"La recuperació es calcula amb les teves respostes, com fan els qüestionaris de benestar en esport. A l’app final s’hi afegirà la variabilitat cardíaca del rellotge.": "La recuperación se calcula con tus respuestas, como hacen los cuestionarios de bienestar en el deporte. En la app final se añadirá la variabilidad cardiaca del reloj.",
+"La setmana que ve": "La semana que viene",
+"La teva salut": "Tu salud",
+"La vull primer": "La quiero primero",
+"Lactis": "Lácteos",
+"Les dades es guarden només en aquest mòbil": "Los datos se guardan solo en este móvil",
+"Les dades només són en aquest mòbil. Copia el codi i guarda’l.": "Los datos solo están en este móvil. Copia el código y guárdalo.",
+"Les dades són segures?": "¿Los datos son seguros?",
+"Les dones han d’entrenar diferent?": "¿Las mujeres deben entrenar diferente?",
+"Les dosis eficaces són de # a # mg per kg de pes, uns # minuts abans. Dosis més altes (# mg/kg) donen més efectes secundaris i no més benefici.": "Las dosis eficaces son de # a # mg por kg de peso, unos # minutos antes. Dosis más altas (# mg/kg) dan más efectos secundarios y no más beneficio.",
+"Les respostes a les # preguntes": "Las respuestas a las # preguntas",
+"Les respostes surten d’una biblioteca de textos basats en estudis científics (sobretot de PubMed). L’assistent no s’inventa res: si no té resposta verificada, t’ho diu. Cada resposta mostra el nivell d’evidència i les fonts.": "Las respuestas salen de una biblioteca de textos basados en estudios científicos (sobre todo de PubMed). El asistente no se inventa nada: si no tiene respuesta verificada, te lo dice. Cada respuesta muestra el nivel de evidencia y las fuentes.",
+"Les sabatilles amb placa de carboni ajuden?": "¿Las zapatillas con placa de carbono ayudan?",
+"Les sèries a ritme de #K milloren el consum màxim d’oxigen. Combinades amb molt volum suau (entrenament polaritzat), donen més millores que entrenar sempre a ritme mitjà.": "Las series a ritmo de #K mejoran el consumo máximo de oxígeno. Combinadas con mucho volumen suave (entrenamiento polarizado), dan más mejoras que entrenar siempre a ritmo medio.",
+"Les teves dades": "Tus datos",
+"Les teves notes": "Tus notas",
+"Llenties amb arròs i verdura": "Lentejas con arroz y verdura",
+"Llest per a la sessió d’avui": "Listo para la sesión de hoy",
+"Lleu": "Leve",
+"Llevar-se abans de les # cinc dies": "Levantarse antes de las # cinco días",
+"Llindar (tempo)": "Umbral (tempo)",
+"Llista de comprovació": "Lista de comprobación",
+"Llista de la compra": "Lista de la compra",
+"Llista de la compra ›": "Lista de la compra ›",
+"Lluç al forn amb patata i verdures": "Merluza al horno con patata y verduras",
+"L’alcohol afecta la recuperació?": "¿El alcohol afecta a la recuperación?",
+"L’anell d’esforç mostra la càrrega de la sessió d’avui (minuts × esforç percebut) i no compta a la puntuació.": "El anillo de esfuerzo muestra la carga de la sesión de hoy (minutos × esfuerzo percibido) y no cuenta en la puntuación.",
+"L’endemà Kalyos et pregunta què vols fer: moure-la a un dia lliure o deixar-la estar.": "Al día siguiente Kalyos te pregunta qué quieres hacer: moverla a un día libre o dejarla.",
+"L’objectiu": "El objetivo",
+"MARATÓ": "MARATÓN",
+"MITJA": "MEDIA",
+"Mai durant la sessió": "Nunca durante la sesión",
+"Mal son": "Mal sueño",
+"Malaltia renal": "Enfermedad renal",
+"Malament": "Mal",
+"Maluc": "Cadera",
+"Marca el que t’apliqui": "Marca lo que te aplique",
+"Marca els símptomes a la pantalla Avui i ajustarem la sessió si cal.": "Marca los síntomas en la pantalla Hoy y ajustaremos la sesión si hace falta.",
+"Material": "Material",
+"Matiner": "Madrugador",
+"Arròs": "Arroz",
+"Pit de pollastre": "Pechuga de pollo",
+"Pebrot i carbassó": "Pimiento y calabacín",
+"Llenties cuites": "Lentejas cocidas",
+"Ceba i pastanaga": "Cebolla y zanahoria",
+"Oli d’oliva": "Aceite de oliva",
+"Menjar": "Comer",
+"Menjar i horaris": "Comida y horarios",
+"Menjar per rendir, sense comptar calories.": "Comer para rendir, sin contar calorías.",
+"Menopausa": "Menopausia",
+"Menys d’# h: n’hi ha prou amb aigua.": "Menos de # h: basta con agua.",
+"Menys pantalles i lletra més gran": "Menos pantallas y letra más grande",
+"Menú de la setmana": "Menú de la semana",
+"Menú orientatiu per a esportistes sans, adaptat a la teva dieta i al·lèrgies. No substitueix un dietista-nutricionista.": "Menú orientativo para deportistas sanos, adaptado a tu dieta y alergias. No sustituye a un dietista-nutricionista.",
+"Mes": "Mes",
+"Me’n vaig anar a dormir": "Me fui a dormir",
+"Mida del text": "Tamaño del texto",
+"Millora el rendiment de resistència a #–# mg/kg uns # minuts abans. Prova-la abans en entrenaments.": "Mejora el rendimiento de resistencia a #–# mg/kg unos # minutos antes. Pruébala antes en entrenamientos.",
+"Millora el rendiment en esforços de resistència en la majoria d’estudis.": "Mejora el rendimiento en esfuerzos de resistencia en la mayoría de estudios.",
+"Millora la velocitat": "Mejora la velocidad",
+"Minuts": "Minutos",
+"Mite #": "Mito #",
+"Mite o realitat?": "¿Mito o realidad?",
+"Mites": "Mitos",
+"Mitja marató": "Media maratón",
+"Mitjana": "Media",
+"Mode entrenador": "Modo entrenador",
+"Mode entrevista": "Modo entrevista",
+"Mode senzill": "Modo sencillo",
+"Moderada": "Moderada",
+"Moderat": "Moderado",
+"Molt": "Mucho",
+"Molt bona": "Muy buena",
+"Molt bé": "Muy bien",
+"Molt carregades": "Muy cargadas",
+"Molt dolenta": "Muy mala",
+"Molt suau": "Muy suave",
+"Molèsties": "Molestias",
+"Màxim": "Máximo",
+"Més detall": "Más detalle",
+"Més detalls": "Más detalles",
+"Navegació principal": "Navegación principal",
+"Necessito un rellotge?": "¿Necesito un reloj?",
+"Nitrats (suc de remolatxa)": "Nitratos (zumo de remolacha)",
+"No": "No",
+"No aplica": "No aplica",
+"No guardem el teu nom ni res que t’identifiqui. Si fas servir les teves dades, s’esborren en acabar. Les respostes es queden en aquest mòbil i només les farà servir l’equip de Kalyos per millorar l’app. Pots parar quan vulguis.": "No guardamos tu nombre ni nada que te identifique. Si usas tus datos, se borran al terminar. Las respuestas se quedan en este móvil y solo las usará el equipo de Kalyos para mejorar la app. Puedes parar cuando quieras.",
+"No hi ha cap entrevista en curs.": "No hay ninguna entrevista en curso.",
+"No l’he pogut fer": "No la he podido hacer",
+"No és un mite.": "No es un mito.",
+"No és un producte sanitari": "No es un producto sanitario",
+"No. Kalyos funciona amb el que li expliques. El rellotge serà un extra.": "No. Kalyos funciona con lo que le cuentas. El reloj será un extra.",
+"No. T’ajuda el dia a dia i et pot preparar un informe per compartir-lo amb ells.": "No. Te ayuda en el día a día y te puede preparar un informe para compartirlo con ellos.",
+"Nom": "Nombre",
+"Només orientacions, sense grams": "Solo orientaciones, sin gramos",
+"Només respostes amb fonts aprovades · # temes": "Solo respuestas con fuentes aprobadas · # temas",
+"Només si una analítica mostra nivells baixos, sobretot a l’hivern o si prens poc el sol.": "Solo si una analítica muestra niveles bajos, sobre todo en invierno o si tomas poco el sol.",
+"Només si una analítica mostra un dèficit. Les corredores hi tenen més risc per la menstruació. No en prenguis pel teu compte: un excés és perjudicial.": "Solo si una analítica muestra un déficit. Las corredoras tienen más riesgo por la menstruación. No lo tomes por tu cuenta: un exceso es perjudicial.",
+"Normal": "Normal",
+"Nota d’avui": "Nota de hoy",
+"Notes (opcional)": "Notas (opcional)",
+"Notificacions": "Notificaciones",
+"Notificacions, # noves": "Notificaciones, # nuevas",
+"Nou": "Nuevo",
+"Objectiu #": "Objetivo #",
+"Objectiu # · # setmanes de pla": "Objetivo # · # semanas de plan",
+"Omnívora": "Omnívora",
+"On?": "¿Dónde?",
+"Opció de sortir en dejú als dies suaus": "Opción de salir en ayunas los días suaves",
+"Ou": "Huevo",
+"Ous": "Huevos",
+"Pollastre o gall dindi": "Pollo o pavo",
+"Peix blau o blanc": "Pescado azul o blanco",
+"Tofu o tempeh": "Tofu o tempeh",
+"Iogurt o formatge fresc": "Yogur o queso fresco",
+"Ovulació aprox.": "Ovulación aprox.",
+"Pa amb tomàquet i formatge fresc, i fruita": "Pan con tomate y queso fresco, y fruta",
+"Pantalla # de #": "Pantalla # de #",
+"Part recent": "Parto reciente",
+"Pas # de #": "Paso # de #",
+"Pasta amb tonyina i tomàquet": "Pasta con atún y tomate",
+"Pasta": "Pasta",
+"Tonyina en conserva": "Atún en conserva",
+"Tomàquet triturat": "Tomate triturado",
+"Patates amb ou i pebrot (patates a la riojana sense xoriço)": "Patatas con huevo y pimiento (patatas a la riojana sin chorizo)",
+"Pausa": "Pausa",
+"Pausar el pla": "Pausar el plan",
+"Peix": "Pescado",
+"Per a la majoria de persones que entrenen, #–# g de proteïna per kg de pes al dia és suficient, repartida en diversos àpats.": "Para la mayoría de personas que entrenan, #–# g de proteína por kg de peso al día es suficiente, repartida en varias comidas.",
+"Per a l’entrenador o dietista": "Para el entrenador o dietista",
+"Per a tu, entre # i # g al dia, repartits en #–# àpats.": "Para ti, entre # y # g al día, repartidos en #–# comidas.",
+"Per a tu, uns #–# g de proteïna: per exemple, arròs amb ous i verdura.": "Para ti, unos #–# g de proteína: por ejemplo, arroz con huevos y verdura.",
+"Per això el teu pla inclou força dues vegades per setmana.": "Por eso tu plan incluye fuerza dos veces por semana.",
+"Per això es recomana adaptar-se a com et trobes, no a la fase.": "Por eso se recomienda adaptarse a cómo te encuentras, no a la fase.",
+"Per exemple: arròs amb pollastre i amanida": "Por ejemplo: arroz con pollo y ensalada",
+"Per què": "Por qué",
+"Per què força i no estiraments ›": "Por qué fuerza y no estiramientos ›",
+"Per què he de córrer tan a poc a poc?": "¿Por qué tengo que correr tan despacio?",
+"Per què he d’escalfar abans de les sèries?": "¿Por qué tengo que calentar antes de las series?",
+"Per què hi ha dies de descans?": "¿Por qué hay días de descanso?",
+"Perdre la regla és normal si entrenes molt.": "Perder la regla es normal si entrenas mucho.",
+"Perfil": "Perfil",
+"Perfil d’intensitat de la sessió": "Perfil de intensidad de la sesión",
+"Perimenopausa": "Perimenopausia",
+"Personalitzar aquesta pantalla": "Personalizar esta pantalla",
+"Període": "Periodo",
+"Pes (kg, opcional)": "Peso (kg, opcional)",
+"Peu o turmell": "Pie o tobillo",
+"Pla de baix impacte": "Plan de bajo impacto",
+"Pla de cursa": "Plan de carrera",
+"Pla de gels": "Plan de geles",
+"Planxa lateral": "Plancha lateral",
+"Plat: # % hidrats, # % proteïna, # % verdura i fruita": "Plato: # % hidratos, # % proteína, # % verdura y fruta",
+"Poc": "Poco",
+"Poden millorar una mica el rendiment en esforços d’entre # i # minuts. L’efecte és més petit en corredors molt entrenats.": "Pueden mejorar un poco el rendimiento en esfuerzos de entre # y # minutos. El efecto es menor en corredores muy entrenados.",
+"Pols en repòs (opcional)": "Pulso en reposo (opcional)",
+"Pont de glutis amb una cama": "Puente de glúteos a una pierna",
+"Posada a punt": "Puesta a punto",
+"Predicció · Mitja marató": "Predicción · Media maratón",
+"Prefereixo no dir-ho": "Prefiero no decirlo",
+"Pregunta # de #": "Pregunta # de #",
+"Pregunta a Kalyos": "Pregunta a Kalyos",
+"Pregunta del dia": "Pregunta del día",
+"Preguntes freqüents": "Preguntas frecuentes",
+"Pren-te el pols en estirat abans de llevar-te, durant # segons, i multiplica per #. Si no ho has fet, salta aquest pas.": "Tómate el pulso tumbado antes de levantarte, durante # segundos, y multiplica por #. Si no lo has hecho, salta este paso.",
+"Prepara-ho tot (dorsal, roba, gels) i sopa el que ja coneixes. Si dorms malament per nervis, tranquil: és normal i la nit important és la de dos dies abans.": "Prepáralo todo (dorsal, ropa, geles) y cena lo que ya conoces. Si duermes mal por nervios, tranquilo: es normal y la noche importante es la de dos días antes.",
+"Primer dia de l’última regla": "Primer día de la última regla",
+"Primera meitat # s/km més lenta i segona una mica més ràpida.": "Primera mitad # s/km más lenta y segunda un poco más rápida.",
+"Primera sessió": "Primera sesión",
+"Privadesa i IA": "Privacidad e IA",
+"Problema de cor o de pressió arterial diagnosticat": "Problema de corazón o de presión arterial diagnosticado",
+"Progrés": "Progreso",
+"Proteïna": "Proteína",
+"Proteïna en pols": "Proteína en polvo",
+"Proteïnes · # g/kg": "Proteínas · # g/kg",
+"Prova amb un corredor": "Prueba con un corredor",
+"Pròxim entrenament": "Próximo entrenamiento",
+"Pròxima tirada: fins a # km": "Próxima tirada: hasta # km",
+"Pròximament": "Próximamente",
+"Puc canviar els dies d’entrenament?": "¿Puedo cambiar los días de entrenamiento?",
+"Puc córrer amb asma?": "¿Puedo correr con asma?",
+"Puc córrer amb diabetis?": "¿Puedo correr con diabetes?",
+"Puc córrer amb una molèstia?": "¿Puedo correr con una molestia?",
+"Puc córrer embarassada?": "¿Puedo correr embarazada?",
+"Puc córrer en dejú?": "¿Puedo correr en ayunas?",
+"Puc perdre pes mentre preparo una cursa?": "¿Puedo perder peso mientras preparo una carrera?",
+"Puc rendir bé sent vegetarià o vegà?": "¿Puedo rendir bien siendo vegetariano o vegano?",
+"Pujades a banc": "Subidas a banco",
+"Pulsacions per minut": "Pulsaciones por minuto",
+"Puntuació del dia": "Puntuación del día",
+"Puntuació del dia: # de #. Llest per a la sessió d’avui": "Puntuación del día: # de #. Listo para la sesión de hoy",
+"Qualitat": "Calidad",
+"Qualitat del son": "Calidad del sueño",
+"Quan cal beure?": "¿Cuándo hay que beber?",
+"Quan puc tornar a córrer després del part?": "¿Cuándo puedo volver a correr después del parto?",
+"Quant afecta dormir poc?": "¿Cuánto afecta dormir poco?",
+"Quant puc augmentar els quilòmetres?": "¿Cuánto puedo aumentar los kilómetros?",
+"Quanta aigua he de beure quan corro?": "¿Cuánta agua tengo que beber cuando corro?",
+"Quanta proteïna necessito?": "¿Cuánta proteína necesito?",
+"Qui hi ha darrere de Kalyos": "Quién hay detrás de Kalyos",
+"Qui som": "Quiénes somos",
+"Quilòmetres": "Kilómetros",
+"Quilòmetres previstos per setmana": "Kilómetros previstos por semana",
+"Quin nivell d’estrès tens?": "¿Qué nivel de estrés tienes?",
+"Quin és el teu objectiu?": "¿Cuál es tu objetivo?",
+"Quina qualitat ha tingut el son?": "¿Qué calidad ha tenido el sueño?",
+"Quines pantalles visites i quanta estona": "Qué pantallas visitas y cuánto tiempo",
+"Quins botons toques": "Qué botones tocas",
+"Què arribarà a Kalyos": "Qué llegará a Kalyos",
+"Què em diu el pols en repòs?": "¿Qué me dice el pulso en reposo?",
+"Què funciona i què no": "Qué funciona y qué no",
+"Què funciona i què no, segons l’evidència": "Qué funciona y qué no, según la evidencia",
+"Què guardem": "Qué guardamos",
+"Què has menjat?": "¿Qué has comido?",
+"Què hi havia al plat?": "¿Qué había en el plato?",
+"Què menjo després d’entrenar?": "¿Qué como después de entrenar?",
+"Què passa si em salto una sessió?": "¿Qué pasa si me salto una sesión?",
+"Què passa si menjo poc i entreno molt?": "¿Qué pasa si como poco y entreno mucho?",
+"Què pots fer": "Qué puedes hacer",
+"Què registrem": "Qué registramos",
+"Què sopo si entreno al vespre?": "¿Qué ceno si entreno por la tarde-noche?",
+"Què vol dir per a tu": "Qué significa para ti",
+"Què vols fer?": "¿Qué quieres hacer?",
+"Què és la càrrega d’hidrats?": "¿Qué es la carga de hidratos?",
+"Qüestionari de la setmana": "Cuestionario de la semana",
+"Rampes": "Calambres",
+"Recomanem # dies si comences, # o # si ja corres, i # o # només en competició.": "Recomendamos # días si empiezas, # o # si ya corres, y # o # solo en competición.",
+"Recordatori del check-in": "Recordatorio del check-in",
+"Recorregut i avituallaments revisats": "Recorrido y avituallamientos revisados",
+"Recuperació": "Recuperación",
+"Recuperació de cada dia · # setmanes": "Recuperación de cada día · # semanas",
+"Recuperació i son": "Recuperación y sueño",
+"Recuperació mitjana (+# respecte a la setmana anterior). Has dormit # h de mitjana.": "Recuperación media (+# respecto a la semana anterior). Has dormido # h de media.",
+"Refer el check-in": "Rehacer el check-in",
+"Registra # àpats equilibrats aquest mes": "Registra # comidas equilibradas este mes",
+"Registra el resultat de la cursa": "Registra el resultado de la carrera",
+"Registrar dolor o molèsties": "Registrar dolor o molestias",
+"Registrar la regla": "Registrar la regla",
+"Registrar la sessió": "Registrar la sesión",
+"Regla natural": "Regla natural",
+"Regla prevista": "Regla prevista",
+"Rellotge carregat": "Reloj cargado",
+"Rellotge, comunitat, dietista… Vota què vols primer": "Reloj, comunidad, dietista… Vota qué quieres primero",
+"Repetir un de recent": "Repetir uno reciente",
+"Repte del mes": "Reto del mes",
+"Resposta": "Respuesta",
+"Resultats": "Resultados",
+"Resultats de les entrevistes": "Resultados de las entrevistas",
+"Pla": "Plan",
+"Marató": "Maratón",
+"Cursa": "Carrera",
+"Ritme de cursa": "Ritmo de carrera",
+"Ritme dels rodatges suaus": "Ritmo de los rodajes suaves",
+"Ritme per km · objectiu #": "Ritmo por km · objetivo #",
+"Roba provada, segons la previsió del temps": "Ropa probada, según la previsión del tiempo",
+"Rodatge suau": "Rodaje suave",
+"Rodatge suau · # km": "Rodaje suave · # km",
+"Rutines curtes per prevenir lesions, amb la tècnica explicada pas a pas.": "Rutinas cortas para prevenir lesiones, con la técnica explicada paso a paso.",
+"Sabatilles provades en tirades llargues": "Zapatillas probadas en tiradas largas",
+"Salmó amb patata i bròquil": "Salmón con patata y brócoli",
+"Saltar": "Saltar",
+"Saltar el bloc": "Saltar el bloque",
+"Salut": "Salud",
+"Salut i benestar": "Salud y bienestar",
+"Segons el consens del Comitè Olímpic Internacional": "Según el consenso del Comité Olímpico Internacional",
+"Segons els teus entrenaments": "Según tus entrenamientos",
+"Segons la set": "Según la sed",
+"Segons una metaanàlisi d’assajos controlats, els estiraments no redueixen les lesions, mentre que l’entrenament de força les redueix fins a una tercera part.": "Según un metaanálisis de ensayos controlados, los estiramientos no reducen las lesiones, mientras que el entrenamiento de fuerza las reduce hasta una tercera parte.",
+"Següent": "Siguiente",
+"Següent ›": "Siguiente ›",
+"Seitons o sardines amb amanida i pa": "Boquerones o sardinas con ensalada y pan",
+"Sense connexió. Kalyos funciona igual i les dades es guarden al mòbil.": "Sin conexión. Kalyos funciona igual y los datos se guardan en el móvil.",
+"Sense números": "Sin números",
+"Serveix per fer-te un pla segur. Es guarda només en aquest mòbil.": "Sirve para hacerte un plan seguro. Se guarda solo en este móvil.",
+"Sessions": "Sesiones",
+"Sessió aturada: # min.": "Sesión detenida: # min.",
+"Setmana": "Semana",
+"Setmana #, Base, # km": "Semana #, Base, # km",
+"Setmana #, Específic, # km": "Semana #, Específico, # km",
+"Setmana #, Posada a punt, # km": "Semana #, Puesta a punto, # km",
+"Setmana #, Construcció, # km": "Semana #, Construcción, # km",
+"Setmana # de # · Construcció": "Semana # de # · Construcción",
+"Setmana # de # · Base": "Semana # de # · Base",
+"Setmana # de # · Específic": "Semana # de # · Específico",
+"Setmana # de # · Posada a punt": "Semana # de # · Puesta a punto",
+"Setmana anterior": "Semana anterior",
+"Setmana següent": "Semana siguiente",
+"Setmanes des del part": "Semanas desde el parto",
+"Si el cicle s’allarga molt o desapareix, pot ser un senyal de poca energia disponible (RED-S). En aquest cas, parla amb un professional sanitari.": "Si el ciclo se alarga mucho o desaparece, puede ser una señal de poca energía disponible (RED-S). En ese caso, habla con un profesional sanitario.",
+"Si ets dona: situació actual": "Si eres mujer: situación actual",
+"Si marques cansament o dolor, et proposarem rebaixar la sessió d’avui.": "Si marcas cansancio o dolor, te propondremos rebajar la sesión de hoy.",
+"Si no sues, no t’has esforçat.": "Si no sudas, no te has esforzado.",
+"Situacions especials": "Situaciones especiales",
+"Skipping suau": "Skipping suave",
+"Sobre Kalyos": "Sobre Kalyos",
+"Soja": "Soja",
+"Son": "Sueño",
+"Son dels últims # dies": "Sueño de los últimos # días",
+"Son · # dies": "Sueño · # días",
+"Sopar": "Cena",
+"Sortida": "Salida",
+"Sortir de la demostració": "Salir de la demostración",
+"Suau i tirades": "Suave y tiradas",
+"Suplements": "Suplementos",
+"Suplements i ferro": "Suplementos y hierro",
+"Sèries (ritme #K)": "Series (ritmo #K)",
+"Sí. A cada sessió tens «Canviar de dia», i al perfil pots canviar els dies de la setmana.": "Sí. En cada sesión tienes «Cambiar de día», y en el perfil puedes cambiar los días de la semana.",
+"Tancar": "Cerrar",
+"Tempo": "Tempo",
+"Tempo · # min · # km": "Tempo · # min · # km",
+"Temps objectiu": "Tiempo objetivo",
+"Tendència": "Tendencia",
+"Tendència de la recuperació": "Tendencia de la recuperación",
+"Tenir en compte el meu cicle menstrual": "Tener en cuenta mi ciclo menstrual",
+"Tens alguna lesió o dolor que et limiti ara?": "¿Tienes alguna lesión o dolor que te limite ahora?",
+"Tens dolor o molèsties?": "¿Tienes dolor o molestias?",
+"Tinc pressa: check-in de # preguntes": "Tengo prisa: check-in de # preguntas",
+"Tipus d’alimentació": "Tipo de alimentación",
+"Tira de la setmana": "Tira de la semana",
+"Tirada de # km": "Tirada de # km",
+"Tirada llarga": "Tirada larga",
+"Tirada llarga · # km": "Tirada larga · # km",
+"Tirada més llarga (últims # dies)": "Tirada más larga (últimos # días)",
+"Toca cada part per veure exemples.": "Toca cada parte para ver ejemplos.",
+"Toca cada targeta per girar-la.": "Toca cada tarjeta para girarla.",
+"Toca on et fa mal": "Toca donde te duele",
+"Toca per registrar-lo": "Toca para registrarlo",
+"Toca per veure la resposta": "Toca para ver la respuesta",
+"Toca una setmana": "Toca una semana",
+"Toca una setmana per veure’n el detall.": "Toca una semana para ver el detalle.",
+"Tofu saltat amb fideus d’arròs": "Tofu salteado con fideos de arroz",
+"Tornada a la calma": "Vuelta a la calma",
+"Tornar": "Volver",
+"Torrades amb melmelada i iogurt": "Tostadas con mermelada y yogur",
+"Tot el pla": "Todo el plan",
+"Totes les dades es guarden només en aquest mòbil. No s’envien enlloc.": "Todos los datos se guardan solo en este móvil. No se envían a ningún sitio.",
+"Trastorn de la conducta alimentària (ara o abans)": "Trastorno de la conducta alimentaria (ahora o antes)",
+"Tria el dia. Si ja hi havia una sessió, s’intercanvien.": "Elige el día. Si ya había una sesión, se intercambian.",
+"Tria la funció que voldries primer. El teu vot ens ajuda a decidir l’ordre.": "Elige la función que querrías primero. Tu voto nos ayuda a decidir el orden.",
+"Tria què vols veure a la pantalla Avui.": "Elige qué quieres ver en la pantalla Hoy.",
+"Truita de patates amb amanida": "Tortilla de patatas con ensalada",
+"Truita d’espinacs amb pa amb tomàquet": "Tortilla de espinacas con pan con tomate",
+"Té beneficis clars en esforços curts i intensos i en la força. Per a corredors de fons l’interès és limitat.": "Tiene beneficios claros en esfuerzos cortos e intensos y en la fuerza. Para corredores de fondo el interés es limitado.",
+"Un gel (uns # g d’hidrats) amb aigua als km:": "Un gel (unos # g de hidratos) con agua en los km:",
+"Un rodatge per setmana en bici, aigua o caminant": "Un rodaje por semana en bici, agua o caminando",
+"Un sol pla per entrenar, menjar i recuperar-te.": "Un solo plan para entrenar, comer y recuperarte.",
+"Una altra malaltia o medicació que pugui afectar l’exercici": "Otra enfermedad o medicación que pueda afectar al ejercicio",
+"Una app que uneix entrenament, menjar i descans, amb ciència de veritat i sense obsessions amb el pes ni les calories.": "Una app que une entrenamiento, comida y descanso, con ciencia de verdad y sin obsesiones con el peso ni las calorías.",
+"Una mica": "Un poco",
+"Una mica carregades": "Un poco cargadas",
+"Unes # g d’hidrats per kg al dia: amb el teu pes, uns # g. Exemples: arròs amb pollastre, pasta amb tomàquet, pa amb melmelada, plàtans, sucs. Poca fibra i poc greix.": "Unos # g de hidratos por kg al día: con tu peso, unos # g. Ejemplos: arroz con pollo, pasta con tomate, pan con mermelada, plátanos, zumos. Poca fibra y poca grasa.",
+"Vacances": "Vacaciones",
+"Vegana": "Vegana",
+"Vegetariana": "Vegetariana",
+"Verdura i fruita": "Verdura y fruta",
+"Verdura o fruita": "Verdura o fruta",
+"Versió web de prova #. Kalyos és una app de benestar, no un producte sanitari: no diagnostica ni tracta cap malaltia. Si tens dolor persistent, una lesió o una condició de salut, consulta un professional sanitari.": "Versión web de prueba #. Kalyos es una app de bienestar, no un producto sanitario: no diagnostica ni trata ninguna enfermedad. Si tienes dolor persistente, una lesión o una condición de salud, consulta a un profesional sanitario.",
+"Veu a la sessió en directe": "Voz en la sesión en directo",
+"Veure fonts (#) ›": "Ver fuentes (#) ›",
+"Veure receptes": "Ver recetas",
+"Veure una demostració": "Ver una demostración",
+"Veure-la ›": "Verla ›",
+"Vista": "Vista",
+"Vitamina D": "Vitamina D",
+"Volum per setmana": "Volumen por semana",
+"Widgets de la pantalla Avui ›": "Widgets de la pantalla Hoy ›",
+"Widgets d’Avui": "Widgets de Hoy",
+"de #": "de #",
+"de # km": "de # km",
+"de mitjana": "de media",
+"dies": "días",
+"fets / previstos": "hechos / previstos",
+"hores de son": "horas de sueño",
+"plats complets": "platos completos",
+"respecte a la mitjana de # setmanes": "respecto a la media de # semanas",
+"respecte a la setmana anterior": "respecto a la semana anterior",
+"seguides complint el pla": "seguidas cumpliendo el plan",
+"setmanes": "semanas",
+"«Cal córrer cada dia per millorar.»": "«Hay que correr cada día para mejorar.»",
+"«Els estiraments eviten les lesions.»": "«Los estiramientos evitan las lesiones.»",
+"«Els hidrats engreixen.»": "«Los hidratos engordan.»",
+"«La proteïna només cal si fas peses.»": "«La proteína solo hace falta si haces pesas.»",
+"«Perdre la regla és normal si entrenes molt.»": "«Perder la regla es normal si entrenas mucho.»",
+"«Si no sues, no t’has esforçat.»": "«Si no sudas, no te has esforzado.»",
+"Ànim": "Ánimo",
+"És pràctica, però no millor que el menjar. Si arribes a #–# g/kg amb la dieta, no cal.": "Es práctica, pero no mejor que la comida. Si llegas a #–# g/kg con la dieta, no hace falta.",
+"Últimes dues setmanes": "Últimas dos semanas",
+"Últimes regles registrades": "Últimas reglas registradas",
+"Útil en esforços molt intensos d’#–# minuts, poc rellevant per al fons. Pot causar molèsties digestives.": "Útil en esfuerzos muy intensos de #–# minutos, poco relevante para el fondo. Puede causar molestias digestivas.",
+"‹ Ahir": "‹ Ayer",
+"‹ Anterior": "‹ Anterior",
+"‹ Enrere": "‹ Atrás",
+"☆ Desar": "☆ Guardar",
+"★ Desada": "★ Guardada",
+"Ahir": "Ayer",
+"Enrere": "Atrás",
+"Mode complet": "Modo completo",
+"Els estiraments eviten les agulletes?": "¿Los estiramientos evitan las agujetas?",
+"Augmentar més d’un # % la distància setmanal s’associa a més lesions que pujar menys d’un # %.": "Aumentar más de un # % la distancia semanal se asocia a más lesiones que subir menos de un # %.",
+"Un estudi recent amb dades de rellotges indica que el més important és no fer cap sessió més d’un # % més llarga que la més llarga de l’últim mes.": "Un estudio reciente con datos de relojes indica que lo más importante es no hacer ninguna sesión más de un # % más larga que la más larga del último mes.",
+"La pauta amb més evidència és reduir el volum d’entrenament un #–# % durant unes dues setmanes, mantenint la intensitat i la freqüència.": "La pauta con más evidencia es reducir el volumen de entrenamiento un #–# % durante unas dos semanas, manteniendo la intensidad y la frecuencia.",
+"La falta de son s’associa a pitjor rendiment i a una recuperació més lenta, tot i que els resultats dels estudis no són del tot coincidents.": "La falta de sueño se asocia a peor rendimiento y a una recuperación más lenta, aunque los resultados de los estudios no son del todo coincidentes.",
+"Prioritzar #–# hores és una de les mesures més senzilles.": "Priorizar #–# horas es una de las medidas más sencillas.",
+"En corredors entrenats, fer la major part del volum a intensitat baixa i una petita part molt intensa (entrenament polaritzat) ha donat més millores que entrenar sempre a ritme mitjà.": "En corredores entrenados, hacer la mayor parte del volumen a intensidad baja y una pequeña parte muy intensa (entrenamiento polarizado) ha dado más mejoras que entrenar siempre a ritmo medio.",
+"Beure segons la set funciona bé en la majoria de sessions.": "Beber según la sed funciona bien en la mayoría de sesiones.",
+"L’objectiu és no perdre més d’un # % del pes corporal en suor.": "El objetivo es no perder más de un # % del peso corporal en sudor.",
+"En sessions de més d’una hora amb calor, les begudes amb sal ajuden.": "En sesiones de más de una hora con calor, las bebidas con sal ayudan.",
+"No.": "No.",
+"Els estiraments abans o després de córrer gairebé no redueixen les agulletes.": "Los estiramientos antes o después de correr casi no reducen las agujetas.",
+"Per prevenir lesions, el que té més evidència és la força.": "Para prevenir lesiones, lo que tiene más evidencia es la fuerza.",
+"Només si una analítica mostra un dèficit.": "Solo si una analítica muestra un déficit.",
+"Les corredores hi tenen més risc per la menstruació.": "Las corredoras tienen más riesgo por la menstruación.",
+"Un excés de ferro és perjudicial, així que no en prenguis pel teu compte.": "Un exceso de hierro es perjudicial, así que no lo tomes por tu cuenta.",
+"Si menges menys del que gastes durant molt de temps, el cos estalvia energia: pots perdre la regla, debilitar els ossos, lesionar-te més i rendir pitjor.": "Si comes menos de lo que gastas durante mucho tiempo, el cuerpo ahorra energía: puedes perder la regla, debilitar los huesos, lesionarte más y rendir peor.",
+"Se’n diu deficiència relativa d’energia en l’esport.": "Se llama deficiencia relativa de energía en el deporte.",
+"Un sopar amb hidrats, proteïna i verdura ajuda a recuperar i no perjudica el son.": "Una cena con hidratos, proteína y verdura ayuda a recuperar y no perjudica el sueño.",
+"Evita els àpats molt grassos just abans d’anar a dormir.": "Evita las comidas muy grasas justo antes de ir a dormir.",
+"Per a rodatges suaus i curts, sí, si et trobes bé.": "Para rodajes suaves y cortos, sí, si te encuentras bien.",
+"Per a sèries o tirades llargues, millor menjar abans: rendiràs més i et recuperaràs millor.": "Para series o tiradas largas, mejor comer antes: rendirás más y te recuperarás mejor.",
+"Sí.": "Sí.",
+"Empitjora la qualitat del son i pot alentir la recuperació muscular, sobretot si en beus molt després d’entrenar.": "Empeora la calidad del sueño y puede ralentizar la recuperación muscular, sobre todo si bebes mucho después de entrenar.",
+"Les sabatilles amb placa i escuma nova milloren l’economia de cursa uns pocs punts percentuals en molts corredors.": "Las zapatillas con placa y espuma nueva mejoran la economía de carrera unos pocos puntos porcentuales en muchos corredores.",
+"Per entrenar cada dia no calen.": "Para entrenar cada día no hacen falta.",
+"Poden reduir les molèsties a curt termini, però si en fas sovint després de la força poden frenar una part de l’adaptació.": "Pueden reducir las molestias a corto plazo, pero si los haces a menudo después de la fuerza pueden frenar una parte de la adaptación.",
+"Dormir bé és el que més ajuda.": "Dormir bien es lo que más ayuda.",
+"Si el dolor és lleu, no canvia la manera de córrer i no empitjora durant la sessió, normalment es pot córrer suau.": "Si el dolor es leve, no cambia la forma de correr y no empeora durante la sesión, normalmente se puede correr suave.",
+"Si és fort, empitjora o dura més de # dies, para i consulta un fisioterapeuta.": "Si es fuerte, empeora o dura más de # días, para y consulta a un fisioterapeuta.",
+"L’escalfament puja la temperatura dels músculs i prepara el cor i els pulmons.": "El calentamiento sube la temperatura de los músculos y prepara el corazón y los pulmones.",
+"A les sèries, ajuda a arribar al ritme sense que la primera repetició et costi el doble.": "En las series, ayuda a llegar al ritmo sin que la primera repetición te cueste el doble.",
+"Amb calor el cor treballa més al mateix ritme.": "Con calor el corazón trabaja más al mismo ritmo.",
+"Corre a primera hora, baixa el ritme i guia’t per les sensacions.": "Corre a primera hora, baja el ritmo y guíate por las sensaciones.",
+"Beu i afegeix sal a les sessions llargues.": "Bebe y añade sal en las sesiones largas.",
+"Sí, si l’alimentació està ben planificada.": "Sí, si la alimentación está bien planificada.",
+"Cal vigilar la proteïna, el ferro, el calci i la vitamina B#, que en una dieta vegana s’ha de suplementar.": "Hay que vigilar la proteína, el hierro, el calcio y la vitamina B#, que en una dieta vegana se debe suplementar.",
+"Menjar unes #–# g d’hidrats per kg durant #–# hores abans d’una cursa de més de # minuts.": "Comer unos #–# g de hidratos por kg durante #–# horas antes de una carrera de más de # minutos.",
+"Omple els dipòsits de glucogen i ajuda a mantenir el ritme al final.": "Llena los depósitos de glucógeno y ayuda a mantener el ritmo al final.",
+"L’intestí s’entrena.": "El intestino se entrena.",
+"Pren hidrats a les tirades llargues de manera regular, començant per poca quantitat, i ves pujant.": "Toma hidratos en las tiradas largas de forma regular, empezando por poca cantidad, y ve subiendo.",
+"Evita la fibra i el greix abans de córrer.": "Evita la fibra y la grasa antes de correr.",
+"És quan el cos s’adapta a l’entrenament.": "Es cuando el cuerpo se adapta al entrenamiento.",
+"Sense descans, l’esforç s’acumula i augmenta el risc de lesió.": "Sin descanso, el esfuerzo se acumula y aumenta el riesgo de lesión.",
+"Si el pols en repòs del matí està clarament per sobre del teu habitual diversos dies, pot indicar cansament, estrès o que estàs a punt de posar-te malalt.": "Si el pulso en reposo de la mañana está claramente por encima de tu habitual varios días, puede indicar cansancio, estrés o que estás a punto de ponerte enfermo.",
+"Un sol dia no vol dir res.": "Un solo día no significa nada.",
+"Es pot, però a poc a poc: com a molt mig quilo per setmana, amb prou proteïna i sense retallar mai els dies intensos.": "Se puede, pero poco a poco: como mucho medio kilo por semana, con suficiente proteína y sin recortar nunca los días intensos.",
+"Si baixes massa ràpid, perds múscul i rendiment.": "Si bajas demasiado rápido, pierdes músculo y rendimiento.",
+"Els principis d’entrenament són els mateixos.": "Los principios de entrenamiento son los mismos.",
+"La fase del cicle té un efecte petit i molt variable en el rendiment, per això Kalyos s’adapta als símptomes i no a la fase.": "La fase del ciclo tiene un efecto pequeño y muy variable en el rendimiento, por eso Kalyos se adapta a los síntomas y no a la fase.",
+"Sí, si no hi ha contraindicacions i l’equip obstètric hi està d’acord.": "Sí, si no hay contraindicaciones y el equipo obstétrico está de acuerdo.",
+"Es recomanen uns # minuts setmanals d’activitat moderada.": "Se recomiendan unos # minutos semanales de actividad moderada.",
+"Si ja corries, pots continuar a ritme suau, escoltant el cos.": "Si ya corrías, puedes continuar a ritmo suave, escuchando al cuerpo.",
+"Les guies recomanen esperar unes # setmanes, caminar i treballar el sòl pèlvic abans.": "Las guías recomiendan esperar unas # semanas, caminar y trabajar el suelo pélvico antes.",
+"Si notes pèrdues d’orina, pes a la zona pèlvica o dolor, consulta un fisioterapeuta de sòl pèlvic.": "Si notas pérdidas de orina, peso en la zona pélvica o dolor, consulta a un fisioterapeuta de suelo pélvico.",
+"Amb la menopausa es perd múscul i densitat òssia més de pressa.": "Con la menopausia se pierde músculo y densidad ósea más deprisa.",
+"La força dues vegades per setmana, prou proteïna, calci i vitamina D ajuden a protegir-los.": "La fuerza dos veces por semana, suficiente proteína, calcio y vitamina D ayudan a protegerlos.",
+"Córrer continua sent molt recomanable.": "Correr sigue siendo muy recomendable.",
+"Sí, i és molt beneficiós.": "Sí, y es muy beneficioso.",
+"Amb diabetis tipus # cal mesurar la glucosa abans, durant les sessions llargues i després, portar hidrats ràpids i ajustar la insulina amb l’equip mèdic.": "Con diabetes tipo # hay que medir la glucosa antes, durante las sesiones largas y después, llevar hidratos rápidos y ajustar la insulina con el equipo médico.",
+"Sí, amb l’asma ben controlada.": "Sí, con el asma bien controlada.",
+"Escalfa de manera progressiva, porta sempre l’inhalador i, amb fred, pol·len o contaminació, baixa la intensitat o entrena a cobert.": "Calienta de forma progresiva, lleva siempre el inhalador y, con frío, polen o contaminación, baja la intensidad o entrena a cubierto.",
+"Alternant córrer i caminar: per exemple, # vegades # minut corrent i # caminant, i cada setmana una mica més de córrer.": "Alternando correr y caminar: por ejemplo, # veces # minuto corriendo y # caminando, y cada semana un poco más de correr.",
+"En # setmanes pots córrer uns # minuts seguits.": "En # semanas puedes correr unos # minutos seguidos.",
+"Amb el mateix principi de molt volum suau, afegint pujades, tirades per corriols i força.": "Con el mismo principio de mucho volumen suave, añadiendo cuestas, tiradas por senderos y fuerza.",
+"A la cursa, camina les pujades fortes i menja des del principi.": "En la carrera, camina las subidas fuertes y come desde el principio.",
+"Les dosis eficaces són de # a # mg per kg de pes, uns # minuts abans.": "Las dosis eficaces son de # a # mg por kg de peso, unos # minutos antes.",
+"Dosis més altes (# mg/kg) donen més efectes secundaris i no més benefici.": "Dosis más altas (# mg/kg) dan más efectos secundarios y no más beneficio.",
+"Entre # i # hores, #–# g d’hidrats per hora.": "Entre # y # horas, #–# g de hidratos por hora.",
+"En esforços més llargs, fins a # g per hora combinant glucosa i fructosa, sempre provat abans en entrenaments.": "En esfuerzos más largos, hasta # g por hora combinando glucosa y fructosa, siempre probado antes en entrenamientos.",
+"En sessions intenses, arribar amb els dipòsits de glucogen plens ajuda a mantenir el ritme a les últimes sèries.": "En sesiones intensas, llegar con los depósitos de glucógeno llenos ayuda a mantener el ritmo en las últimas series.",
+"Un àpat ric en hidrats #–# hores abans és la pauta més estudiada.": "Una comida rica en hidratos #–# horas antes es la pauta más estudiada.",
+"Revisat el": "Revisado el",
+"Última revisió:": "Última revisión:",
+"Fals.": "Falso.",
+"Vistiplau mèdic": "Visto bueno médico",
+"Pel que has indicat a la teva salut, et recomanem parlar amb un metge abans de fer intensitat alta. Mentrestant, el pla només té sessions suaus.": "Por lo que has indicado sobre tu salud, te recomendamos hablar con un médico antes de hacer intensidad alta. Mientras tanto, el plan solo tiene sesiones suaves.",
+"Ja tinc el vistiplau": "Ya tengo el visto bueno",
+"Ja tinc el vistiplau mèdic": "Ya tengo el visto bueno médico",
+"Per què ›": "Por qué ›",
+"Mode embaràs": "Modo embarazo",
+"Activitat moderada, uns # minuts per setmana, sense sèries ni curses. Has de poder parlar mentre et mous. Segueix sempre les indicacions de la llevadora.": "Actividad moderada, unos # minutos por semana, sin series ni carreras. Tienes que poder hablar mientras te mueves. Sigue siempre las indicaciones de la matrona.",
+"Postpart": "Posparto",
+"Ara toca caminar i recuperar el sòl pèlvic. Les guies recomanen tornar a córrer a partir de les # setmanes i, si pots, després d’una valoració amb un fisioterapeuta de sòl pèlvic.": "Ahora toca caminar y recuperar el suelo pélvico. Las guías recomiendan volver a correr a partir de las # semanas y, si puedes, después de una valoración con un fisioterapeuta de suelo pélvico.",
+"Tornada després de la lesió": "Vuelta tras la lesión",
+"Ja estic recuperat ›": "Ya estoy recuperado ›",
+"Atenció": "Atención",
+"Fa més de # mesos sense regla. Pot ser un senyal de poca energia disponible (REDs), que afecta els ossos i el rendiment. Consulta un metge o un dietista-nutricionista.": "Hace más de # meses sin regla. Puede ser una señal de poca energía disponible (REDs), que afecta a los huesos y al rendimiento. Consulta a un médico o a un dietista-nutricionista.",
+"Córrer-caminar": "Correr-caminar",
+"Les primeres setmanes alternes córrer i caminar. Cada setmana corres una mica més. És la manera més segura de començar.": "Las primeras semanas alternas correr y caminar. Cada semana corres un poco más. Es la forma más segura de empezar.",
+"Entesos ›": "Entendido ›",
+"Vols una versió amb menys pantalles i la lletra més gran?": "¿Quieres una versión con menos pantallas y la letra más grande?",
+"Sí": "Sí",
+"No, gràcies": "No, gracias",
+"En aquesta etapa la força és clau per als ossos i els músculs: el pla hi afegeix exercicis d’equilibri. Si les sufocacions o el son t’afecten, indica-ho al check-in i ajustarem.": "En esta etapa la fuerza es clave para los huesos y los músculos: el plan añade ejercicios de equilibrio. Si los sofocos o el sueño te afectan, indícalo en el check-in y ajustaremos.",
+"Com estàs avui": "Cómo estás hoy",
+"Com t’has llevat? (# preguntes)": "¿Cómo te has levantado? (# preguntas)",
+"Dubtes": "Dudas",
+"Com ha de ser el plat avui": "Cómo debe ser el plato hoy",
+"La setmana passada va anar segons el previst, així que continuem amb el pla.": "La semana pasada fue según lo previsto, así que seguimos con el plan.",
+"Sense intensitat alta fins que tinguis el vistiplau mèdic.": "Sin intensidad alta hasta que tengas el visto bueno médico.",
+"Un rodatge a la setmana sense impacte, per protegir les articulacions.": "Un rodaje a la semana sin impacto, para proteger las articulaciones.",
+"Mode malaltia: descans i sessions suaus.": "Modo enfermedad: descanso y sesiones suaves.",
+"Els ritmes són # s/km més ràpids: les sessions de qualitat et costaven menys del previst.": "Los ritmos son # s/km más rápidos: las sesiones de calidad te costaban menos de lo previsto.",
+"La setmana és un # % més lleugera: les sessions et costaven més del previst.": "La semana es un # % más ligera: las sesiones te costaban más de lo previsto.",
+"Aquesta setmana és un # % més lleugera, tal com vas acceptar.": "Esta semana es un # % más ligera, tal como aceptaste.",
+"Flocs de civada amb llet, plàtan i mel": "Copos de avena con leche, plátano y miel",
+"Pa amb melmelada, suc i plàtan": "Pan con mermelada, zumo y plátano",
+"L’esmorzar que ja has provat, # h abans": "El desayuno que ya has probado, # h antes",
+"Batut de plàtan i llet": "Batido de plátano y leche",
+"Arròs amb llet o pa amb mel": "Arroz con leche o pan con miel",
+"Fruita i un entrepà de recuperació": "Fruta y un bocadillo de recuperación",
+"Dia de tirada llarga · més hidrats": "Día de tirada larga · más hidratos",
+"Càrrega d’hidrats": "Carga de hidratos",
+"Dia de cursa": "Día de carrera",
+"Rodatge o caminada suau": "Rodaje o caminata suave",
+"Activitat suau · test de la parla": "Actividad suave · test del habla",
+"Rodatge suau (sense intensitat)": "Rodaje suave (sin intensidad)",
+"Tornada progressiva · suau": "Vuelta progresiva · suave",
+"Bici, el·líptica, aigua o caminar ràpid": "Bici, elíptica, agua o caminar rápido",
+"Córrer-caminar · # × # min": "Correr-caminar · # × # min",
+"Caminar + sòl pèlvic": "Caminar + suelo pélvico",
+"Pujades · # × # min": "Cuestas · # × # min",
+"Tirada llarga per muntanya": "Tirada larga por montaña",
+"Test de forma · # km": "Test de forma · # km",
+"Treball aeròbic sense impacte": "Trabajo aeróbico sin impacto",
+"El dia que has preparat": "El día que has preparado",
+"Pla · Començar a córrer": "Plan · Empezar a correr",
+"Pla · Estar en forma": "Plan · Estar en forma",
+"Pla · Salut i benestar": "Plan · Salud y bienestar",
+"Pots canviar d’idioma quan vulguis.": "Puedes cambiar de idioma cuando quieras.",
+"Check-in desat. Puntuació del dia: #.": "Check-in guardado. Puntuación del día: #.",
+"Sessió desada. Bona feina.": "Sesión guardada. Buen trabajo.",
+"Desat.": "Guardado.",
+"Copiat.": "Copiado.",
+"Respon totes les preguntes abans de desar.": "Responde todas las preguntas antes de guardar.",
+"Bona nit": "Buenas noches",
+"Bona tarda": "Buenas tardes",
+"Bon dia": "Buenos días",
+"Pla creat: # setmanes fins a la cursa.": "Plan creado: # semanas hasta la carrera.",
+"Pla creat: # setmanes. Es renovarà sol.": "Plan creado: # semanas. Se renovará solo.",
+"Ingredients afegits a la llista.": "Ingredientes añadidos a la lista.",
+"# ingredients afegits a la llista.": "# ingredientes añadidos a la lista.",
+"Escriu la teva edat: ens ajuda a fer el pla més segur.": "Escribe tu edad: nos ayuda a hacer el plan más seguro.",
+"Tria la data de la cursa.": "Elige la fecha de la carrera.",
+"Hora de prendre hidrats": "Hora de tomar hidratos",
+"Comencem.": "Empezamos.",
+"Sessió acabada. Molt bona feina.": "Sesión terminada. Muy buen trabajo.",
+"Ara!": "¡Ahora!",
+"Sèrie # de #": "Serie # de #",
+"Recta # de #": "Recta # de #",
+"Recupera caminant": "Recupera caminando",
+"Trot molt suau": "Trote muy suave",
+"Últim bloc": "Último bloque",
+"Rodatge suau amb rectes": "Rodaje suave con rectas",
+"Tirada contínua": "Tirada continua",
+"Talons al cul": "Talones al glúteo",
+"Passes laterals": "Pasos laterales",
+"Rectes progressives": "Rectas progresivas",
+"Exercici tècnic": "Ejercicio técnico"
+},
+    /* Ajustos del pla */
+    {
+  'activat': 'activado', 'desactivat': 'desactivado',
+  'la sessió es va deixar estar i el pla continua sense recuperar-la.': 'la sesión se dejó y el plan continúa sin recuperarla.',
+  'descans en lloc de la sessió, perquè tenies dolor.': 'descanso en lugar de la sesión, porque tenías dolor.',
+  'sessió suau en lloc d’intensa, perquè la recuperació era baixa.': 'sesión suave en lugar de intensa, porque la recuperación era baja.',
+  'sessió suau en lloc d’intensa, perquè havies dormit poc.': 'sesión suave en lugar de intensa, porque habías dormido poco.',
+  'sessió suau en lloc d’intensa, perquè no estaves en plena forma.': 'sesión suave en lugar de intensa, porque no estabas en plena forma.',
+  'sessió suau en lloc d’intensa, perquè tenies dolor.': 'sesión suave en lugar de intensa, porque tenías dolor.',
+  'una sèrie menys, perquè no estaves en plena forma.': 'una serie menos, porque no estabas en plena forma.',
+  'bici o natació en lloc de córrer, perquè ho vas demanar.': 'bici o natación en lugar de correr, porque lo pediste.',
+  'descans en lloc de la sessió, perquè no estaves en plena forma.': 'descanso en lugar de la sesión, porque no estabas en plena forma.'
+},
+    /* Entrevistes */
+    {
+  'Notes de l’entrevistador (per a tu)': 'Notas del entrevistador (para ti)', 'Què fa servir ara (apps, entrenador...)': 'Qué usa ahora (apps, entrenador...)', 'Quant paga ara': 'Cuánto paga ahora',
+  'La seva frustració principal': 'Su frustración principal', 'La frase més rellevant que ha dit': 'La frase más relevante que ha dicho', 'On s’ha encallat': 'Dónde se ha atascado', 'Altres notes': 'Otras notas',
+  'Desar les notes': 'Guardar las notas', 'Desat al registre comú d’entrevistes ✓': 'Guardado en el registro común de entrevistas ✓', 'Les respostes es guarden soles al registre comú d’entrevistes.': 'Las respuestas se guardan solas en el registro común de entrevistas.',
+  'Registre comú d’entrevistes': 'Registro común de entrevistas', 'Totes les entrevistes': 'Todas las entrevistas', 'Copiar-ho tot (text)': 'Copiarlo todo (texto)', 'Copiar com a CSV': 'Copiar como CSV', 'Actualitzar ›': 'Actualizar ›',
+  'Pla que s’adapta': 'Plan que se adapta', 'Menjar segons l’entrenament': 'Comida según el entrenamiento', 'Sessió en directe': 'Sesión en directo', 'Troba el menú de la setmana': 'Encuentra el menú de la semana',
+  'Troba quina sessió toca demà': 'Encuentra qué sesión toca mañana', 'Fes el check-in del matí': 'Haz el check-in de la mañana', 'Mira què has de menjar abans d’entrenar': 'Mira qué debes comer antes de entrenar', 'Pregunta a Kalyos sobre la cafeïna': 'Pregunta a Kalyos sobre la cafeína',
+  'Fet': 'Hecho', 'No ho trobo': 'No lo encuentro', '50 o més': '50 o más'
+}
+    ,
+    /* Textos que faltaven (els va trobar la prova de cobertura de tests/) */
+    {
+      'Dormir poc s’associa a pitjor rendiment i a una recuperació més lenta. Apunta a 7–9 hores.': 'Dormir poco se asocia a un peor rendimiento y a una recuperación más lenta. Intenta dormir de 7 a 9 horas.',
+      'Dia de qualitat': 'Día de calidad', 'Dia de tirada llarga': 'Día de tirada larga', 'més hidrats': 'más hidratos', 'Dia suau': 'Día suave', 'Dia de descans': 'Día de descanso', 'Dia de cursa': 'Día de carrera', 'Càrrega d’hidrats': 'Carga de hidratos',
+      'El ritme suau es manté estable: és normal, la millora sol arribar al cap d’unes setmanes.': 'El ritmo suave se mantiene estable: es normal, la mejora suele llegar al cabo de unas semanas.',
+      'No hi ha cap sessió en marxa.': 'No hay ninguna sesión en marcha.',
+      'El descans és quan el cos s’adapta a l’entrenament. Pots caminar o fer mobilitat suau.': 'El descanso es cuando el cuerpo se adapta al entrenamiento. Puedes caminar o hacer movilidad suave.',
+      'Presentació de Kalyos': 'Presentación de Kalyos', 'Ritme per quilòmetre': 'Ritmo por kilómetro',
+      'Objectiu': 'Objetivo', 'Construcció': 'Construcción', 'Específic': 'Específico', 'Posada a punt': 'Puesta a punto'
+    }
+  ),
+  /* Començaments de frase que porten una part variable */
+  patterns: [
+  [/^Pla de mitja marató/, 'Plan de media maratón'], [/^Pla de marató/, 'Plan de maratón'], [/^Pla de (\d+K)/, 'Plan de $1'], [/^Pla de /, 'Plan de '],
+  [/^cursa el /, 'carrera el '], [/^Cap a la mitja marató del /, 'Hacia la media maratón del '], [/^Cap a la marató del /, 'Hacia la maratón del '], [/^Cap al (\d+K) del /, 'Hacia el $1 del '],
+  [/^Mitja marató/, 'Media maratón'], [/^Marató/, 'Maratón'], [/\+ força/g, '+ fuerza'], [/^Cicle: activat/, 'Ciclo: activado'], [/^Cicle: desactivat/, 'Ciclo: desactivado'], [/^Al·lèrgies: /, 'Alergias: '], [/fruits secs/g, 'frutos secos'],
+  [/^Trail de /, 'Trail de '], [/^Cursa · /, 'Carrera · '], [/ setmanes de pla$/, ' semanas de plan'], [/^Falten (\d+) dies$/, 'Faltan $1 días'], [/^La sessió del /, 'La sesión del '], [/ s’ha mogut al /, ' se ha movido al '],
+  [/^Tornada progressiva per la lesió fins al /, 'Vuelta progresiva por la lesión hasta el '], [/^Fins al /, 'Hasta el '],
+  [/^Bona base\. La pròxima vegada hi pots afegir (.+)$/, function(m, x){ return 'Buena base. La próxima vez puedes añadir ' + x.replace(/proteïna/g, 'proteína').replace(/hidrats/g, 'hidratos').replace(/verdura o fruita/g, 'verdura o fruta').replace(/ i /g, ' y '); }],
+  [/ Filtre actiu: sense /, ' Filtro activo: sin '], [/^Setmana del /, 'Semana del '], [/^Tirada llarga el /, 'Tirada larga el '],
+  [/setmana (\d+) de (\d+) \((Base|Construcció|Específic|Posada a punt)\)/, function(m, a, b, f){ return 'semana ' + a + ' de ' + b + ' (' + ({ Base: 'Base', 'Construcció': 'Construcción', 'Específic': 'Específico', 'Posada a punt': 'Puesta a punto' })[f] + ')'; }],
+  [/^Últims (\d+) dies: (\d+) sessions, /, 'Últimos $1 días: $2 sesiones, '], [/esforç mitjà/, 'esfuerzo medio'], [/^Recuperació mitjana: /, 'Recuperación media: '],
+  [/^Molèsties: cap\.$/, 'Molestias: ninguna.'], [/^Molèsties: /, 'Molestias: '], [/^Menjar \((\d+) dies\): (\d+) àpats registrats, (\d+) complets\.$/, 'Comida ($1 días): $2 comidas registradas, $3 completas.']
+],
+  /* Dates, dies de la setmana i salutacions dins de qualsevol text */
+  dateRules: [
+    [/(^|[^A-Za-zÀ-ú])(dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge)(?=$|[^A-Za-zÀ-ú])/g, function(m, a, d){ return a + days[d]; }],
+    [/(^|[^A-Za-zÀ-ú])(Dilluns|Dimarts|Dimecres|Dijous|Divendres|Dissabte|Diumenge)(?=$|[^A-Za-zÀ-ú])/g, function(m, a, d){ return a + cap(days[d.toLowerCase()]); }],
+    [/ d’(abril|agost|octubre)/g, ' de $1'],
+    [/ de (gener|febrer|març|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre)(?=$|[^A-Za-zÀ-ú])/g, function(m, mo){ return ' de ' + months[mo]; }],
+    [/(\d) (gen\.|febr\.|març|abr\.|maig|juny|jul\.|ag\.|set\.|oct\.|nov\.|des\.)/g, function(m, n, mo){ return n + ' ' + monthsShort[mo]; }],
+    [/(^|\s)(DL|DT|DC|DJ|DV|DS|DG|Dl|Dt|Dc|Dj|Dv|Ds|Dg)(?=\s|$)/g, function(m, a, d){ return a + dayAbbr[d]; }],
+    [/^Bona nit/, 'Buenas noches'], [/^Bona tarda/, 'Buenas tardes'], [/^Bon dia/, 'Buenos días']
+  ]
+};
+})();
+
 (function(){
 'use strict';
 
+/* ═══ src/1-base/1-utils.js ═══ */
+/* Kalyos · Utilitats: dates, formats, desar dades i fonts científiques.
+   Ordre: cada fitxer pot substituir funcions dels anteriors (vegeu index.html).
+*/
 /* ───────────── Utilitats ───────────── */
 /* Modes: les dades reals, la demostració i les entrevistes es guarden per separat */
 var MODE_KEY = 'kalyos-mode', REAL_KEY = 'kalyos-v3', DEMO_KEY = 'kalyos-demo', IVUSER_KEY = 'kalyos-ivuser', IV_KEY = 'kalyos-interviews';
@@ -37,7 +1087,10 @@ function fmtShort(s){ var d = parseD(s); return DIES[dow(s)] + ' ' + d.getDate()
 function fmtLong(s){ var d = parseD(s); return DIES_LL[dow(s)] + ' ' + d.getDate() + ' ' + MESOS_LL[d.getMonth()]; }
 function fmtDay(s){ var d = parseD(s); return d.getDate() + ' ' + MESOS_LL[d.getMonth()]; }
 function parseTime(t){
-  if (!t) return 0; t = String(t).trim().replace(/[.,h']/g, ':').replace(/:+/g, ':');
+  if (!t) return 0; t = String(t).trim();
+  var hm = /^\d{1,2}\s*h\s*\d{1,2}\s*(min|m|')?$/i.test(t); /* «1h49» o «1 h 49 min» vol dir hores i minuts */
+  t = t.replace(/\s*(min|m)$/i, '').replace(/\s+/g, '').replace(/[.,hH']/g, ':').replace(/:+/g, ':');
+  if (hm) t += ':00';
   if (!/^\d{1,2}(:\d{1,2}){1,2}$/.test(t)) return 0;
   var p = t.split(':').map(Number); if (p.some(function(x, i){ return i > 0 && x > 59; })) return 0;
   return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1];
@@ -71,6 +1124,10 @@ var SRC = {
   srpe: { t: 'A new approach to monitoring exercise training.', c: 'Foster C, Florhaug JA, Franklin J, et al. J Strength Cond Res. 2001;15(1):109-15.', u: 'https://pubmed.ncbi.nlm.nih.gov/11708692/' }
 };
 
+/* ═══ src/1-base/2-pla.js ═══ */
+/* Kalyos · Motor del pla: ritmes, generador de setmanes, sessió del dia, puntuacions i nutrició.
+   Ordre: cada fitxer pot substituir funcions dels anteriors (vegeu index.html).
+*/
 /* ───────────── Constants del pla ───────────── */
 var RACES = ['5K', '10K', '21K', '42K'];
 var RACE_LABEL = { '5K': '5K', '10K': '10K', '21K': 'Mitja marató', '42K': 'Marató' };
@@ -91,7 +1148,7 @@ var TEMPLATE = {
 };
 var ALLERGENS = ['Gluten', 'Lactis', 'Ou', 'Fruits secs', 'Peix', 'Soja'];
 var ZONE_BG = { Z1: 'var(--z1)', Z2: 'var(--z2)', Z3: 'var(--z3)', Z4: 'var(--z4)', Z5: 'var(--z5)' };
-function zoneTag(z){ return z ? '<span class="zone ' + (z === 'Z5' ? 'z5' : '') + '" style="background:' + (ZONE_BG[z] || 'var(--z2)') + '">' + z + '</span>' : ''; }
+function zoneTag(z){ return z ? '<span class="zone ' + (z === 'Z5' ? 'z5' : (z === 'Z4' ? 'z4' : '')) + '" style="background:' + (ZONE_BG[z] || 'var(--z2)') + '">' + z + '</span>' : ''; }
 
 /* ───────────── Ritmes (fórmula de Riegel) ───────────── */
 var RP_ZONE = { '5K': 'Z5', '10K': 'Z4', '21K': 'Z4', '42K': 'Z3' };
@@ -313,6 +1370,8 @@ var FOODS = {
 };
 function food(kind){ var al = S.profile.allergies || []; var f = FOODS[kind].filter(function(x){ return !x.a.some(function(a){ return al.indexOf(a) >= 0; }); })[0] || FOODS[kind][FOODS[kind].length - 1]; return f.t; }
 
+/* ═══ src/2-v4.0/1-navegacio-components.js ═══ */
+/* Kalyos · Versió 4.0 · navegació, efectes, components i formulari de registre. */
 /* ───────────── Navegació ───────────── */
 var MAIN = ['avui', 'entrenar', 'menjar', 'progres', 'perfil'];
 var NOPROFILE = ['benvinguda', 'registre', 'entrevista', 'enquesta', 'gracies'];
@@ -377,6 +1436,8 @@ function vRegistre(){
 }
 function logo(s){ return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64" role="img" aria-label="Kalyos"><rect width="64" height="64" rx="14" fill="#0B0D10" stroke="#23262C"/><rect x="12" y="12" width="9" height="40" fill="#F2F4F7"/><polygon points="27,32 35,32 53,52 41,52" fill="#F2F4F7"/><polygon points="27,32 41,12 53,12 35,32" fill="#5A7DF0"/></svg>'; }
 
+/* ═══ src/2-v4.0/2-pantalles.js ═══ */
+/* Kalyos · Versió 4.0 · primeres pantalles: Avui, Check-in, Entrenar, Menjar, Progrés, Perfil, Cicle i assistent. */
 /* ───────────── Pantalla: Avui ───────────── */
 function cycleInfo(date){
   var p = S.profile; if (!p.cycle || !p.cycleStart) return null;
@@ -493,6 +1554,8 @@ var KB = [
 ];
 function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
+/* ═══ src/2-v4.0/3-demostracio-benvinguda.js ═══ */
+/* Kalyos · Versió 4.0 · dades d’exemple, demostració i benvinguda. */
 /* ───────────── Dades d'exemple ───────────── */
 function seedDemo(){
   var t = today(), rnd = (function(x){ return function(){ x = (x * 9301 + 49297) % 233280; return x / 233280; }; })(42);
@@ -562,7 +1625,7 @@ function vBenvinguda(){
   ];
   return '<div class="onb">' +
     '<div class="onb-top">' + logo(32) + '<span style="font-weight:700;font-size:18px">Kalyos</span>' + (IV.active ? '<span class="pill" style="margin-left:auto">Prova</span>' : '') + '</div>' +
-    '<div class="slides" id="slides">' + slides.map(function(s, i){ return '<section class="slide" aria-label="' + (i + 1) + ' de 3"><div class="art">' + s.art + '</div><h1>' + s.h + '</h1><p class="muted" style="font-size:17px;line-height:26px">' + s.p + '</p></section>'; }).join('') + '</div>' +
+    '<div class="slides" id="slides" tabindex="0" role="region" aria-label="Presentació de Kalyos">' + slides.map(function(s, i){ return '<section class="slide" aria-label="' + (i + 1) + ' de 3"><div class="art">' + s.art + '</div><h1>' + s.h + '</h1><p class="muted" style="font-size:17px;line-height:26px">' + s.p + '</p></section>'; }).join('') + '</div>' +
     '<div class="dots" id="dots">' + [0, 1, 2].map(function(i){ return '<button type="button" data-act="slide" data-v="' + i + '" aria-label="Pantalla ' + (i + 1) + ' de 3"' + (i === 0 ? ' class="on"' : '') + '></button>'; }).join('') + '</div>' +
     '<div class="onb-actions"><button type="button" class="btn" data-act="onbNext" id="onbNext">Següent</button>' +
     '<button type="button" class="btn secondary" data-act="demoStart">Veure una demostració</button></div></div>';
@@ -576,6 +1639,8 @@ function onbInit(){
   }, { passive: true });
 }
 
+/* ═══ src/2-v4.0/4-entrevistes-accions.js ═══ */
+/* Kalyos · Versió 4.0 · entrevistes, pàgina de Pròximament i accions. */
 /* ───────────── Entrevistes: consentiment, enquesta i agraïment ───────────── */
 function vEntrevista(){
   return topbar('Prova amb un corredor', 'perfil') + '<div class="scroll" style="gap:18px">' +
@@ -696,6 +1761,8 @@ function handleV4(act, a){
   return false;
 }
 
+/* ═══ src/3-v4.1/1-estil-components.js ═══ */
+/* Kalyos · Versió 4.1 (disseny) · preferències visuals, avisos, full inferior, gràfics, plat i widgets. */
 /* ════════════ Versió 4.1 · disseny segons les 100 respostes ════════════ */
 /* Les funcions d'aquí substitueixen les anteriors amb el mateix nom */
 
@@ -876,6 +1943,8 @@ function wTip(){
 var WIDGETS = [['setmana', 'Tira de la setmana'], ['km', 'Km de la setmana'], ['son7', 'Son dels últims 7 dies'], ['ratxa', 'Constància'], ['consell', 'Consell del dia'], ['menjar', 'Menjar'], ['cicle', 'Cicle'], ['aviat', 'Pròximament']];
 function shown(id){ return UI.hidden.indexOf(id) < 0; }
 
+/* ═══ src/3-v4.1/2-pantalles.js ═══ */
+/* Kalyos · Versió 4.1 (disseny) · noves versions de les pantalles. */
 /* ── Pantalla Avui ── */
 function hero(c, s, t){
   var C = function(r){ return 2 * Math.PI * r; };
@@ -890,7 +1959,7 @@ function hero(c, s, t){
   var title = rd >= 70 ? 'Llest per a la sessió d’avui' : (rd >= 45 ? 'Dia normal: escolta les sensacions' : 'Avui, millor baixar el ritme');
   if (s && s.type === 'rest') title = rd >= 45 ? 'Dia de descans: aprofita’l' : 'Descans: el cos ho necessita';
   if (s && s.type === 'race') title = rd >= 45 ? 'Dia de cursa: a gaudir-la!' : 'Dia de cursa: surt amb calma';
-  return '<a class="hero card tap" href="#checkin" aria-label="Puntuació del dia: ' + rd + ' de 100. ' + esc(title) + '">' + svg +
+  return '<a class="hero card tap" href="#checkin">' + svg +
     '<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="label">Puntuació del dia</span><h2>' + esc(title) + '</h2><p class="muted small" style="max-width:320px">' + esc(readyText(c)) + '</p></div></a>';
 }
 function statBars(c, y, t){
@@ -1144,6 +2213,8 @@ function artScore(){
     '<text x="140" y="119" text-anchor="middle" font-family="Barlow Condensed,Inter,sans-serif" font-weight="600" font-size="42" style="fill:var(--recovery)">78</text></svg>';
 }
 
+/* ═══ src/3-v4.1/3-accions-navegacio.js ═══ */
+/* Kalyos · Versió 4.1 (disseny) · accions, navegació i arrencada. */
 /* ── Accions noves ── */
 function handleV41(act, a){
   switch (act){
@@ -1282,6 +2353,8 @@ function v41Init(){
   window.addEventListener('online', function(){ upd(); toast('Tornes a tenir connexió.', 'info'); }); window.addEventListener('offline', upd); upd();
 }
 
+/* ═══ src/4-v4.2/1-pla-widgets.js ═══ */
+/* Kalyos · Versió 4.2 · ritmes ajustats, sessió del dia, força, propostes, avisos i widgets. */
 /* ════════════ Versió 4.2 · les 150 respostes ════════════ */
 
 SRC.ioc = { t: 'IOC consensus statement: dietary supplements and the high-performance athlete.', c: 'Maughan RJ, Burke LM, Dvorak J, et al. Br J Sports Med. 2018;52(7):439-55.', u: 'https://pubmed.ncbi.nlm.nih.gov/29540367/' };
@@ -1435,6 +2508,8 @@ function wNext(t){
 }
 WIDGETS = [['setmana', 'Tira de la setmana'], ['km', 'Km de la setmana'], ['son7', 'Son dels últims 7 dies'], ['ratxa', 'Constància'], ['tendencia', 'Tendència de la recuperació'], ['proper', 'Pròxim entrenament'], ['consell', 'Consell del dia'], ['menjar', 'Menjar'], ['cicle', 'Cicle'], ['aviat', 'Pròximament']];
 
+/* ═══ src/4-v4.2/2-avui-checkin.js ═══ */
+/* Kalyos · Versió 4.2 · Avui, puntuació, check-in i detall de la sessió. */
 /* ── Avui (amb dia anterior i següent, campana, propostes i guia) ── */
 var avuiOff = 0;
 var GUIDE = ['Toca la puntuació per veure per què és la que és.', 'Toca el botó blau de baix a la dreta per registrar ràpid o preguntar a Kalyos.', 'A la part de baix pots amagar els widgets que no facin servir.'];
@@ -1453,7 +2528,7 @@ function vAvui(){
       '<span class="muted small">' + dayLab + '</span><h1>' + (avuiOff === 0 && s && s.type !== 'rest' && s.type !== 'race' ? 'Avui: ' + title.toLowerCase() : title) + '</h1></div>' +
       '<div class="row" style="gap:8px;flex:none"><button type="button" class="icon-btn bell" data-act="bell" aria-label="Notificacions' + (nn ? ', ' + nn + ' noves' : '') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>' + (nn ? '<i class="dotn">' + nn + '</i>' : '') + '</button>' +
       '<a href="#perfil" class="avatar" aria-label="Perfil" style="--ring:' + (rd == null ? 'var(--border-strong)' : scoreColor(rd)) + '"><span>' + esc((p.name || 'K').charAt(0).toUpperCase()) + '</span></a></div></div>' +
-    '<div class="daynav"><button type="button" class="link" data-act="dayOff" data-v="-1" aria-label="Dia anterior">‹ ' + (avuiOff === 0 ? 'Ahir' : 'Anterior') + '</button>' + (avuiOff !== 0 ? '<button type="button" class="link" data-act="dayOff" data-v="0">Tornar a avui</button>' : '') + '<button type="button" class="link" data-act="dayOff" data-v="1" aria-label="Dia següent">' + (avuiOff === 0 ? 'Demà' : 'Següent') + ' ›</button></div>' +
+    '<div class="daynav"><button type="button" class="link" data-act="dayOff" data-v="-1"><span aria-hidden="true">‹ </span>' + (avuiOff === 0 ? 'Ahir' : 'Anterior') + '</button>' + (avuiOff !== 0 ? '<button type="button" class="link" data-act="dayOff" data-v="0">Tornar a avui</button>' : '') + '<button type="button" class="link" data-act="dayOff" data-v="1">' + (avuiOff === 0 ? 'Demà' : 'Següent') + '<span aria-hidden="true"> ›</span></button></div>' +
     prog;
   if (avuiOff === 0 && p.illness && daysBetween(p.illness, t) < 7) h += '<div class="card warn"><span class="label" style="color:var(--ev-mod)">Mode malaltia</span><p class="small">Uns dies de descans i després només suau. Quan et trobis bé del tot, torna al pla normal.</p><button type="button" class="btn sm secondary" data-act="illEnd">Ja estic bé</button></div>';
   if (avuiOff === 0 && p.vacation && t >= p.vacation.from && t <= p.vacation.to) h += '<div class="card"><span class="label">Pla en pausa</span><p class="small">Fins al ' + fmtDay(p.vacation.to) + '. Gaudeix de les vacances.</p><button type="button" class="btn sm secondary" data-act="vacEnd">Reprendre el pla ara</button></div>';
@@ -1602,6 +2677,8 @@ function vSessio(date){
   return html;
 }
 
+/* ═══ src/4-v4.2/3-directe-cursa.js ═══ */
+/* Kalyos · Versió 4.2 · sessió en directe, pla de cursa i predicció. */
 /* ── Sessió en directe ── */
 var LIVE = null, liveTimer = null, wakeLock = null;
 var WARMUP_EX = ['Skipping suau', 'Talons al cul', 'Passes laterals', 'Rectes progressives'];
@@ -1734,7 +2811,7 @@ function vCursa(){
   if (p.race === '21K' || p.race === '42K') h += '<div class="card"><span class="label">Càrrega d’hidrats · 1–2 dies abans</span><p class="small">Unes 10 g d’hidrats per kg al dia: amb el teu pes, ' + (p.noNumbers ? 'hidrats a tots els àpats i berenars' : 'uns ' + Math.round(10 * (p.weight || 65) / 10) * 10 + ' g') + '. Exemples: arròs amb pollastre, pasta amb tomàquet, pa amb melmelada, plàtans, sucs. Poca fibra i poc greix.</p>' + evBadge('alta') + '<button type="button" class="link" data-act="sources" data-keys="nutri,carbs" data-ev="alta">Fonts ›</button></div>';
   h += '<div class="card"><span class="label">La nit d’abans</span><p class="small">Prepara-ho tot (dorsal, roba, gels) i sopa el que ja coneixes. Si dorms malament per nervis, tranquil: és normal i la nit important és la de dos dies abans.</p></div>' +
     '<div class="card"><div class="row" style="justify-content:space-between"><span class="label">Ritme per km · objectiu ' + fmtTime(rp.goal) + '</span><button type="button" class="link xs" style="min-height:28px" data-act="copyPace">Copiar</button></div><p class="muted xs">Primera meitat 3 s/km més lenta i segona una mica més ràpida.</p>' +
-    '<div class="ptable">' + rp.rows.map(function(r){ return '<span class="num">' + r[0] + '</span><span class="num">' + fmtPace(r[1]) + '</span><span class="num">' + fmtTime(r[2]) + '</span>'; }).join('') + '</div></div>' +
+    '<div class="ptable" tabindex="0" role="region" aria-label="Ritme per quilòmetre">' + rp.rows.map(function(r){ return '<span class="num">' + r[0] + '</span><span class="num">' + fmtPace(r[1]) + '</span><span class="num">' + fmtTime(r[2]) + '</span>'; }).join('') + '</div></div>' +
     (rp.gels.length ? '<div class="card"><span class="label">Pla de gels</span><p class="small">Un gel (uns 25 g d’hidrats) amb aigua als km: <b>' + rp.gels.join(', ') + '</b>. Practica-ho a les tirades llargues.</p></div>' : '') +
   '</div>';
   return h;
@@ -1751,6 +2828,8 @@ function prediction(){
   return { sec: sec, conf: p.testTime && rs.length >= 3 ? 'mitjana' : 'baixa', n: rs.length };
 }
 
+/* ═══ src/4-v4.2/4-menjar-resum-diari.js ═══ */
+/* Kalyos · Versió 4.2 · menjar, resum setmanal, diari, lesions i moure sessions. */
 /* ── Menjar ── */
 var RECIPES = [
   { n: 'Arròs amb pollastre i verdures', t: 15, d: ['intens', 'llarg', 'carrega', 'suau'], diet: 'omni', a: [], ing: ['Arròs', 'Pit de pollastre', 'Pebrot i carbassó', 'Oli d’oliva'], s: 'Bull l’arròs. Salta el pollastre a daus amb les verdures i barreja-ho.' },
@@ -1929,6 +3008,8 @@ vAvui = function(){
   return h;
 };
 
+/* ═══ src/4-v4.2/5-assistent-pantalles.js ═══ */
+/* Kalyos · Versió 4.2 · assistent, mites, compartir, privadesa, medalles, progrés i perfil. */
 /* ── Resultats dels assistents: més preguntes, mites, qüestionari ── */
 SRC.ioc = SRC.ioc || { t: 'IOC consensus statement: dietary supplements and the high-performance athlete.', c: 'Maughan RJ, Burke LM, Dvorak J, et al. Br J Sports Med. 2018;52(7):439-455. PMID: 29540367', u: 'https://pubmed.ncbi.nlm.nih.gov/29540367/' };
 SRC.reds = { t: 'IOC consensus statement on Relative Energy Deficiency in Sport (REDs) 2023.', c: 'Mountjoy M, Ackerman KE, Bailey DM, et al. Br J Sports Med. 2023;57(17):1073-1097. PMID: 37752011', u: 'https://pubmed.ncbi.nlm.nih.gov/37752011/' };
@@ -2019,7 +3100,7 @@ function vIA(){
 }
 function vMites(){
   return topbar('Mites', 'ia') + '<div class="scroll"><h1>Mite o realitat?</h1><p class="muted small">Toca cada targeta per girar-la.</p>' +
-    MYTHS.map(function(m, i){ return '<button type="button" class="flip" data-act="flip" aria-label="' + esc(m[0]) + '"><span class="flip-in"><span class="flip-f card"><span class="label">Mite ' + (i + 1) + '</span><span style="font-weight:600;font-size:17px;line-height:24px">«' + esc(m[0]) + '»</span><span class="xs muted">Toca per veure la resposta</span></span><span class="flip-b card accent"><span class="label" style="color:var(--brand)">Resposta</span><span style="font-size:15px;line-height:22px">' + esc(m[1]) + '</span></span></span></button>'; }).join('') + '</div>';
+    MYTHS.map(function(m, i){ return '<button type="button" class="flip" data-act="flip" aria-pressed="false"><span class="flip-in"><span class="flip-f card"><span class="label">Mite ' + (i + 1) + '</span><span style="font-weight:600;font-size:17px;line-height:24px">«' + esc(m[0]) + '»</span><span class="xs muted">Toca per veure la resposta</span></span><span class="flip-b card accent" aria-hidden="true"><span class="label" style="color:var(--brand)">Resposta</span><span style="font-size:15px;line-height:22px">' + esc(m[1]) + '</span></span></span></button>'; }).join('') + '</div>';
 }
 function quizHtml(){
   var q = quizState.qs[quizState.i];
@@ -2186,16 +3267,8 @@ vPerfil = function(){
   return k > 0 ? h.slice(0, k) + add + h.slice(k) : h + add;
 };
 
-/* ── Traducció parcial al castellà ── */
-var ES = { 'Avui': 'Hoy', 'Entrenar': 'Entrenar', 'Menjar': 'Comer', 'Progrés': 'Progreso', 'Perfil': 'Perfil', 'El pla d’avui': 'El plan de hoy', 'Descans': 'Descanso', 'Rodatge suau': 'Rodaje suave', 'Tirada llarga': 'Tirada larga', 'Check-in del matí': 'Check-in de la mañana', 'Següent': 'Siguiente', 'Desar': 'Guardar', 'Tornar': 'Volver', 'Cancel·lar': 'Cancelar', 'Ahir': 'Ayer', 'Demà': 'Mañana', 'Esmorzar': 'Desayuno', 'Dinar': 'Comida', 'Berenar': 'Merienda', 'Sopar': 'Cena', 'Hidrats': 'Hidratos', 'Proteïnes': 'Proteínas', 'Greixos': 'Grasas', 'Recuperació': 'Recuperación', 'Son': 'Sueño', 'Esforç': 'Esfuerzo', 'Pregunta a Kalyos': 'Pregunta a Kalyos', 'Fonts ›': 'Fuentes ›', 'El teu dia': 'Tu día', 'Medalles': 'Medallas', 'Setmana': 'Semana', 'Mes': 'Mes', 'Quilòmetres': 'Kilómetros', 'Sessions': 'Sesiones', 'Els teus ritmes': 'Tus ritmos', 'Pla de cursa': 'Plan de carrera', 'Idioma i veu': 'Idioma y voz', 'Personalitzar aquesta pantalla': 'Personalizar esta pantalla', 'Pròximament': 'Próximamente', 'Començar': 'Empezar', 'Registrar': 'Registrar', 'Feta': 'Hecha', 'Com has dormit?': '¿Cómo has dormido?', 'Com de cansat et notes?': '¿Cómo de cansado te notas?', 'Com tens les cames?': '¿Cómo tienes las piernas?', 'Quin nivell d’estrès tens?': '¿Qué nivel de estrés tienes?', 'Com està el teu ànim?': '¿Cómo está tu ánimo?', 'Tens dolor o molèsties?': '¿Tienes dolor o molestias?', 'Desar el check-in': 'Guardar el check-in', 'Saltar': 'Saltar', 'Mode malaltia': 'Modo enfermedad', 'Ja estic bé': 'Ya estoy bien', 'Proposta del pla': 'Propuesta del plan', 'D’acord': 'De acuerdo', 'Ara no': 'Ahora no' };
-function applyES(root){
-  if (UI.lang !== 'es' || !root) return;
-  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
-  while ((n = w.nextNode())) list.push(n);
-  list.forEach(function(t){ var v = t.nodeValue.trim(); if (v && ES[v]) t.nodeValue = t.nodeValue.replace(v, ES[v]); });
-  $$('[aria-label]', root).forEach(function(e){ var v = e.getAttribute('aria-label'); if (ES[v]) e.setAttribute('aria-label', ES[v]); });
-}
-
+/* ═══ src/4-v4.2/6-navegacio-accions.js ═══ */
+/* Kalyos · Versió 4.2 · desfer, navegació, accions i gestos. */
 /* ── Desfer ── */
 var undoT = null;
 function toastUndo(msg, fn){
@@ -2297,7 +3370,7 @@ function handleV42(act, a){
     case 'quiz': quizState = { qs: weekQuiz(), i: 0, ok: 0, ans: null }; openSheet('Qüestionari de la setmana', quizHtml()); return true;
     case 'quizAns': { var q = quizState.qs[quizState.i], an = Number(a.getAttribute('data-v')); quizState.ans = an; if (an === q[2]){ quizState.ok++; buzzOk(); } else buzzWarn(); $('.sheet .sheet-body') ? $('.sheet .sheet-body').innerHTML = quizHtml() : openSheet('Qüestionari de la setmana', quizHtml()); return true; }
     case 'quizNext': quizState.i++; quizState.ans = null; if ($('.sheet .sheet-body')) $('.sheet .sheet-body').innerHTML = quizHtml(); else openSheet('Qüestionari de la setmana', quizHtml()); return true;
-    case 'flip': a.classList.toggle('on'); buzz(8); return true;
+    case 'flip': var fon = a.classList.toggle('on'); a.setAttribute('aria-pressed', fon ? 'true' : 'false'); var fb = a.querySelector('.flip-b'), ff = a.querySelector('.flip-f'); if (fb) fb.setAttribute('aria-hidden', fon ? 'false' : 'true'); if (ff) ff.setAttribute('aria-hidden', fon ? 'true' : 'false'); buzz(8); return true;
     case 'planPick': UI.plan = a.getAttribute('data-v'); uiSave(); route(); return true;
     case 'trial': if (!UI.trial){ UI.trial = t; uiSave(); route(); confetti(); toast('Prova de 14 dies activada (simulació).'); } return true;
     case 'watch': { var b = a.getAttribute('data-v'); UI.watch = UI.watch === b ? null : b; uiSave(); route(); if (UI.watch) toast(b + ' connectat (simulació).'); return true; }
@@ -2356,6 +3429,8 @@ function v42Init(){
   document.addEventListener('click', function(e){ if (swiped){ e.preventDefault(); e.stopPropagation(); swiped = false; } }, true);
 }
 
+/* ═══ src/5-v4.3/1-salut-registre.js ═══ */
+/* Kalyos · Versió 4.3 (seguretat) · nivell de competició i registre amb preguntes de salut. */
 /* ═════════════ v4.3 · Seguretat i millores de la simulació ═════════════ */
 SRC.parq = { t: 'PAR-Q+ and ePARmed-X+: new risk stratification and physical activity clearance strategy for physicians and patients alike.', c: 'Bredin SSD, Gledhill N, Jamnik VK, Warburton DER. Can Fam Physician. 2013;59(3):273-277. PMID: 23486800', u: 'https://pubmed.ncbi.nlm.nih.gov/23486800/' };
 SRC.preg = { t: '2019 Canadian guideline for physical activity throughout pregnancy.', c: 'Mottola MF, Davenport MH, Ruchat SM, et al. Br J Sports Med. 2018;52(21):1339-1346. doi:10.1136/bjsports-2018-100056', u: 'https://doi.org/10.1136/bjsports-2018-100056' };
@@ -2516,6 +3591,8 @@ function doCreate(p){
   toast(isRaceGoal(p) ? 'Pla creat: ' + S.plan.n + ' setmanes fins a la cursa.' : 'Pla creat: ' + S.plan.n + ' setmanes. Es renovarà sol.');
 }
 
+/* ═══ src/5-v4.3/2-pla-sessions.js ═══ */
+/* Kalyos · Versió 4.3 (seguretat) · sessions noves, restriccions i avisos de la sessió. */
 /* ── Pla: sessions noves ── */
 var RW = [[8, 1, 2], [8, 2, 2], [6, 3, 2], [5, 4, 1.5], [4, 6, 1.5], [3, 8, 1]];
 function rwSession(stage, isLong){
@@ -2656,6 +3733,8 @@ vSessio = function(date){
   return html;
 };
 
+/* ═══ src/5-v4.3/3-checkin-menjar-avui-perfil.js ═══ */
+/* Kalyos · Versió 4.3 (seguretat) · check-in, menjar, cicle, avisos de seguretat i perfil. */
 /* ── Check-in ràpid per defecte (amb dolor) ── */
 CK_QUICK = [CK[0], { k: 'mood', q: 'Com et trobes?', l: ['Molt malament', 'Malament', 'Normal', 'Bé', 'Molt bé'], inv: false }, CK[CK.length - 1]];
 var vCheckin42 = vCheckin;
@@ -2793,6 +3872,8 @@ vPerfil = function(){
   return stripRace(html).replace('Versió web de prova 4.2', 'Versió web de prova 4.5');
 };
 
+/* ═══ src/5-v4.3/4-rellotge-accions.js ═══ */
+/* Kalyos · Versió 4.3 (seguretat) · importar del rellotge i accions. */
 /* ── Importar activitats del rellotge (GPX o TCX) ── */
 function parseActivity(txt){
   var doc = new DOMParser().parseFromString(txt, 'application/xml'), pts = doc.getElementsByTagName('trkpt');
@@ -2817,8 +3898,6 @@ function importPick(){
   inp.click();
 }
 
-/* ── Traducció al castellà (més textos) ── */
-Object.assign(ES, { 'Quin és el teu objectiu?': '¿Cuál es tu objetivo?', 'Com corres ara?': '¿Cómo corres ahora?', 'Quan pots entrenar?': '¿Cuándo puedes entrenar?', 'La teva salut': 'Tu salud', 'Uns últims detalls': 'Unos últimos detalles', 'Cursa en carretera': 'Carrera en asfalto', 'Cursa de muntanya': 'Carrera de montaña', 'Començar a córrer': 'Empezar a correr', 'Estar en forma': 'Estar en forma', 'Salut i benestar': 'Salud y bienestar', 'Crear el meu pla': 'Crear mi plan', 'Data de la cursa': 'Fecha de la carrera', 'Temps objectiu': 'Tiempo objetivo', 'Km per setmana ara': 'Km por semana ahora', 'Edat': 'Edad', 'Pes (kg, opcional)': 'Peso (kg, opcional)', 'Alçada (cm, opcional)': 'Altura (cm, opcional)', 'Dies per setmana': 'Días por semana', 'Dia de la tirada llarga': 'Día de la tirada larga', 'Començo': 'Empiezo', 'Intermedi': 'Intermedio', 'Avançat': 'Avanzado', 'Competició': 'Competición', 'Marca el que t’apliqui': 'Marca lo que te aplique', 'No': 'No', 'Lleu': 'Leve', 'Moderada': 'Moderada', 'Forta': 'Fuerte', 'No aplica': 'No aplica', 'Regla natural': 'Regla natural', 'Anticonceptius hormonals': 'Anticonceptivos hormonales', 'Embarassada': 'Embarazada', 'Part recent': 'Parto reciente', 'Perimenopausa': 'Perimenopausia', 'Menopausa': 'Menopausia', 'Diabetis tipus 1': 'Diabetes tipo 1', 'Diabetis tipus 2': 'Diabetes tipo 2', 'Malaltia renal': 'Enfermedad renal', 'Asma': 'Asma', 'Al·lèrgies o intoleràncies': 'Alergias o intolerancias', 'Rodatge suau amb rectes': 'Rodaje suave con rectas', 'Tirada contínua': 'Tirada continua', 'Escalfament': 'Calentamiento', 'Tornada a la calma': 'Vuelta a la calma', 'Intensitat': 'Intensidad', 'Per què': 'Por qué', 'Registra la sessió': 'Registra la sesión', 'Minuts': 'Minutos', 'Km': 'Km', 'Desar la sessió': 'Guardar la sesión', 'Començar la sessió en directe': 'Empezar la sesión en directo', 'Canviar de dia': 'Cambiar de día', 'Fer bici o natació': 'Hacer bici o natación', 'Pla de cursa': 'Plan de carrera', 'Llista de comprovació': 'Lista de comprobación', 'Notificacions': 'Notificaciones', 'Què vols fer?': '¿Qué quieres hacer?', 'Registrar la sessió': 'Registrar la sesión', 'Registrar la regla': 'Registrar la regla', 'Enviar una opinió': 'Enviar una opinión', 'Importar del rellotge (GPX o TCX)': 'Importar del reloj (GPX o TCX)', 'Com hauria de ser el plat avui': 'Cómo debería ser el plato hoy', 'Toca cada part per veure exemples.': 'Toca cada parte para ver ejemplos.', 'Llista de la compra ›': 'Lista de la compra ›', 'Calculadora de gels': 'Calculadora de geles', 'Calculadora de cafeïna': 'Calculadora de cafeína', 'Suplements i ferro': 'Suplementos y hierro', 'Dies de calor': 'Días de calor', 'Verdura i fruita': 'Verdura y fruta', 'Proteïna': 'Proteína', 'Puntuació del dia': 'Puntuación del día', 'Predicció': 'Predicción', 'Repte del mes': 'Reto del mes', 'Informe': 'Informe', 'Diari': 'Diario', 'Fites': 'Hitos', 'Pregunta del dia': 'Pregunta del día', 'Qüestionari de la setmana': 'Cuestionario de la semana', 'Mites': 'Mitos', 'Més detall': 'Más detalle', 'Què vol dir per a tu': 'Qué significa para ti', 'Escriu una pregunta': 'Escribe una pregunta', 'La cursa': 'La carrera', 'Com corres': 'Cómo corres', 'Entrenaments': 'Entrenamientos', 'Més detalls': 'Más detalles', 'Editar ›': 'Editar ›', 'Pausar el pla': 'Pausar el plan', 'Estic malalt': 'Estoy enfermo', 'Vacances': 'Vacaciones', 'Menjar i horaris': 'Comida y horarios', 'Objectiu corporal (opcional)': 'Objetivo corporal (opcional)', 'Aparença i accessibilitat': 'Apariencia y accesibilidad', 'Mode senzill': 'Modo sencillo', 'Pla de baix impacte': 'Plan de bajo impacto', 'Ja tinc el vistiplau mèdic': 'Ya tengo el visto bueno médico', 'Vistiplau mèdic': 'Visto bueno médico', 'Mode embaràs': 'Modo embarazo', 'Córrer-caminar': 'Correr-caminar', 'Entesos ›': 'Entendido ›', 'Sí': 'Sí', 'No, gràcies': 'No, gracias', 'Mode complet': 'Modo completo', 'Dubtes': 'Dudas', 'Com estàs avui': 'Cómo estás hoy', 'Atenció': 'Atención', 'Tornada després de la lesió': 'Vuelta tras la lesión', 'Ja estic recuperat ›': 'Ya estoy recuperado ›', 'Com t’has llevat? (3 preguntes)': '¿Cómo te has levantado? (3 preguntas)', 'Fer el check-in complet (8 preguntes)': 'Hacer el check-in completo (8 preguntas)', 'Com et trobes?': '¿Cómo te encuentras?', 'Molt malament': 'Muy mal', 'Malament': 'Mal', 'Normal': 'Normal', 'Bé': 'Bien', 'Molt bé': 'Muy bien', 'Cap': 'Ninguno', 'Moderat': 'Moderado', 'Fort': 'Fuerte', 'Me’n vaig anar a dormir': 'Me fui a dormir', 'Em vaig llevar': 'Me levanté', 'hores de son': 'horas de sueño', 'Check-in ràpid': 'Check-in rápido', 'Bona nit': 'Buenas noches', 'Bon dia': 'Buenos días', 'Bona tarda': 'Buenas tardes', 'Setmana': 'Semana', 'Descans (ajustat)': 'Descanso (ajustado)', 'Feta': 'Hecha', 'Sessions': 'Sesiones', 'Recuperació mitjana': 'Recuperación media', 'Compartir': 'Compartir', 'Tancar': 'Cerrar', 'Privadesa i IA': 'Privacidad e IA', 'Preguntes freqüents': 'Preguntas frecuentes', 'Qui som': 'Quiénes somos', 'Còpia de seguretat amb codi': 'Copia de seguridad con código', 'Historial de molèsties': 'Historial de molestias', 'Connectar el rellotge': 'Conectar el reloj', 'Mode entrenador': 'Modo entrenador', 'Club': 'Club' });
 
 /* ── Accions ── */
 function handleV43(act, a){
@@ -2926,6 +4005,8 @@ TOPICS.push(['Situacions especials', ['preg', 'postpart', 'meno', 'diab', 'asma'
 var route42 = route;
 route = function(){ applyLabels(); route42(); var app = $('#app'); if (app) app.classList.toggle('simple', !!UI.simple); };
 
+/* ═══ src/6-v4.4/1-prova-usuaris.js ═══ */
+/* Kalyos · Versió 4.4 (prova amb usuaris) · registre curt, el pla s’adapta i ho diu, menú setmanal. */
 /* ═════════════ v4.4 · Prioritats per a la prova amb usuaris ═════════════ */
 
 /* ── 5. Registre més curt: 4 passos, detalls després ── */
@@ -3095,34 +4176,31 @@ function handleV44(act, a){
 }
 if (S && S.profile && S.profile.bodyGoal){ S.profile.bodyGoal = null; try { save(); } catch (e) {} }
 
-
-
-
-/* ── 10. Castellà complet ── */
-/* Diccionari de traduccions al castellà: js/i18n-es.js */
-var ES_T = Object.assign({}, ES, window.KALYOS_ES || {});
-var ES_DAYS = { dilluns: 'lunes', dimarts: 'martes', dimecres: 'miércoles', dijous: 'jueves', divendres: 'viernes', dissabte: 'sábado', diumenge: 'domingo' };
-var ES_MON = { gener: 'enero', febrer: 'febrero', 'març': 'marzo', abril: 'abril', maig: 'mayo', juny: 'junio', juliol: 'julio', agost: 'agosto', setembre: 'septiembre', octubre: 'octubre', novembre: 'noviembre', desembre: 'diciembre' };
-var ES_SHORT = { 'gen.': 'ene.', 'febr.': 'feb.', 'març': 'mar.', 'abr.': 'abr.', 'maig': 'may.', 'juny': 'jun.', 'jul.': 'jul.', 'ag.': 'ago.', 'set.': 'sept.', 'oct.': 'oct.', 'nov.': 'nov.', 'des.': 'dic.' };
-var ES_AB = { DL: 'LU', DT: 'MA', DC: 'MI', DJ: 'JU', DV: 'VI', DS: 'SÁ', DG: 'DO', Dl: 'Lu', Dt: 'Ma', Dc: 'Mi', Dj: 'Ju', Dv: 'Vi', Ds: 'Sá', Dg: 'Do' };
+/* ═══ src/7-idioma/motor.js ═══ */
+/* Kalyos · motor d'idioma.
+   L'app s'escriu en català. Si la persona tria una altra llengua, aquest mòdul tradueix
+   els textos amb el paquet de js/i18n/<codi>.js just abans de mostrar-los.
+   Funcions:
+     tr(text)        → el text traduït (o el mateix si no hi ha traducció)
+     applyES(node)   → tradueix tots els textos d'una part de la pantalla
+     i18nOn()        → si cal traduir ara */
 var NUMRE = /\d+(?:[.,:]\d+)*/g;
-function trDates(s){
-  return s.replace(/(^|[^A-Za-zÀ-ú])(dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge)(?=$|[^A-Za-zÀ-ú])/g, function(m, a, d){ return a + ES_DAYS[d]; })
-    .replace(/(^|[^A-Za-zÀ-ú])(Dilluns|Dimarts|Dimecres|Dijous|Divendres|Dissabte|Diumenge)(?=$|[^A-Za-zÀ-ú])/g, function(m, a, d){ var x = ES_DAYS[d.toLowerCase()]; return a + x.charAt(0).toUpperCase() + x.slice(1); })
-    .replace(/ d’(abril|agost|octubre)/g, ' de $1')
-    .replace(/ de (gener|febrer|març|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre)(?=$|[^A-Za-zÀ-ú])/g, function(m, mo){ return ' de ' + ES_MON[mo]; })
-    .replace(/(\d) (gen\.|febr\.|març|abr\.|maig|juny|jul\.|ag\.|set\.|oct\.|nov\.|des\.)/g, function(m, n, mo){ return n + ' ' + ES_SHORT[mo]; })
-    .replace(/(^|\s)(DL|DT|DC|DJ|DV|DS|DG|Dl|Dt|Dc|Dj|Dv|Ds|Dg)(?=\s|$)/g, function(m, a, d){ return a + ES_AB[d]; })
-    .replace(/^Bona nit/, 'Buenas noches').replace(/^Bona tarda/, 'Buenas tardes').replace(/^Bon dia/, 'Buenos días');
-}
+function langPack(){ var l = UI.lang || 'ca'; return l === 'ca' ? null : ((window.KALYOS_LANG || {})[l] || null); }
+function i18nOn(){ return !!langPack(); }
+/* Dates, dies i salutacions */
+function trDates(s){ var P = langPack(); if (!P) return s; P.dateRules.forEach(function(r){ s = s.replace(r[0], r[1]); }); return s; }
+/* Una frase exacta, o amb números («Falten # dies») */
 function trOne(v){
-  if (ES_T[v] != null) return ES_T[v];
+  var P = langPack(); if (!P) return null;
+  if (P.phrases[v] != null) return P.phrases[v];
   var nums = v.match(NUMRE);
-  if (nums){ var key = v.replace(NUMRE, '#'), tpl = ES_T[key]; if (tpl != null){ var i = 0; return tpl.replace(/#/g, function(){ return nums[i] != null ? nums[i++] : '#'; }); } }
+  if (nums){ var key = v.replace(NUMRE, '#'), tpl = P.phrases[key]; if (tpl != null){ var i = 0; return tpl.replace(/#/g, function(){ return nums[i] != null ? nums[i++] : '#'; }); } }
   return null;
 }
-function tr(v){
-  if (!v) return v;
+/* Començaments de frase amb una part variable */
+function trPhr(v){ var P = langPack(), o = v; if (P) P.patterns.forEach(function(p){ o = o.replace(p[0], p[1]); }); return o; }
+/* Una frase sencera: prova la frase, després les parts (separades per «·», comes, punts o «:») */
+function trText(v){
   var r = trOne(v); if (r != null) return trDates(r);
   var m = /^(‹ |☆ |★ |· |«)?([\s\S]*?)( ›|»)?$/.exec(v);
   if (m && (m[1] || m[3])){ var inner = trOne(m[2]); if (inner != null) return trDates((m[1] || '') + inner + (m[3] || '')); }
@@ -3133,55 +4211,37 @@ function tr(v){
   if (parts.length > 1){ out = parts.map(function(p){ var t = trOne(p); if (t != null){ changed = true; return t; } return p; }); if (changed) return trDates(out.join(' ')); }
   return trDates(v);
 }
-
-Object.assign(ES_T, {
-  'activat': 'activado', 'desactivat': 'desactivado',
-  'la sessió es va deixar estar i el pla continua sense recuperar-la.': 'la sesión se dejó y el plan continúa sin recuperarla.',
-  'descans en lloc de la sessió, perquè tenies dolor.': 'descanso en lugar de la sesión, porque tenías dolor.',
-  'sessió suau en lloc d’intensa, perquè la recuperació era baixa.': 'sesión suave en lugar de intensa, porque la recuperación era baja.',
-  'sessió suau en lloc d’intensa, perquè havies dormit poc.': 'sesión suave en lugar de intensa, porque habías dormido poco.',
-  'sessió suau en lloc d’intensa, perquè no estaves en plena forma.': 'sesión suave en lugar de intensa, porque no estabas en plena forma.',
-  'sessió suau en lloc d’intensa, perquè tenies dolor.': 'sesión suave en lugar de intensa, porque tenías dolor.',
-  'una sèrie menys, perquè no estaves en plena forma.': 'una serie menos, porque no estabas en plena forma.',
-  'bici o natació en lloc de córrer, perquè ho vas demanar.': 'bici o natación en lugar de correr, porque lo pediste.',
-  'descans en lloc de la sessió, perquè no estaves en plena forma.': 'descanso en lugar de la sesión, porque no estabas en plena forma.'
-});
-var ES_PHR = [
-  [/^Pla de mitja marató/, 'Plan de media maratón'], [/^Pla de marató/, 'Plan de maratón'], [/^Pla de (\d+K)/, 'Plan de $1'], [/^Pla de /, 'Plan de '],
-  [/^cursa el /, 'carrera el '], [/^Cap a la mitja marató del /, 'Hacia la media maratón del '], [/^Cap a la marató del /, 'Hacia la maratón del '], [/^Cap al (\d+K) del /, 'Hacia el $1 del '],
-  [/^Mitja marató/, 'Media maratón'], [/^Marató/, 'Maratón'], [/\+ força/g, '+ fuerza'], [/^Cicle: activat/, 'Ciclo: activado'], [/^Cicle: desactivat/, 'Ciclo: desactivado'], [/^Al·lèrgies: /, 'Alergias: '], [/fruits secs/g, 'frutos secos'],
-  [/^Trail de /, 'Trail de '], [/^Cursa · /, 'Carrera · '], [/ setmanes de pla$/, ' semanas de plan'], [/^Falten (\d+) dies$/, 'Faltan $1 días'], [/^La sessió del /, 'La sesión del '], [/ s’ha mogut al /, ' se ha movido al '],
-  [/^Tornada progressiva per la lesió fins al /, 'Vuelta progresiva por la lesión hasta el '], [/^Fins al /, 'Hasta el ']
-];
-function trPhr(v){ var o = v; ES_PHR.forEach(function(p){ o = o.replace(p[0], p[1]); }); return o; }
-var trBase = tr;
-tr = function(v){
-  if (!v) return v;
-  var r = trBase(v);
-  if (r === trDates(v) && v.indexOf(': ') > 0){ var k = v.indexOf(': '), a = v.slice(0, k), b = v.slice(k + 2), ta = trBase(a), tb = trBase(b); if (ta !== a || tb !== b) r = ta + ': ' + tb; }
+function tr(v){
+  if (!v || !i18nOn()) return v;
+  if (v.indexOf('\n') >= 0) return v.split('\n').map(tr).join('\n'); /* text de diverses línies: línia a línia */
+  var r = trText(v);
+  if (r === trDates(v) && v.indexOf(': ') > 0){ var k = v.indexOf(': '), a = v.slice(0, k), b = v.slice(k + 2), ta = trText(a), tb = trText(b); if (ta !== a || tb !== b) r = ta + ': ' + tb; }
   return trDates(trPhr(r));
-};
-
-applyES = function(root){
-  if (UI.lang !== 'es' || !root) return;
+}
+/* Tradueix una part de la pantalla: textos, etiquetes per a lectors de pantalla i exemples dels camps */
+function applyES(root){
+  if (!i18nOn() || !root) return;
   var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
   while ((n = w.nextNode())) list.push(n);
   list.forEach(function(t){ var raw = t.nodeValue, v = raw.trim(); if (!v || !/[A-Za-zÀ-ú]/.test(v)) return; var x = tr(v); if (x !== v) t.nodeValue = raw.replace(v, x); });
-  $$('[aria-label],[placeholder]', root).forEach(function(e){ ['aria-label', 'placeholder'].forEach(function(a){ var v = e.getAttribute(a); if (v){ var x = tr(v); if (x !== v) e.setAttribute(a, x); } }); });
-};
+  $$('[aria-label],[placeholder],[title],[alt]', root).forEach(function(e){ ['aria-label', 'placeholder', 'title', 'alt'].forEach(function(a){ var v = e.getAttribute(a); if (v){ var x = tr(v); if (x !== v) e.setAttribute(a, x); } }); });
+}
+/* Textos que es creen fora de les pantalles: avisos, fulls inferiors, veu i sessió en directe */
 var toastI18n = toast;
-toast = function(m, k){ return toastI18n(UI.lang === 'es' ? tr(String(m)) : m, k); };
+toast = function(m, k){ return toastI18n(i18nOn() ? tr(String(m)) : m, k); };
 var openSheetI18n = openSheet;
-openSheet = function(t, h){ var r = openSheetI18n(UI.lang === 'es' ? tr(t) : t, h); if (UI.lang === 'es') applyES(document.querySelector('.sheet')); return r; };
+openSheet = function(t, h){ var r = openSheetI18n(i18nOn() ? tr(t) : t, h); if (i18nOn()) applyES(document.querySelector('.sheet')); return r; };
 var sayI18n = say;
-say = function(t){ return sayI18n(UI.lang === 'es' ? tr(t) : t); };
+say = function(t){ return sayI18n(i18nOn() ? tr(t) : t); };
 var liveRenderI18n = liveRender;
-liveRender = function(){ liveRenderI18n(); if (UI.lang === 'es') applyES($('#live')); };
+liveRender = function(){ liveRenderI18n(); if (i18nOn()) applyES($('#live')); };
 var route44 = route;
-route = function(){ route44(); document.documentElement.lang = UI.lang === 'es' ? 'es' : 'ca'; if (UI.lang === 'es'){ applyES($('#ivtask')); applyES($('#app')); } };
+route = function(){ route44(); document.documentElement.lang = UI.lang || 'ca'; if (i18nOn()){ applyES($('#ivtask')); applyES($('#app')); } };
 var vPerfil44 = vPerfil;
 vPerfil = function(){ return vPerfil44().replace('El castellà encara és parcial en aquest prototip.', 'Pots canviar d’idioma quan vulguis.'); };
 
+/* ═══ src/8-v4.5/1-entrevistes-nuvol.js ═══ */
+/* Kalyos · Versió 4.5 · entrevistes desades al núvol i document de resultats. */
 /* ═════════════ v4.5 · Entrevistes desades al núvol ═════════════ */
 var CLOUD = { db: null, user: null, uid: null, owner: false, ready: false, list: null, loading: false, err: null, tried: false };
 function cloudInit(){
@@ -3326,17 +4386,12 @@ function handleV45(act, a){
   }
   return false;
 }
-Object.assign(ES_T, {
-  'Notes de l’entrevistador (per a tu)': 'Notas del entrevistador (para ti)', 'Què fa servir ara (apps, entrenador...)': 'Qué usa ahora (apps, entrenador...)', 'Quant paga ara': 'Cuánto paga ahora',
-  'La seva frustració principal': 'Su frustración principal', 'La frase més rellevant que ha dit': 'La frase más relevante que ha dicho', 'On s’ha encallat': 'Dónde se ha atascado', 'Altres notes': 'Otras notas',
-  'Desar les notes': 'Guardar las notas', 'Desat al registre comú d’entrevistes ✓': 'Guardado en el registro común de entrevistas ✓', 'Les respostes es guarden soles al registre comú d’entrevistes.': 'Las respuestas se guardan solas en el registro común de entrevistas.',
-  'Registre comú d’entrevistes': 'Registro común de entrevistas', 'Totes les entrevistes': 'Todas las entrevistas', 'Copiar-ho tot (text)': 'Copiarlo todo (texto)', 'Copiar com a CSV': 'Copiar como CSV', 'Actualitzar ›': 'Actualizar ›',
-  'Pla que s’adapta': 'Plan que se adapta', 'Menjar segons l’entrenament': 'Comida según el entrenamiento', 'Sessió en directe': 'Sesión en directo', 'Troba el menú de la setmana': 'Encuentra el menú de la semana',
-  'Troba quina sessió toca demà': 'Encuentra qué sesión toca mañana', 'Fes el check-in del matí': 'Haz el check-in de la mañana', 'Mira què has de menjar abans d’entrenar': 'Mira qué debes comer antes de entrenar', 'Pregunta a Kalyos sobre la cafeïna': 'Pregunta a Kalyos sobre la cafeína',
-  'Fet': 'Hecho', 'No ho trobo': 'No lo encuentro', '50 o més': '50 o más'
-});
 R42.resultats = vResultats;
 
+/* ═══ src/9-inici.js ═══ */
+/* Kalyos · Arrencada: esdeveniments (tocs, formularis, gestos) i primera pantalla.
+   Ordre: cada fitxer pot substituir funcions dels anteriors (vegeu index.html).
+*/
 /* ───────────── Esdeveniments ───────────── */
 document.addEventListener('click', function(e){
   ivClickLog(e);
@@ -3439,5 +4494,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){ try { navig
 
 // Exposat només per a proves automàtiques
 window.__kalyos = { buildPlan: buildPlan, paces: paces, recScore: recScore, sleepScore: sleepScore, readiness: readiness,
-  DIST: DIST, PEAK: PEAK, LONGCAP: LONGCAP, LEVELS: LEVELS, DAY_INFO: DAY_INFO, SRC: SRC, MINW: MINW };
+  DIST: DIST, PEAK: PEAK, LONGCAP: LONGCAP, LEVELS: LEVELS, DAY_INFO: DAY_INFO, SRC: SRC, MINW: MINW,
+  parseTime: parseTime, fmtPace: fmtPace, fmtTime: fmtTime, addDays: addDays, monday: monday, daysBetween: daysBetween, tr: tr };
 })();

@@ -3,9 +3,11 @@
   "private": true,
   "description": "Kalyos: pla d'entrenament, nutrició i recuperació per a corredors",
   "scripts": {
-    "test": "node tests/run-tests.js"
+    "build": "node tools/build.js",
+    "test": "node tools/build.js --check && node tests/run-tests.js"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "playwright": "^1.49.0"
   }
 }

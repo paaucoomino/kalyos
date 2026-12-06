@@ -146,7 +146,7 @@ p{margin:0}
 .dot{width:8px;height:8px;border-radius:999px;background:var(--ev-high);flex:none}
 .num{font-family:var(--num);font-weight:600}
 .zone{min-width:40px;text-align:center;padding:2px 6px;border-radius:8px;color:#FFFFFF;font-size:12px;font-weight:600}
-.zone.z5{color:#0B0D10}
+.zone.z5,.zone.z4{color:#0B0D10}
 .row{display:flex;align-items:center;gap:12px}
 .rows>*{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
 .rows>*:first-child{border-top:0}
@@ -228,9 +228,9 @@ p{margin:0}
 .slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 24px}
 .slide .art{height:210px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
 .slide h1{font-size:32px;line-height:38px;text-wrap:balance}
-.dots{display:flex;justify-content:center;gap:8px;padding:16px 0}
-.dots button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:var(--border-strong);transition:width .25s,background .25s;cursor:pointer}
-.dots button.on{width:26px;background:var(--brand)}
+.dots{display:flex;justify-content:center;gap:0;padding:8px 0}
+.dots button{width:8px;height:8px;box-sizing:content-box;padding:8px;border-radius:999px;border:0;background:var(--border-strong);background-clip:content-box;transition:width .25s,background .25s;cursor:pointer}
+.dots button.on{width:26px;background:var(--brand);background-clip:content-box}
 .onb-actions{display:flex;flex-direction:column;gap:10px;padding:0 20px}
 .ivchip{position:absolute;left:0;right:0;top:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:8px;height:calc(var(--sat) + 34px);padding-top:var(--sat);background:#2A1414;border-bottom:1px solid #6B2E2E;color:#F7C6C6;font:600 13px/1 var(--sans);text-decoration:none}
 #app.ivon #view{top:calc(var(--sat) + 34px)}

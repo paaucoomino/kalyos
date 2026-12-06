@@ -2,14 +2,23 @@
    Com s'executen:  node tests/run-tests.js
    Necessita Node.js i Playwright (npm i -D playwright && npx playwright install chromium).
    Obre l'app en un navegador invisible i comprova que:
+   0) js/kalyos.js està generat a partir de l'últim codi de src/;
    1) totes les pantalles es carreguen sense errors, en català i en castellà;
-   2) el generador del pla compleix les regles de seguretat per a totes les combinacions. */
+   2) en castellà no queda cap text en català;
+   3) no hi ha errors d'accessibilitat (normes WCAG 2.2 AA, amb axe-core);
+   4) es pot fer el registre, el check-in, la còpia de seguretat i obrir l'app sense connexió;
+   5) el generador del pla compleix les regles de seguretat per a totes les combinacions;
+   6) les funcions de temps i ritme calculen bé. */
 const { chromium } = require('playwright');
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2' };
-const ROUTES = 'avui entrenar menjar progres perfil ia checkin cicle directe cursa puntuacio resum suplements compra diari lesions privacitat quisom faq mites informe aviat'.split(' ');
+const ROUTES = 'avui entrenar menjar progres perfil ia checkin cicle directe cursa puntuacio resum suplements compra diari lesions privacitat quisom faq mites informe aviat sessio/2026-12-06 sessio/2026-12-10'.split(' ');
+// Paraules i signes que només surten en català (per detectar textos sense traduir)
+const CATALAN = /(^|[^\wÀ-ú])(amb|els|setmanes?|dies|perquè|què|això|avui|demà|molt|també|sessió|sessions|cursa|curses|menjar|teu|teva|teus|vols|pots|esforç|entrenament|recuperació|rodatge|àpats?|hidrats|només|encara|abans|després|quan|fins|mitjà|últims|objectiu|setmana|ritme|suau|cames)(?=$|[^\wÀ-ú])|[a-z]’[a-zàèéíòóú]|l·l/i;
+const NOW = new Date('2026-12-06T10:00:00');
+let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) {}
 
 let fails = 0, passes = 0;
 function check(ok, name, detail) {
@@ -29,35 +38,123 @@ function serve() {
 }
 
 (async () => {
+  console.log('0) Codi generat');
+  try { execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build.js'), '--check'], { stdio: 'pipe' }); check(true); }
+  catch (e) { check(false, 'js/kalyos.js està al dia amb src/', 'executa «npm run build»'); }
+
   const srv = await serve(); const base = 'http://localhost:' + srv.address().port;
   const browser = await chromium.launch();
+  const newPage = async (lang, opts) => {
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }, opts || {}));
+    const page = await ctx.newPage(); page.errors = [];
+    page.on('pageerror', e => page.errors.push(e.message));
+    await page.clock.install({ time: NOW });
+    if (lang) await page.addInitScript(l => { if (!localStorage.getItem('kalyos-ui')) localStorage.setItem('kalyos-ui', JSON.stringify({ lang: l, hidden: [] })); }, lang);
+    return { ctx, page };
+  };
+  const wait = (page, ms) => page.clock.runFor(ms);
 
-  console.log('1) Pantalles');
+  console.log('1) Pantalles · 2) Traducció · 3) Accessibilitat');
+  if (!AXE) console.log('  (axe-core no està instal·lat: s\'ometen les proves d\'accessibilitat. Executa «npm install».)');
   for (const lang of ['ca', 'es']) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-    const page = await ctx.newPage(); const errors = [], missing = [];
-    page.on('pageerror', e => errors.push(e.message));
+    const { ctx, page } = await newPage(lang); const missing = [], untranslated = new Map(), a11y = new Map();
     page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base)) missing.push(r.url()); });
-    await page.addInitScript(l => localStorage.setItem('kalyos-ui', JSON.stringify({ lang: l, hidden: [] })), lang);
-    await page.goto(base + '/index.html'); await page.waitForTimeout(800);
+    const inspect = async (where) => {
+      if (lang === 'es') {
+        const texts = await page.evaluate(() => { const o = [], w = document.createTreeWalker(document.querySelector('#app'), NodeFilter.SHOW_TEXT); let n;
+          while ((n = w.nextNode())) { const v = n.nodeValue.trim(); if (v && !n.parentElement.closest('.hidden,[hidden]')) o.push(v); }
+          document.querySelectorAll('#app [aria-label],#app [placeholder]').forEach(e => ['aria-label', 'placeholder'].forEach(a => e.getAttribute(a) && o.push(e.getAttribute(a)))); return o; });
+        texts.filter(t => CATALAN.test(t)).forEach(t => untranslated.has(t) || untranslated.set(t, where));
+      }
+      if (AXE) {
+        if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ content: AXE });
+        const v = await page.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map(x => x.id + ' (' + x.nodes[0].target.join(' ') + ')'));
+        v.forEach(x => a11y.has(x) || a11y.set(x, where));
+      }
+    };
+    await page.goto(base + '/index.html'); await wait(page, 1200);
     check(await page.locator('#view').innerText() !== '', lang + ': pantalla de benvinguda');
-    await page.locator('text=/demostraci/i').first().click(); await page.waitForTimeout(1200);
+    await inspect('benvinguda');
+    await page.evaluate(() => { location.hash = 'registre'; }); await wait(page, 600); await inspect('registre');
+    await page.evaluate(() => { location.hash = 'benvinguda'; }); await wait(page, 600);
+    await page.locator('text=/demostraci/i').first().click(); await wait(page, 2000);
     for (const r of ROUTES) {
-      await page.evaluate(x => { location.hash = x; }, r); await page.waitForTimeout(250);
+      await page.evaluate(x => { location.hash = x; }, r); await wait(page, 700);
       const txt = await page.locator('#view').innerText();
       check(txt.trim().length > 20, lang + ': pantalla «' + r + '» té contingut');
       check(!/undefined|NaN|\[object Object\]/.test(txt), lang + ': pantalla «' + r + '» sense valors trencats', (txt.match(/.{0,30}(undefined|NaN|\[object Object\]).{0,30}/) || [''])[0]);
+      await inspect(r);
     }
     if (lang === 'es') {
-      await page.evaluate(() => { location.hash = 'avui'; }); await page.waitForTimeout(300);
+      await page.evaluate(() => { location.hash = 'avui'; }); await wait(page, 500);
       check(/Hoy/.test(await page.locator('#view').innerText()), 'es: la pantalla Avui surt en castellà');
+      check(untranslated.size === 0, 'es: cap text en català sense traduir', [...untranslated].map(([t, w]) => w + ': «' + t.slice(0, 80) + '»').join(' | '));
     }
-    check(errors.length === 0, lang + ': cap error de JavaScript', errors.join(' | '));
+    if (AXE) check(a11y.size === 0, lang + ': cap error d\'accessibilitat', [...a11y].map(([t, w]) => w + ': ' + t).join(' | '));
+    check(page.errors.length === 0, lang + ': cap error de JavaScript', page.errors.join(' | '));
     check(missing.length === 0, lang + ': cap fitxer que falti', missing.join(' | '));
     await ctx.close();
   }
 
-  console.log('2) Generador del pla');
+  console.log('4) Fluxos complets');
+  {
+    // Registre pas a pas, com ho faria una persona
+    const { ctx, page } = await newPage('ca');
+    await page.goto(base + '/index.html#registre'); await wait(page, 800);
+    for (let i = 0; i < 8 && /registre/.test(await page.evaluate(() => location.hash)); i++) {
+      await page.evaluate(() => {
+        const vis = e => !!e.offsetParent, set = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+        [...document.querySelectorAll('#view [data-group]')].filter(vis).forEach(g => { if (g.querySelector('.chip[aria-pressed=true]')) return; const pref = { race: '10K', level: 'intermedi', goalType: 'cursa', days: '4' }[g.getAttribute('data-group')]; const c = (pref && g.querySelector('.chip[data-val="' + pref + '"]')) || g.querySelector('.chip'); if (c) c.click(); });
+        [...document.querySelectorAll('#view input')].filter(vis).forEach(e => { if (!e.value && e.type === 'number') set(e, { 'f-w': 65, 'f-age': 32, 'f-h': 170, 'f-km': 20 }[e.id] || 20); });
+      });
+      await wait(page, 300);
+      await page.locator('#view [data-act=regNext]').last().click(); await wait(page, 1200);
+    }
+    const st = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kalyos-v3') || 'null'); return { hash: location.hash, race: s && s.profile && s.profile.race, weeks: s && s.plan && s.plan.weeks.length }; });
+    check(st.hash === '#avui' && st.race === '10K' && st.weeks > 4, 'registre: crea el perfil i el pla i porta a Avui', JSON.stringify(st));
+
+    // Check-in ràpid: 3 preguntes
+    await page.evaluate(() => { location.hash = 'checkin'; }); await wait(page, 800);
+    for (let i = 0; i < 6 && /checkin/.test(await page.evaluate(() => location.hash)); i++) {
+      await page.evaluate(() => { const vis = e => !!e.offsetParent; const o = [...document.querySelectorAll('#view [data-act]')].filter(vis).filter(e => !/^(ckNext|ckFull|ckBack|back)$/.test(e.dataset.act) && !e.closest('.top')); if (o.length) o[Math.floor(o.length / 2)].click(); });
+      await wait(page, 400);
+      const n = page.locator('#view [data-act=ckNext]'); if (await n.count() && await n.first().isVisible()) { await n.first().click(); await wait(page, 800); }
+    }
+    const ck = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kalyos-v3')); const c = s.logs && s.logs['2026-12-06'] && s.logs['2026-12-06'].checkin; return { hash: location.hash, c: c, score: c ? window.__kalyos.readiness(c) : null }; });
+    check(ck.hash === '#avui' && ck.c && ck.score >= 0 && ck.score <= 100, 'check-in: es desa i dona una puntuació entre 0 i 100', JSON.stringify(ck));
+
+    // Còpia de seguretat: codi → mòbil nou → dades recuperades
+    const act = async (pg, name) => pg.evaluate(n => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-act', n); document.querySelector('#view').appendChild(b); b.click(); b.remove(); }, name);
+    await act(page, 'backup'); await wait(page, 500);
+    const code = await page.locator('#bk-code').inputValue();
+    check(code.length > 100, 'còpia: genera un codi');
+    check(page.errors.length === 0, 'fluxos: cap error de JavaScript', page.errors.join(' | '));
+    await ctx.close();
+    const fresh = await newPage('ca');
+    await fresh.page.goto(base + '/index.html'); await wait(fresh.page, 800);
+    await act(fresh.page, 'backup'); await wait(fresh.page, 500);
+    await fresh.page.locator('#bk-in').fill(code); await act(fresh.page, 'bkImport'); await wait(fresh.page, 800);
+    const imp = await fresh.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kalyos-v3') || 'null'); return { hash: location.hash, race: s && s.profile && s.profile.race, ck: !!(s && s.logs && s.logs['2026-12-06']) }; });
+    check(imp.hash === '#avui' && imp.race === '10K' && imp.ck, 'còpia: el codi recupera el perfil i el check-in en un altre mòbil', JSON.stringify(imp));
+    await fresh.ctx.close();
+  }
+  {
+    // Sense connexió: el service worker guarda tots els fitxers i l'app s'obre sense xarxa
+    const ctx = await browser.newContext(); const page = await ctx.newPage();
+    await page.goto(base + '/index.html');
+    await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
+    await page.waitForTimeout(1500);
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const core = (sw.match(/'\.\/[^']*'/g) || []).map(x => x.slice(3, -1));
+    core.forEach(f => check(f === '' || fs.existsSync(path.join(ROOT, f)), 'sense connexió: el fitxer «' + f + '» de sw.js existeix'));
+    const cached = await page.evaluate(async () => { const k = await caches.keys(); const c = await caches.open(k[k.length - 1]); return (await c.keys()).length; });
+    check(cached >= core.length, 'sense connexió: es guarden tots els fitxers', cached + ' de ' + core.length);
+    await ctx.setOffline(true); await page.reload(); await page.waitForTimeout(1000);
+    check((await page.locator('#view').innerText()).length > 20, 'sense connexió: l\'app s\'obre sense xarxa');
+    await ctx.close();
+  }
+
+  console.log('5) Generador del pla');
   const page = await browser.newPage(); await page.goto(base + '/index.html'); await page.waitForTimeout(500);
   const results = await page.evaluate(() => {
     const K = window.__kalyos, out = [];
@@ -106,6 +203,15 @@ function serve() {
     const c = { fatigue: 5, soreness: 5, mood: 1, sleepQ: 1, sleepH: 3, pain: 3, stress: 5 }, g = { fatigue: 1, soreness: 1, mood: 5, sleepQ: 5, sleepH: 9, pain: 0, stress: 1 };
     out.push(['puntuació', 'recuperació entre 0 i 100', [c, g].every(x => K.recScore(x) >= 0 && K.recScore(x) <= 100)]);
     out.push(['puntuació', 'el dia bo puntua més que el dolent', K.readiness(g) > K.readiness(c)]);
+    // 6) Funcions de temps i ritme
+    const eq = (name, a, b) => out.push(['temps i ritme', name, a === b, a + ' ≠ ' + b]);
+    eq('«1:49:00» són 6.540 s', K.parseTime('1:49:00'), 6540); eq('«25:30» són 1.530 s', K.parseTime('25:30'), 1530);
+    eq('«1h49» vol dir 1 h 49 min', K.parseTime('1h49'), 6540);
+    eq('un text no vàlid dona 0', K.parseTime('hola'), 0); eq('minuts de més de 59 donen 0', K.parseTime('1:75'), 0);
+    eq('ritme de 300 s/km es mostra «5:00»', K.fmtPace(300), '5:00'); eq('ritme de 329,6 s/km es mostra «5:30»', K.fmtPace(329.6), '5:30');
+    eq('6.540 s es mostra «1:49:00»', K.fmtTime(6540), '1:49:00'); eq('1.530 s es mostra «25:30»', K.fmtTime(1530), '25:30');
+    eq('el dilluns de la setmana del 6/12/2026 és el 30/11', K.monday('2026-12-06'), '2026-11-30'); eq('sumar dies travessa el canvi d\'any', K.addDays('2026-12-30', 3), '2027-01-02');
+    eq('dies entre dues dates amb canvi d\'hora', K.daysBetween('2027-03-20', '2027-04-05'), 16);
     // Totes les fonts tenen enllaç https
     Object.entries(K.SRC).forEach(([k, s]) => out.push(['font ' + k, 'té títol, cita i enllaç https', !!(s.t && s.c && /^https:\/\//.test(s.u))]));
     return out;

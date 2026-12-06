@@ -1,12 +1,11 @@
 /* Kalyos · service worker: funciona sense connexió.
    Canvia CACHE a cada publicació perquè els mòbils baixin la versió nova. */
-const CACHE = 'kalyos-v46-1';
+const CACHE = 'kalyos-v47-1';
 const CORE = [
   './',
   './index.html',
   './css/kalyos.css',
-  './js/i18n-es.js',
-  './js/app.js',
+  './js/kalyos.js',
   './fonts/inter-latin-5.woff2',
   './fonts/inter-latin-ext-4.woff2',
   './fonts/barlow-condensed-latin-1.woff2',

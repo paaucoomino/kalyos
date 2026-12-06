@@ -45,7 +45,7 @@ function wNext(t){
   return '';
 }
 function shown(id){ return UI.hidden.indexOf(id) < 0; }
-function tipToday(){ var d = parseD(today()); var n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return TIPS[n % TIPS.length]; }
+function tipToday(){ var d = parseD(today()); var n = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 864e5); return TIPS[n % TIPS.length]; }
 function notifications(){
   var t = today(), p = S.profile, n = [], c = Lget(t).checkin, h = new Date().getHours();
   var rt = hmin(p.reminderTime || '08:00');

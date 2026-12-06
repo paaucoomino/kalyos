@@ -4,6 +4,7 @@ function vMenjar(){
   var meals = Lget(t).meals || {}, mins = s ? s.min : 0, train = s && s.type !== 'rest';
   var during = !train ? '' : (mins < 60 ? 'Menys d’1 h: n’hi ha prou amb aigua.' : (mins <= 150 ? '30–60 g d’hidrats per hora a partir de la primera hora (' + food('dur') + ').' : 'Fins a 90 g d’hidrats per hora, combinant glucosa i fructosa.'));
   var mt = mealTimes(), tt = p.trainTime || '19:00';
+  /** @type {Array<{time: string, meal?: string[], train?: boolean}>} */
   var items = MEALS.map(function(m){ return { time: mt[m[0]], meal: m }; });
   if (train) items.push({ time: tt, train: true });
   items.sort(function(a, b){ return hmin(a.time) - hmin(b.time); });

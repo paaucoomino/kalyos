@@ -1,3 +1,4 @@
+/* global axe */
 /* Kalyos · proves automàtiques
    Com s'executen:  node tests/run-tests.js
    Necessita Node.js i Playwright (npm i -D playwright && npx playwright install chromium).
@@ -18,7 +19,7 @@ const ROUTES = 'avui entrenar menjar progres perfil ia checkin cicle directe cur
 // Paraules i signes que només surten en català (per detectar textos sense traduir)
 const CATALAN = /(^|[^\wÀ-ú])(amb|els|setmanes?|dies|perquè|què|això|avui|demà|molt|també|sessió|sessions|cursa|curses|menjar|teu|teva|teus|vols|pots|esforç|entrenament|recuperació|rodatge|àpats?|hidrats|només|encara|abans|després|quan|fins|mitjà|últims|objectiu|setmana|ritme|suau|cames)(?=$|[^\wÀ-ú])|[a-z]’[a-zàèéíòóú]|l·l/i;
 const NOW = new Date('2026-12-06T10:00:00');
-let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) {}
+let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { /* sense axe-core: es salta la prova d'accessibilitat */ }
 
 let fails = 0, passes = 0;
 function check(ok, name, detail) {
@@ -40,7 +41,7 @@ function serve() {
 (async () => {
   console.log('0) Codi generat');
   try { execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build.js'), '--check'], { stdio: 'pipe' }); check(true); }
-  catch (e) { check(false, 'js/kalyos.js està al dia amb src/', 'executa «npm run build»'); }
+  catch { check(false, 'js/kalyos.js està al dia amb src/', 'executa «npm run build»'); }
 
   const srv = await serve(); const base = 'http://localhost:' + srv.address().port;
   const browser = await chromium.launch();

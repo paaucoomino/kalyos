@@ -34,6 +34,7 @@ var RECIPES = [
 ];
 var DIET_OK = { omnivora: ['omni', 'veg', 'vegan'], vegetariana: ['veg', 'vegan'], vegana: ['vegan'] };
 var PLATE_EX = { carbs: ['Arròs, pasta o cuscús', 'Pa (amb tomàquet!)', 'Patata o moniato', 'Llegums', 'Fruita'], protein: ['Ous', 'Pollastre o gall dindi', 'Peix blau o blanc', 'Tofu o tempeh', 'Iogurt o formatge fresc', 'Llegums'], veg: ['Amanida', 'Verdures de temporada', 'Fruita', 'Escalivada', 'Bròquil o espinacs'] };
+/** Suplements: [nom, evidència, text, claus de fonts]. @type {Array<[string, string, string, string[]]>} */
 var SUPPS = [
   ['Cafeïna', 'alta', 'Millora el rendiment de resistència a 3–6 mg/kg uns 60 minuts abans. Prova-la abans en entrenaments.', ['caffeine', 'ioc']],
   ['Nitrats (suc de remolatxa)', 'moderada', 'Poden millorar una mica el rendiment en esforços d’entre 12 i 40 minuts. L’efecte és més petit en corredors molt entrenats.', ['ioc']],

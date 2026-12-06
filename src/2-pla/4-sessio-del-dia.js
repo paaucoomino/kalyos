@@ -74,7 +74,7 @@ function missedSession(){
 }
 function nextFree(from){
   var end = addDays(monday(from), 6);
-  for (var d = addDays(from, 1); d <= end && d < S.profile.raceDate; d = addDays(d, 1)){ var s = sessionFor(d); if ((!s || s.type === 'rest') && !(S.moves || {})[d] && addDays(d, 1) !== S.profile.raceDate){ var nx = sessionFor(addDays(d, 1)); if (!nx || nx.type !== 'quality' && nx.type !== 'long' || true) return d; } }
+  for (var d = addDays(from, 1); d <= end && d < S.profile.raceDate; d = addDays(d, 1)){ var s = sessionFor(d); if ((!s || s.type === 'rest') && !(S.moves || {})[d] && addDays(d, 1) !== S.profile.raceDate)return d; }
   return null;
 }
 function adaptLog(fromDate, toDate){

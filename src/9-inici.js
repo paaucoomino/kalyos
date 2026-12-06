@@ -18,7 +18,7 @@ document.addEventListener('click', function(e){
   var act = a.getAttribute('data-act'), t = today();
   if (handleAction(act, a)) return;
   if (act === 'noop'){ e.preventDefault(); return; }
-  if (act === 'toggle'){ var el = document.getElementById(a.getAttribute('data-target')); var open = el.classList.contains('hidden'); el.classList.toggle('hidden', !open); a.setAttribute('aria-expanded', open); if (!a.hasAttribute('data-label')) a.setAttribute('data-label', a.textContent); if (/^Veure/.test(a.getAttribute('data-label'))) a.textContent = open ? 'Amagar' : a.getAttribute('data-label'); return; }
+  if (act === 'toggle'){ var el = document.getElementById(a.getAttribute('data-target')); var open = el.classList.contains('hidden'); el.classList.toggle('hidden', !open); a.setAttribute('aria-expanded', String(open)); if (!a.hasAttribute('data-label')) a.setAttribute('data-label', a.textContent); if (/^Veure/.test(a.getAttribute('data-label'))) a.textContent = open ? 'Amagar' : a.getAttribute('data-label'); return; }
   if (act === 'create'){
     var r = readProfile({}); if (r.errors.length) return showErr(r.errors);
     r.p.periods = r.p.cycle && r.p.cycleStart ? [r.p.cycleStart] : [];
@@ -62,7 +62,7 @@ document.addEventListener('click', function(e){
   if (act === 'demo'){ seedDemo(); toast('Dades d’exemple carregades (8 setmanes).'); go('progres'); return; }
   if (act === 'export'){
     var json = JSON.stringify(S, null, 2);
-    var framed = false; try { framed = window.self !== window.top; } catch (er) { framed = true; }
+    var framed; try { framed = window.self !== window.top; } catch (er) { framed = true; }
     if (framed){ if (navigator.clipboard){ navigator.clipboard.writeText(json).then(function(){ toast('Dades copiades. Enganxa-les en una nota o un correu per guardar-les.'); }, function(){ toast('No s\u2019han pogut copiar les dades en aquesta vista.'); }); } return; }
     var blob = new Blob([json], { type: 'application/json' }), u = URL.createObjectURL(blob), ln = document.createElement('a');
     ln.href = u; ln.download = 'kalyos-dades-' + t + '.json'; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 1000); return;
@@ -112,7 +112,7 @@ function v41Init(){
   }, true);
   document.addEventListener('change', function(e){
     var id = e.target.id, ws = e.target.getAttribute && e.target.getAttribute('data-wsw');
-    if (ws){ if (e.target.checked) UI.hidden = UI.hidden.filter(function(x){ return x !== ws; }); else if (UI.hidden.indexOf(ws) < 0) UI.hidden.push(ws); uiSave(); if (lastName === 'avui') { var sc = $('#view .scroll'), y = sc ? sc.scrollTop : 0; var sheet = $('.sheet-wrap'); var keep = sheet; if (keep) keep.remove(); route(); if (keep) $('#app').appendChild(keep); } }
+    if (ws){ if (e.target.checked) UI.hidden = UI.hidden.filter(function(x){ return x !== ws; }); else if (UI.hidden.indexOf(ws) < 0) UI.hidden.push(ws); uiSave(); if (lastName === 'avui') { var sc = $('#view .scroll'), y = sc ? sc.scrollTop : 0; var sheet = $('.sheet-wrap'); var keep = sheet; if (keep) keep.remove(); route(); var sc2 = $('#view .scroll'); if (sc2) sc2.scrollTop = y; if (keep) $('#app').appendChild(keep); } }
     if (id === 'ui-cb'){ UI.cb = e.target.checked; uiSave(); }
     if (id === 'ui-nn'){ S.profile.noNumbers = e.target.checked; save(); }
     if (id === 'ck-bed' || id === 'ck-wake'){ var hh = hoursBetween($('#ck-bed').value, $('#ck-wake').value); $('#ck-h').textContent = hh == null ? '–' : fmtNum(hh); }

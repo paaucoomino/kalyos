@@ -59,7 +59,7 @@ function fallbackCopy(txt){ var ta = document.createElement('textarea'); ta.valu
 function shareCanvas(kind){
   var c = document.createElement('canvas'); c.width = 1080; c.height = 1920; var x = c.getContext('2d');
   var g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#16203F'); g.addColorStop(1, '#0A0B0D'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
-  var p = S.profile, big = '', unit = '', l1 = '', l2 = '';
+  var p = S.profile, big, unit, l1, l2;
   if (kind === 'sessio'){ var d = Lget(today()).done || {}; var s = sessionFor(today()); big = fmtNum(d.km || 0); unit = 'km'; l1 = s ? s.title : 'Sessió'; l2 = (d.min || 0) + ' min · esforç ' + (d.rpe || '–') + '/10'; }
   else if (kind === 'setmana'){ var w = weekOf(today()), st = w ? weekStats(w) : { km: 0, done: 0, planned: 0 }; big = fmtNum(r1(st.km)); unit = 'km'; l1 = 'La meva setmana'; l2 = st.done + ' de ' + st.planned + ' sessions'; }
   else if (kind === 'cursa'){ big = p.raceResult || '–'; unit = ''; l1 = RACE_LABEL[p.race]; l2 = fmtLong(p.raceDate); }

@@ -27,7 +27,7 @@ function today(){ return isoOf(new Date()); }
 function addDays(s, n){ var d = parseD(s); d.setDate(d.getDate() + n); return isoOf(d); }
 function dow(s){ return (parseD(s).getDay() + 6) % 7; }
 function monday(s){ return addDays(s, -dow(s)); }
-function daysBetween(a, b){ return Math.round((parseD(b) - parseD(a)) / 864e5); }
+function daysBetween(a, b){ return Math.round((parseD(b).getTime() - parseD(a).getTime()) / 864e5); }
 function fmtShort(s){ var d = parseD(s); return DIES[dow(s)] + ' ' + d.getDate() + ' ' + MESOS[d.getMonth()]; }
 function fmtLong(s){ var d = parseD(s); return DIES_LL[dow(s)] + ' ' + d.getDate() + ' ' + MESOS_LL[d.getMonth()]; }
 function fmtDay(s){ var d = parseD(s); return d.getDate() + ' ' + MESOS_LL[d.getMonth()]; }

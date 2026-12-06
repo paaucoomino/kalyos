@@ -1,6 +1,6 @@
 /* Kalyos · service worker: funciona sense connexió.
    Canvia CACHE a cada publicació perquè els mòbils baixin la versió nova. */
-const CACHE = 'kalyos-v48-1';
+const CACHE = 'kalyos-v48-2';
 const CORE = [
   './',
   './index.html',

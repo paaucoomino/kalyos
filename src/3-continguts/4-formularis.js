@@ -17,6 +17,7 @@ var CK = [
   { k: 'pain', q: 'Tens dolor o molèsties?' }
 ];
 var CK_QUICK = [CK[0], { k: 'mood', q: 'Com et trobes?', l: ['Molt malament', 'Malament', 'Normal', 'Bé', 'Molt bé'], inv: false }, CK[CK.length - 1]];
+/** Zones del cos per marcar el dolor: [nom, punts del dibuix]. @type {Array<[string, number[][]]>} */
 var ZONES = [['Peu o turmell', [[38, 186], [62, 186]]], ['Bessó', [[40, 158], [60, 158]]], ['Genoll', [[40, 132], [60, 132]]], ['Cuixa', [[40, 108], [60, 108]]], ['Maluc', [[50, 86]]], ['Esquena', [[50, 62]]], ['Altres', [[50, 22]]]];
 var WARMUP_EX = ['Skipping suau', 'Talons al cul', 'Passes laterals', 'Rectes progressives'];
 var RACE_CHECK_TRAIL = ['Material obligatori de la cursa', 'Frontal i bateries', 'Bastons provats, si en portes'];

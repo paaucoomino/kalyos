@@ -58,7 +58,7 @@ function handleAction(act, a){
     case 'ckNext': {
       var lst = ckState.quick ? CK_QUICK : CK, k = lst[ckState.step].k;
       if (k === 'sleep'){ var hh = hoursBetween($('#ck-bed').value, $('#ck-wake').value); if (hh == null || hh < 2 || hh > 14){ toast('Revisa les hores: el son ha de durar entre 2 i 14 hores.', 'warn'); return true; } ckState.d.bed = $('#ck-bed').value; ckState.d.wake = $('#ck-wake').value; }
-      if (k === 'rhr'){ var r = $('#ck-rhr').value; if (r && (r < 30 || r > 120)){ toast('Revisa el pols: entre 30 i 120.', 'warn'); return true; } ckState.d.rhr = r; }
+      if (k === 'rhr'){ var rhr = $('#ck-rhr').value; if (rhr && (Number(rhr) < 30 || Number(rhr) > 120)){ toast('Revisa el pols: entre 30 i 120.', 'warn'); return true; } ckState.d.rhr = rhr; }
       ckState.step++; route(); return true;
     }
     case 'ckBack': ckState.step = Math.max(0, ckState.step - 1); route(); return true;
@@ -69,7 +69,7 @@ function handleAction(act, a){
       L(t).checkin = { sleepH: hoursBetween(dd.bed, dd.wake), bed: dd.bed, wake: dd.wake, sleepQ: quick ? (dd.mood >= 4 ? 4 : 3) : dd.sleepQ, fatigue: quick ? 6 - dd.mood : dd.fatigue, soreness: quick ? 3 : dd.soreness, stress: quick ? null : dd.stress, mood: dd.mood, rhr: dd.rhr ? Number(dd.rhr) : null, pain: pain, painZone: pain ? dd.painZone : null, quick: quick };
       save(); ckState = null; buzzOk(); go('avui'); toast('Check-in desat. Puntuació del dia: ' + readiness(L(t).checkin) + '.'); return true;
     }
-    case 'rpe': { var v = Number(a.getAttribute('data-v')); $('#l-rpe').value = v; $('#rpeOut').textContent = v + ' · ' + RPE_LABEL[v]; $$('.rpe button').forEach(function(b){ b.setAttribute('aria-checked', b === a ? 'true' : 'false'); }); return true; }
+    case 'rpe': { var rv = Number(a.getAttribute('data-v')); $('#l-rpe').value = String(rv); $('#rpeOut').textContent = rv + ' · ' + RPE_LABEL[rv]; $$('.rpe button').forEach(function(b){ b.setAttribute('aria-checked', b === a ? 'true' : 'false'); }); return true; }
     case 'adjustSheet': {
       openSheet('Ajustar la sessió d’avui', '<p class="muted small">Si avui no et trobes bé, canviar la sessió a temps evita perdre’n moltes després.</p><div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">' +
         '<button type="button" class="btn secondary" data-act="adjust" data-v="reduce">Fer-ne una sèrie o un bloc menys</button><button type="button" class="btn secondary" data-act="adjust" data-v="easy">Canviar-la per un rodatge suau</button><button type="button" class="btn secondary" data-act="adjust" data-v="rest">Descansar avui</button>' +
@@ -85,7 +85,7 @@ function handleAction(act, a){
     case 'ckSkipRhr': ckState.d.rhr = ''; ckState.step++; route(); return true;
     case 'ckQuick': UI.ckFull = false; uiSave(); ckState.quick = true; ckState.step = 0; route(); return true;
     case 'bzone': ckState.d.pain = Number(groupVal('ckpain') || ckState.d.pain || 1); ckState.d.painZone = a.getAttribute('data-v'); buzz(10); route(); return true;
-    case 'dayOff': { var v = Number(a.getAttribute('data-v')); avuiOff = v === 0 ? 0 : clamp(avuiOff + v, -14, 14); route(); return true; }
+    case 'dayOff': { var off = Number(a.getAttribute('data-v')); avuiOff = off === 0 ? 0 : clamp(avuiOff + off, -14, 14); route(); return true; }
     case 'bell': { var ns = notifications(); openSheet('Notificacions', ns.length ? '<div style="display:flex;flex-direction:column;gap:10px">' + ns.map(function(n){ return '<a class="card tap row" style="flex-direction:row;gap:12px;align-items:center" href="' + n.href + '">' + sIcon(n.ic, 22) + '<div style="min-width:0"><b style="font-size:15px">' + esc(n.t) + '</b><p class="xs muted">' + esc(n.d) + '</p></div></a>'; }).join('') + '</div>' : '<p class="small muted">No tens res pendent. Tot al dia!</p>'); return true; }
     case 'illEnd': p.illness = null; save(); route(); toast('Benvingut de nou! Tornem al pla.'); return true;
     case 'illStart': p.illness = t; save(); go('avui'); toast('Mode malaltia activat: 3 dies de descans i després suau.', 'info'); return true;
@@ -123,7 +123,7 @@ function handleAction(act, a){
     case 'recipe': { var rc = RECIPES[Number(a.getAttribute('data-v'))]; openSheet(rc.n, '<div style="display:flex;flex-direction:column;gap:12px"><span class="xs muted">' + rc.t + ' min' + (rc.a.length ? ' · conté ' + rc.a.join(', ').toLowerCase() : '') + '</span><div class="card" style="gap:6px"><span class="label">Ingredients</span>' + rc.ing.map(function(x){ return '<span class="small">· ' + esc(x) + '</span>'; }).join('') + '</div><p class="small">' + esc(rc.s) + '</p><button type="button" class="btn" data-act="shopAdd" data-v="' + RECIPES.indexOf(rc) + '">Afegir a la llista de la compra</button></div>'); return true; }
     case 'shopAdd': { var r2 = RECIPES[Number(a.getAttribute('data-v'))]; S.shopping = S.shopping || []; r2.ing.forEach(function(x){ if (!S.shopping.some(function(y){ return y.n === x; })) S.shopping.push({ n: x, ok: false }); }); save(); closeSheet(); toast('Afegit a la llista de la compra.'); return true; }
     case 'shopClear': { var bk = S.shopping; S.shopping = []; save(); route(); toastUndo('Llista buidada.', function(){ S.shopping = bk; save(); }); return true; }
-    case 'mealRepeat': { var m = a.getAttribute('data-m'), idx = Number(a.getAttribute('data-i')), prevM = [], seen = {}; for (var j = 1; j <= 14; j++){ var lm = Lget(addDays(t, -j)).meals, x = lm && lm[m]; if (x && x.text && !seen[x.text]){ seen[x.text] = 1; prevM.push(x); } } var pick = prevM[idx]; if (pick){ var lg = L(t); lg.meals = lg.meals || {}; lg.meals[m] = { text: pick.text, tags: (pick.tags || []).slice() }; openMeal = null; save(); route(); var e = mealEval(lg.meals[m]); toast(e ? e[0] : 'Desat.', 'ok'); } return true; }
+    case 'mealRepeat': { var m = a.getAttribute('data-m'), idx = Number(a.getAttribute('data-i')), prevM = [], seen = {}; for (var j = 1; j <= 14; j++){ var lm = Lget(addDays(t, -j)).meals, x = lm && lm[m]; if (x && x.text && !seen[x.text]){ seen[x.text] = 1; prevM.push(x); } } var pick = prevM[idx]; if (pick){ var lg = L(t); lg.meals = lg.meals || {}; lg.meals[m] = { text: pick.text, tags: (pick.tags || []).slice() }; openMeal = null; save(); route(); var ev = mealEval(lg.meals[m]); toast(ev ? ev[0] : 'Desat.', 'ok'); } return true; }
     case 'plateEx': openSheet('Exemples per al plat', '<div style="display:flex;flex-direction:column;gap:12px">' + [['carbs', 'Hidrats', 'var(--carbs)'], ['protein', 'Proteïna', 'var(--protein)'], ['veg', 'Verdura i fruita', 'var(--up)']].map(function(g){ return '<div class="card" style="gap:6px"><span class="label" style="color:' + g[2] + '">' + g[1] + '</span><span class="small">' + PLATE_EX[g[0]].join(' · ') + '</span></div>'; }).join('') + '</div>'); return true;
     case 'gelCalc': openSheet('Calculadora de gels', '<label class="field">Durada prevista (minuts)<input type="number" id="g-min" class="num-in" min="20" max="400" value="' + Math.max(60, (sessionFor(t) || {}).min || 90) + '"></label><button type="button" class="btn" data-act="gelGo">Calcular</button><div id="g-out" class="card hidden"></div><p class="muted xs">Basat en les recomanacions de 30–60 g/h fins a 2,5 h i fins a 90 g/h en esforços més llargs.</p>'); return true;
     case 'gelGo': { var mn = Number($('#g-min').value) || 0, gph = mn < 60 ? 0 : (mn <= 150 ? 45 : 75), tot = Math.round(gph * Math.max(0, mn - 30) / 60), gels = Math.ceil(tot / 25); var o = $('#g-out'); o.classList.remove('hidden'); o.innerHTML = gph ? '<span class="num" style="font-size:36px">' + gels + ' gels</span><span class="small">Uns ' + tot + ' g d’hidrats (' + gph + ' g/h), començant als 30–45 min i amb aigua.</span>' : '<span class="small">Menys d’una hora: n’hi ha prou amb aigua.</span>'; return true; }
@@ -135,7 +135,7 @@ function handleAction(act, a){
     case 'diarySave': L(t).diary = $('#diary').value.trim(); save(); a.classList.add('saved'); toast('Nota desada.'); return true;
     case 'fav': { var id = a.getAttribute('data-id'); UI.favs = UI.favs || []; var ix = UI.favs.indexOf(id); if (ix >= 0) UI.favs.splice(ix, 1); else UI.favs.push(id); uiSave(); route(); buzz(10); return true; }
     case 'quiz': quizState = { qs: weekQuiz(), i: 0, ok: 0, ans: null }; openSheet('Qüestionari de la setmana', quizHtml()); return true;
-    case 'quizAns': { var q = quizState.qs[quizState.i], an = Number(a.getAttribute('data-v')); quizState.ans = an; if (an === q[2]){ quizState.ok++; buzzOk(); } else buzzWarn(); $('.sheet .sheet-body') ? $('.sheet .sheet-body').innerHTML = quizHtml() : openSheet('Qüestionari de la setmana', quizHtml()); return true; }
+    case 'quizAns': { var qz = quizState.qs[quizState.i], an = Number(a.getAttribute('data-v')); quizState.ans = an; if (an === qz[2]){ quizState.ok++; buzzOk(); } else buzzWarn(); $('.sheet .sheet-body') ? $('.sheet .sheet-body').innerHTML = quizHtml() : openSheet('Qüestionari de la setmana', quizHtml()); return true; }
     case 'quizNext': quizState.i++; quizState.ans = null; if ($('.sheet .sheet-body')) $('.sheet .sheet-body').innerHTML = quizHtml(); else openSheet('Qüestionari de la setmana', quizHtml()); return true;
     case 'flip': var fon = a.classList.toggle('on'); a.setAttribute('aria-pressed', fon ? 'true' : 'false'); var fb = a.querySelector('.flip-b'), ff = a.querySelector('.flip-f'); if (fb) fb.setAttribute('aria-hidden', fon ? 'false' : 'true'); if (ff) ff.setAttribute('aria-hidden', fon ? 'true' : 'false'); buzz(8); return true;
     case 'planPick': UI.plan = a.getAttribute('data-v'); uiSave(); route(); return true;
@@ -181,14 +181,14 @@ function handleAction(act, a){
     case 'detailsNo': UI.detailsAsk = true; uiSave(); route(); return true;
     case 'menuWeek': menuWeek = clamp(menuWeek + Number(a.getAttribute('data-v')), 0, 1); route(); return true;
     case 'menuShop': {
-      var m = weekMenu(addDays(monday(today()), 7 * menuWeek)), n = 0; S.shopping = S.shopping || [];
-      m.forEach(function(x){ [x.dinar, x.sopar].forEach(function(r){ if (r) r.ing.forEach(function(i){ if (!S.shopping.some(function(y){ return y.n === i; })){ S.shopping.push({ n: i, ok: false }); n++; } }); }); });
-      save(); buzzOk(); toast(n + ' ingredients afegits a la llista.'); go('compra'); return true;
+      var wm = weekMenu(addDays(monday(today()), 7 * menuWeek)), added = 0; S.shopping = S.shopping || [];
+      wm.forEach(function(x){ [x.dinar, x.sopar].forEach(function(r){ if (r) r.ing.forEach(function(i){ if (!S.shopping.some(function(y){ return y.n === i; })){ S.shopping.push({ n: i, ok: false }); added++; } }); }); });
+      save(); buzzOk(); toast(added + ' ingredients afegits a la llista.'); go('compra'); return true;
     }
     case 'ivNotes': {
       var last = IV.list[IV.list.length - 1]; if (!last) return true;
-      var n = {}; $$('[data-note]').forEach(function(t){ var v = t.value.trim(); if (v) n[t.getAttribute('data-note')] = v; });
-      last.notes = n; last.dirty = true; ivSave(); ivSync(); buzzOk(); toast(CLOUD.ready ? 'Notes desades al registre comú.' : 'Notes desades en aquest mòbil.'); return true;
+      var notes = {}; $$('[data-note]').forEach(function(t){ var v = t.value.trim(); if (v) notes[t.getAttribute('data-note')] = v; });
+      last.notes = notes; last.dirty = true; ivSave(); ivSync(); buzzOk(); toast(CLOUD.ready ? 'Notes desades al registre comú.' : 'Notes desades en aquest mòbil.'); return true;
     }
     case 'cloudReload': CLOUD.list = null; cloudLoad(); route(); return true;
     case 'ivCopyText': { var d = ivDataNow(); copyText(d.map(ivText).join('\n\n')); return true; }

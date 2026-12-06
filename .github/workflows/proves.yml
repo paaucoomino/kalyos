@@ -1,0 +1,40 @@
+# Kalyos · proves automàtiques a cada canvi.
+# Cada vegada que es puja codi (o s'obre una proposta de canvi), GitHub:
+#   1. revisa l'estil del codi (ESLint),
+#   2. comprova els tipus (TypeScript),
+#   3. comprova que js/kalyos.js està al dia i executa totes les proves al navegador.
+# Si alguna cosa falla, el canvi surt marcat en vermell a GitHub.
+name: Proves
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proves-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Navegador per a les proves
+        run: npx playwright install --with-deps chromium
+      - name: Revisor de codi (ESLint)
+        run: npm run lint
+      - name: Comprovació de tipus
+        run: npm run typecheck
+      - name: Proves
+        run: npm test

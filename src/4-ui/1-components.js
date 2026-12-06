@@ -49,9 +49,8 @@ function emptyArt(kind){
 }
 function segmentsOf(s){
   if (!s || !s.blocks || !s.blocks.length) return [];
-  var segs = [], known = 0, P = S.plan.paces;
+  var segs = [], known = 0;
   var mins = function(b){ var m = /(\d+)\s*min/.exec(b.d || ''); return m ? Number(m[1]) : null; };
-  var main = null;
   s.blocks.forEach(function(b){
     if (/^Escalfament|^Tornada|^Trot/.test(b.n)){ var m = mins(b) || 12; known += m; }
   });
@@ -105,7 +104,7 @@ function heatColor(v){ if (v == null) return 'var(--raised)'; return v >= 75 ? '
 function statBars(c, y, t){
   var rows = [['Recuperació', recScore(c), 'var(--recovery)', y ? recScore(y) : null], ['Son', sleepScore(c), 'var(--sleep)', y ? sleepScore(y) : null], ['Esforç', effortScore(t), 'var(--strain)', null]];
   return '<div class="card sbars">' + rows.map(function(r){
-    var tr = r[1] != null && r[3] != null ? r[1] - r[3] : null;
+    var tr = r[1] != null && r[3] != null ? Number(r[1]) - Number(r[3]) : null;
     return '<div class="sbar"><span class="sl">' + r[0] + '</span><span class="track"><i style="width:' + (r[1] || 0) + '%;background:' + r[2] + '"></i></span><span class="num sv">' + (r[1] == null ? '–' : r[1]) + '</span><span class="st2">' + (tr == null || tr === 0 ? '' : (tr > 0 ? '<span style="color:var(--up)">↑' + tr + '</span>' : '<span style="color:var(--down)">↓' + Math.abs(tr) + '</span>')) + '</span></div>';
   }).join('') + '</div>';
 }

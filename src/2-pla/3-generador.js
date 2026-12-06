@@ -36,7 +36,6 @@ function basePlan(p, fromDate){
     } else {
       var tpl = TEMPLATE[clamp(Number(p.days) || 4, 3, 6)];
       var shift = (Number(p.longDay) || 6) - 6;
-      var nQ = tpl.filter(function(t){ return t[1] !== 'easy' && t[1] !== 'long'; }).length;
       var sessions = [];
       var used = 0;
       tpl.forEach(function(t){
@@ -152,6 +151,7 @@ function buildPlan(p, from){
   return plan;
 }
 function easyRun(km, P, strides){
+  /** @type {Array<{n: string, d: string, z: string, pace?: string}>} */
   var blocks = [{ n: 'Rodatge suau', d: km + ' km', z: 'Z2', pace: fmtPace(P.easyLo) + '–' + fmtPace(P.easyHi) + '/km' }];
   if (strides) blocks.push({ n: '6 rectes progressives de 20 s', d: 'Recupera caminant', z: 'Z4' });
   return { type: 'easy', title: strides ? 'Rodatge suau amb rectes' : 'Rodatge suau', km: km, min: km * P.easy / 60 + (strides ? 5 : 0), zone: 'Z2', blocks: blocks,

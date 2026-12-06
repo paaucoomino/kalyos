@@ -4,7 +4,7 @@ function weekSummary(){
   var rec = [], sl = [], meals = 0, full = 0;
   for (var d = 0; d < 7; d++){ var l = Lget(addDays(m, d)); var r = recScore(l.checkin); if (r != null) rec.push(r); if (l.checkin) sl.push(l.checkin.sleepH); if (l.meals) MEALS.forEach(function(mm){ var e = mealEval(l.meals[mm[0]]); if (e){ meals++; if (e[0] === 'Plat complet!') full++; } }); }
   var prevRec = []; for (var e2 = 7; e2 < 14; e2++){ var r2 = recScore(Lget(addDays(m, -14 + e2)).checkin); if (r2 != null) prevRec.push(r2); }
-  var nw = w && S.plan.weeks[w.i + 1], key = nw ? nw.days.filter(Boolean).sort(function(a, b){ return (b.type === 'quality') - (a.type === 'quality') || b.km - a.km; })[0] : null;
+  var nw = w && S.plan.weeks[w.i + 1], key = nw ? nw.days.filter(Boolean).sort(function(a, b){ return Number(b.type === 'quality') - Number(a.type === 'quality') || b.km - a.km; })[0] : null;
   return { st: st, w: w, rec: avg(rec), prevRec: avg(prevRec), sleep: avg(sl), meals: meals, full: full, nw: nw, key: key, tip: tipToday() };
 }
 function vResum(){

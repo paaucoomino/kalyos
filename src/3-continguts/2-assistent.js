@@ -14,7 +14,7 @@ var KB = [
     you: function(){ var w = S.profile.weight || 65; return 'Per a tu, entre ' + Math.round(1.4 * w) + ' i ' + Math.round(2 * w) + ' g al dia, repartits en 3–5 àpats.'; } },
   { id: 'dur', k: ['durant', 'gel', 'gels', 'beguda', 'avituallament', 'cursa llarga'], q: 'He de menjar durant la cursa?', ev: 'alta', src: ['carbs', 'nutri'],
     a: 'En esforços de menys d’una hora n’hi ha prou amb aigua. Entre 1 i 2,5 hores, 30–60 g d’hidrats per hora. En esforços més llargs, fins a 90 g per hora combinant glucosa i fructosa, sempre provat abans en entrenaments.',
-    you: function(){ var p = S.profile, P = S.plan.paces; return 'El teu objectiu és ' + fmtTime(P.goal) + (P.goal > 3600 ? ': et convé practicar la ingesta a les tirades llargues.' : ': amb aigua en tens prou.'); } },
+    you: function(){ var P = S.plan.paces; return 'El teu objectiu és ' + fmtTime(P.goal) + (P.goal > 3600 ? ': et convé practicar la ingesta a les tirades llargues.' : ': amb aigua en tens prou.'); } },
   { id: 'inj', k: ['estirar', 'estiraments', 'lesio', 'lesions', 'forca', 'prevenir'], q: 'Estirar prevé lesions?', ev: 'alta', src: ['strength'],
     a: 'Segons una metaanàlisi d’assajos controlats, els estiraments no redueixen les lesions, mentre que l’entrenament de força les redueix fins a una tercera part. Per això el teu pla inclou força dues vegades per setmana.',
     you: function(){ return 'Els dies marcats amb «+ força» tens una rutina de 20 minuts. Estirar pot ser agradable, però no és la clau per evitar lesions.'; } },
@@ -60,6 +60,7 @@ var KB = [
   { id: 'rw', k: ['començar', 'comencar', 'principiant', 'caminar', 'zero'], q: 'Com començo a córrer des de zero?', ev: 'moderada', src: ['progress', 'parq'], a: 'Alternant córrer i caminar: per exemple, 8 vegades 1 minut corrent i 2 caminant, i cada setmana una mica més de córrer. En 6 setmanes pots córrer uns 25 minuts seguits.', you: function(){ return S.plan.rwWeeks ? 'El teu pla comença així.' : 'Si et costa, pots tornar a fer el pla amb l’objectiu «Començar a córrer».'; } },
   { id: 'trail', k: ['muntanya', 'trail', 'desnivell', 'ultra', 'baixades'], q: 'Com preparo una cursa de muntanya?', ev: 'moderada', src: ['strength', 'polar'], a: 'Amb el mateix principi de molt volum suau, afegint pujades, tirades per corriols i força. A la cursa, camina les pujades fortes i menja des del principi.', you: function(){ return S.profile.trail ? 'El teu pla ja inclou pujades i tirades per muntanya.' : 'Pots triar «Cursa de muntanya» com a objectiu.'; } }
 ];
+/** Temes de l'assistent: [títol, identificadors de preguntes]. @type {Array<[string, string[]]>} */
 var TOPICS = [['Entrenament', ['z2', 'prog', 'taper', 'inj', 'warm', 'rest', 'pain']], ['Menjar', ['pre', 'post', 'prot', 'dur', 'caf', 'hydr', 'carbload', 'gi', 'fasted', 'night', 'veg', 'weight']], ['Descans', ['sleep', 'cold', 'alc', 'hr']], ['Salut', ['iron', 'reds', 'women', 'cyc']], ['Material', ['shoes', 'heat']], ['Situacions especials', ['preg', 'postpart', 'meno', 'diab', 'asma', 'rw', 'trail']]];
 var TIPS = [
   { t: 'La força dues vegades per setmana redueix les lesions esportives molt més que estirar.', src: ['strength'], ev: 'alta' },

@@ -1078,7 +1078,7 @@ function today(){ return isoOf(new Date()); }
 function addDays(s, n){ var d = parseD(s); d.setDate(d.getDate() + n); return isoOf(d); }
 function dow(s){ return (parseD(s).getDay() + 6) % 7; }
 function monday(s){ return addDays(s, -dow(s)); }
-function daysBetween(a, b){ return Math.round((parseD(b) - parseD(a)) / 864e5); }
+function daysBetween(a, b){ return Math.round((parseD(b).getTime() - parseD(a).getTime()) / 864e5); }
 function fmtShort(s){ var d = parseD(s); return DIES[dow(s)] + ' ' + d.getDate() + ' ' + MESOS[d.getMonth()]; }
 function fmtLong(s){ var d = parseD(s); return DIES_LL[dow(s)] + ' ' + d.getDate() + ' ' + MESOS_LL[d.getMonth()]; }
 function fmtDay(s){ var d = parseD(s); return d.getDate() + ' ' + MESOS_LL[d.getMonth()]; }
@@ -1206,7 +1206,6 @@ function basePlan(p, fromDate){
     } else {
       var tpl = TEMPLATE[clamp(Number(p.days) || 4, 3, 6)];
       var shift = (Number(p.longDay) || 6) - 6;
-      var nQ = tpl.filter(function(t){ return t[1] !== 'easy' && t[1] !== 'long'; }).length;
       var sessions = [];
       var used = 0;
       tpl.forEach(function(t){
@@ -1322,6 +1321,7 @@ function buildPlan(p, from){
   return plan;
 }
 function easyRun(km, P, strides){
+  /** @type {Array<{n: string, d: string, z: string, pace?: string}>} */
   var blocks = [{ n: 'Rodatge suau', d: km + ' km', z: 'Z2', pace: fmtPace(P.easyLo) + '–' + fmtPace(P.easyHi) + '/km' }];
   if (strides) blocks.push({ n: '6 rectes progressives de 20 s', d: 'Recupera caminant', z: 'Z4' });
   return { type: 'easy', title: strides ? 'Rodatge suau amb rectes' : 'Rodatge suau', km: km, min: km * P.easy / 60 + (strides ? 5 : 0), zone: 'Z2', blocks: blocks,
@@ -1523,7 +1523,7 @@ function missedSession(){
 }
 function nextFree(from){
   var end = addDays(monday(from), 6);
-  for (var d = addDays(from, 1); d <= end && d < S.profile.raceDate; d = addDays(d, 1)){ var s = sessionFor(d); if ((!s || s.type === 'rest') && !(S.moves || {})[d] && addDays(d, 1) !== S.profile.raceDate){ var nx = sessionFor(addDays(d, 1)); if (!nx || nx.type !== 'quality' && nx.type !== 'long' || true) return d; } }
+  for (var d = addDays(from, 1); d <= end && d < S.profile.raceDate; d = addDays(d, 1)){ var s = sessionFor(d); if ((!s || s.type === 'rest') && !(S.moves || {})[d] && addDays(d, 1) !== S.profile.raceDate)return d; }
   return null;
 }
 function adaptLog(fromDate, toDate){
@@ -1734,7 +1734,7 @@ var KB = [
     you: function(){ var w = S.profile.weight || 65; return 'Per a tu, entre ' + Math.round(1.4 * w) + ' i ' + Math.round(2 * w) + ' g al dia, repartits en 3–5 àpats.'; } },
   { id: 'dur', k: ['durant', 'gel', 'gels', 'beguda', 'avituallament', 'cursa llarga'], q: 'He de menjar durant la cursa?', ev: 'alta', src: ['carbs', 'nutri'],
     a: 'En esforços de menys d’una hora n’hi ha prou amb aigua. Entre 1 i 2,5 hores, 30–60 g d’hidrats per hora. En esforços més llargs, fins a 90 g per hora combinant glucosa i fructosa, sempre provat abans en entrenaments.',
-    you: function(){ var p = S.profile, P = S.plan.paces; return 'El teu objectiu és ' + fmtTime(P.goal) + (P.goal > 3600 ? ': et convé practicar la ingesta a les tirades llargues.' : ': amb aigua en tens prou.'); } },
+    you: function(){ var P = S.plan.paces; return 'El teu objectiu és ' + fmtTime(P.goal) + (P.goal > 3600 ? ': et convé practicar la ingesta a les tirades llargues.' : ': amb aigua en tens prou.'); } },
   { id: 'inj', k: ['estirar', 'estiraments', 'lesio', 'lesions', 'forca', 'prevenir'], q: 'Estirar prevé lesions?', ev: 'alta', src: ['strength'],
     a: 'Segons una metaanàlisi d’assajos controlats, els estiraments no redueixen les lesions, mentre que l’entrenament de força les redueix fins a una tercera part. Per això el teu pla inclou força dues vegades per setmana.',
     you: function(){ return 'Els dies marcats amb «+ força» tens una rutina de 20 minuts. Estirar pot ser agradable, però no és la clau per evitar lesions.'; } },
@@ -1780,6 +1780,7 @@ var KB = [
   { id: 'rw', k: ['començar', 'comencar', 'principiant', 'caminar', 'zero'], q: 'Com començo a córrer des de zero?', ev: 'moderada', src: ['progress', 'parq'], a: 'Alternant córrer i caminar: per exemple, 8 vegades 1 minut corrent i 2 caminant, i cada setmana una mica més de córrer. En 6 setmanes pots córrer uns 25 minuts seguits.', you: function(){ return S.plan.rwWeeks ? 'El teu pla comença així.' : 'Si et costa, pots tornar a fer el pla amb l’objectiu «Començar a córrer».'; } },
   { id: 'trail', k: ['muntanya', 'trail', 'desnivell', 'ultra', 'baixades'], q: 'Com preparo una cursa de muntanya?', ev: 'moderada', src: ['strength', 'polar'], a: 'Amb el mateix principi de molt volum suau, afegint pujades, tirades per corriols i força. A la cursa, camina les pujades fortes i menja des del principi.', you: function(){ return S.profile.trail ? 'El teu pla ja inclou pujades i tirades per muntanya.' : 'Pots triar «Cursa de muntanya» com a objectiu.'; } }
 ];
+/** Temes de l'assistent: [títol, identificadors de preguntes]. @type {Array<[string, string[]]>} */
 var TOPICS = [['Entrenament', ['z2', 'prog', 'taper', 'inj', 'warm', 'rest', 'pain']], ['Menjar', ['pre', 'post', 'prot', 'dur', 'caf', 'hydr', 'carbload', 'gi', 'fasted', 'night', 'veg', 'weight']], ['Descans', ['sleep', 'cold', 'alc', 'hr']], ['Salut', ['iron', 'reds', 'women', 'cyc']], ['Material', ['shoes', 'heat']], ['Situacions especials', ['preg', 'postpart', 'meno', 'diab', 'asma', 'rw', 'trail']]];
 var TIPS = [
   { t: 'La força dues vegades per setmana redueix les lesions esportives molt més que estirar.', src: ['strength'], ev: 'alta' },
@@ -1851,6 +1852,7 @@ var RECIPES = [
 ];
 var DIET_OK = { omnivora: ['omni', 'veg', 'vegan'], vegetariana: ['veg', 'vegan'], vegana: ['vegan'] };
 var PLATE_EX = { carbs: ['Arròs, pasta o cuscús', 'Pa (amb tomàquet!)', 'Patata o moniato', 'Llegums', 'Fruita'], protein: ['Ous', 'Pollastre o gall dindi', 'Peix blau o blanc', 'Tofu o tempeh', 'Iogurt o formatge fresc', 'Llegums'], veg: ['Amanida', 'Verdures de temporada', 'Fruita', 'Escalivada', 'Bròquil o espinacs'] };
+/** Suplements: [nom, evidència, text, claus de fonts]. @type {Array<[string, string, string, string[]]>} */
 var SUPPS = [
   ['Cafeïna', 'alta', 'Millora el rendiment de resistència a 3–6 mg/kg uns 60 minuts abans. Prova-la abans en entrenaments.', ['caffeine', 'ioc']],
   ['Nitrats (suc de remolatxa)', 'moderada', 'Poden millorar una mica el rendiment en esforços d’entre 12 i 40 minuts. L’efecte és més petit en corredors molt entrenats.', ['ioc']],
@@ -1884,6 +1886,7 @@ var CK = [
   { k: 'pain', q: 'Tens dolor o molèsties?' }
 ];
 var CK_QUICK = [CK[0], { k: 'mood', q: 'Com et trobes?', l: ['Molt malament', 'Malament', 'Normal', 'Bé', 'Molt bé'], inv: false }, CK[CK.length - 1]];
+/** Zones del cos per marcar el dolor: [nom, punts del dibuix]. @type {Array<[string, number[][]]>} */
 var ZONES = [['Peu o turmell', [[38, 186], [62, 186]]], ['Bessó', [[40, 158], [60, 158]]], ['Genoll', [[40, 132], [60, 132]]], ['Cuixa', [[40, 108], [60, 108]]], ['Maluc', [[50, 86]]], ['Esquena', [[50, 62]]], ['Altres', [[50, 22]]]];
 var WARMUP_EX = ['Skipping suau', 'Talons al cul', 'Passes laterals', 'Rectes progressives'];
 var RACE_CHECK_TRAIL = ['Material obligatori de la cursa', 'Frontal i bateries', 'Bastons provats, si en portes'];
@@ -2005,9 +2008,8 @@ function emptyArt(kind){
 }
 function segmentsOf(s){
   if (!s || !s.blocks || !s.blocks.length) return [];
-  var segs = [], known = 0, P = S.plan.paces;
+  var segs = [], known = 0;
   var mins = function(b){ var m = /(\d+)\s*min/.exec(b.d || ''); return m ? Number(m[1]) : null; };
-  var main = null;
   s.blocks.forEach(function(b){
     if (/^Escalfament|^Tornada|^Trot/.test(b.n)){ var m = mins(b) || 12; known += m; }
   });
@@ -2061,7 +2063,7 @@ function heatColor(v){ if (v == null) return 'var(--raised)'; return v >= 75 ? '
 function statBars(c, y, t){
   var rows = [['Recuperació', recScore(c), 'var(--recovery)', y ? recScore(y) : null], ['Son', sleepScore(c), 'var(--sleep)', y ? sleepScore(y) : null], ['Esforç', effortScore(t), 'var(--strain)', null]];
   return '<div class="card sbars">' + rows.map(function(r){
-    var tr = r[1] != null && r[3] != null ? r[1] - r[3] : null;
+    var tr = r[1] != null && r[3] != null ? Number(r[1]) - Number(r[3]) : null;
     return '<div class="sbar"><span class="sl">' + r[0] + '</span><span class="track"><i style="width:' + (r[1] || 0) + '%;background:' + r[2] + '"></i></span><span class="num sv">' + (r[1] == null ? '–' : r[1]) + '</span><span class="st2">' + (tr == null || tr === 0 ? '' : (tr > 0 ? '<span style="color:var(--up)">↑' + tr + '</span>' : '<span style="color:var(--down)">↓' + Math.abs(tr) + '</span>')) + '</span></div>';
   }).join('') + '</div>';
 }
@@ -2174,7 +2176,7 @@ function fallbackCopy(txt){ var ta = document.createElement('textarea'); ta.valu
 function shareCanvas(kind){
   var c = document.createElement('canvas'); c.width = 1080; c.height = 1920; var x = c.getContext('2d');
   var g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#16203F'); g.addColorStop(1, '#0A0B0D'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
-  var p = S.profile, big = '', unit = '', l1 = '', l2 = '';
+  var p = S.profile, big, unit, l1, l2;
   if (kind === 'sessio'){ var d = Lget(today()).done || {}; var s = sessionFor(today()); big = fmtNum(d.km || 0); unit = 'km'; l1 = s ? s.title : 'Sessió'; l2 = (d.min || 0) + ' min · esforç ' + (d.rpe || '–') + '/10'; }
   else if (kind === 'setmana'){ var w = weekOf(today()), st = w ? weekStats(w) : { km: 0, done: 0, planned: 0 }; big = fmtNum(r1(st.km)); unit = 'km'; l1 = 'La meva setmana'; l2 = st.done + ' de ' + st.planned + ' sessions'; }
   else if (kind === 'cursa'){ big = p.raceResult || '–'; unit = ''; l1 = RACE_LABEL[p.race]; l2 = fmtLong(p.raceDate); }
@@ -2315,7 +2317,7 @@ function wNext(t){
   return '';
 }
 function shown(id){ return UI.hidden.indexOf(id) < 0; }
-function tipToday(){ var d = parseD(today()); var n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return TIPS[n % TIPS.length]; }
+function tipToday(){ var d = parseD(today()); var n = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 864e5); return TIPS[n % TIPS.length]; }
 function notifications(){
   var t = today(), p = S.profile, n = [], c = Lget(t).checkin, h = new Date().getHours();
   var rt = hmin(p.reminderTime || '08:00');
@@ -2932,6 +2934,7 @@ function vMenjar(){
   var meals = Lget(t).meals || {}, mins = s ? s.min : 0, train = s && s.type !== 'rest';
   var during = !train ? '' : (mins < 60 ? 'Menys d’1 h: n’hi ha prou amb aigua.' : (mins <= 150 ? '30–60 g d’hidrats per hora a partir de la primera hora (' + food('dur') + ').' : 'Fins a 90 g d’hidrats per hora, combinant glucosa i fructosa.'));
   var mt = mealTimes(), tt = p.trainTime || '19:00';
+  /** @type {Array<{time: string, meal?: string[], train?: boolean}>} */
   var items = MEALS.map(function(m){ return { time: mt[m[0]], meal: m }; });
   if (train) items.push({ time: tt, train: true });
   items.sort(function(a, b){ return hmin(a.time) - hmin(b.time); });
@@ -3343,7 +3346,7 @@ function weekSummary(){
   var rec = [], sl = [], meals = 0, full = 0;
   for (var d = 0; d < 7; d++){ var l = Lget(addDays(m, d)); var r = recScore(l.checkin); if (r != null) rec.push(r); if (l.checkin) sl.push(l.checkin.sleepH); if (l.meals) MEALS.forEach(function(mm){ var e = mealEval(l.meals[mm[0]]); if (e){ meals++; if (e[0] === 'Plat complet!') full++; } }); }
   var prevRec = []; for (var e2 = 7; e2 < 14; e2++){ var r2 = recScore(Lget(addDays(m, -14 + e2)).checkin); if (r2 != null) prevRec.push(r2); }
-  var nw = w && S.plan.weeks[w.i + 1], key = nw ? nw.days.filter(Boolean).sort(function(a, b){ return (b.type === 'quality') - (a.type === 'quality') || b.km - a.km; })[0] : null;
+  var nw = w && S.plan.weeks[w.i + 1], key = nw ? nw.days.filter(Boolean).sort(function(a, b){ return Number(b.type === 'quality') - Number(a.type === 'quality') || b.km - a.km; })[0] : null;
   return { st: st, w: w, rec: avg(rec), prevRec: avg(prevRec), sleep: avg(sl), meals: meals, full: full, nw: nw, key: key, tip: tipToday() };
 }
 function vResum(){
@@ -3706,7 +3709,7 @@ function handleAction(act, a){
     case 'ckNext': {
       var lst = ckState.quick ? CK_QUICK : CK, k = lst[ckState.step].k;
       if (k === 'sleep'){ var hh = hoursBetween($('#ck-bed').value, $('#ck-wake').value); if (hh == null || hh < 2 || hh > 14){ toast('Revisa les hores: el son ha de durar entre 2 i 14 hores.', 'warn'); return true; } ckState.d.bed = $('#ck-bed').value; ckState.d.wake = $('#ck-wake').value; }
-      if (k === 'rhr'){ var r = $('#ck-rhr').value; if (r && (r < 30 || r > 120)){ toast('Revisa el pols: entre 30 i 120.', 'warn'); return true; } ckState.d.rhr = r; }
+      if (k === 'rhr'){ var rhr = $('#ck-rhr').value; if (rhr && (Number(rhr) < 30 || Number(rhr) > 120)){ toast('Revisa el pols: entre 30 i 120.', 'warn'); return true; } ckState.d.rhr = rhr; }
       ckState.step++; route(); return true;
     }
     case 'ckBack': ckState.step = Math.max(0, ckState.step - 1); route(); return true;
@@ -3717,7 +3720,7 @@ function handleAction(act, a){
       L(t).checkin = { sleepH: hoursBetween(dd.bed, dd.wake), bed: dd.bed, wake: dd.wake, sleepQ: quick ? (dd.mood >= 4 ? 4 : 3) : dd.sleepQ, fatigue: quick ? 6 - dd.mood : dd.fatigue, soreness: quick ? 3 : dd.soreness, stress: quick ? null : dd.stress, mood: dd.mood, rhr: dd.rhr ? Number(dd.rhr) : null, pain: pain, painZone: pain ? dd.painZone : null, quick: quick };
       save(); ckState = null; buzzOk(); go('avui'); toast('Check-in desat. Puntuació del dia: ' + readiness(L(t).checkin) + '.'); return true;
     }
-    case 'rpe': { var v = Number(a.getAttribute('data-v')); $('#l-rpe').value = v; $('#rpeOut').textContent = v + ' · ' + RPE_LABEL[v]; $$('.rpe button').forEach(function(b){ b.setAttribute('aria-checked', b === a ? 'true' : 'false'); }); return true; }
+    case 'rpe': { var rv = Number(a.getAttribute('data-v')); $('#l-rpe').value = String(rv); $('#rpeOut').textContent = rv + ' · ' + RPE_LABEL[rv]; $$('.rpe button').forEach(function(b){ b.setAttribute('aria-checked', b === a ? 'true' : 'false'); }); return true; }
     case 'adjustSheet': {
       openSheet('Ajustar la sessió d’avui', '<p class="muted small">Si avui no et trobes bé, canviar la sessió a temps evita perdre’n moltes després.</p><div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">' +
         '<button type="button" class="btn secondary" data-act="adjust" data-v="reduce">Fer-ne una sèrie o un bloc menys</button><button type="button" class="btn secondary" data-act="adjust" data-v="easy">Canviar-la per un rodatge suau</button><button type="button" class="btn secondary" data-act="adjust" data-v="rest">Descansar avui</button>' +
@@ -3733,7 +3736,7 @@ function handleAction(act, a){
     case 'ckSkipRhr': ckState.d.rhr = ''; ckState.step++; route(); return true;
     case 'ckQuick': UI.ckFull = false; uiSave(); ckState.quick = true; ckState.step = 0; route(); return true;
     case 'bzone': ckState.d.pain = Number(groupVal('ckpain') || ckState.d.pain || 1); ckState.d.painZone = a.getAttribute('data-v'); buzz(10); route(); return true;
-    case 'dayOff': { var v = Number(a.getAttribute('data-v')); avuiOff = v === 0 ? 0 : clamp(avuiOff + v, -14, 14); route(); return true; }
+    case 'dayOff': { var off = Number(a.getAttribute('data-v')); avuiOff = off === 0 ? 0 : clamp(avuiOff + off, -14, 14); route(); return true; }
     case 'bell': { var ns = notifications(); openSheet('Notificacions', ns.length ? '<div style="display:flex;flex-direction:column;gap:10px">' + ns.map(function(n){ return '<a class="card tap row" style="flex-direction:row;gap:12px;align-items:center" href="' + n.href + '">' + sIcon(n.ic, 22) + '<div style="min-width:0"><b style="font-size:15px">' + esc(n.t) + '</b><p class="xs muted">' + esc(n.d) + '</p></div></a>'; }).join('') + '</div>' : '<p class="small muted">No tens res pendent. Tot al dia!</p>'); return true; }
     case 'illEnd': p.illness = null; save(); route(); toast('Benvingut de nou! Tornem al pla.'); return true;
     case 'illStart': p.illness = t; save(); go('avui'); toast('Mode malaltia activat: 3 dies de descans i després suau.', 'info'); return true;
@@ -3771,7 +3774,7 @@ function handleAction(act, a){
     case 'recipe': { var rc = RECIPES[Number(a.getAttribute('data-v'))]; openSheet(rc.n, '<div style="display:flex;flex-direction:column;gap:12px"><span class="xs muted">' + rc.t + ' min' + (rc.a.length ? ' · conté ' + rc.a.join(', ').toLowerCase() : '') + '</span><div class="card" style="gap:6px"><span class="label">Ingredients</span>' + rc.ing.map(function(x){ return '<span class="small">· ' + esc(x) + '</span>'; }).join('') + '</div><p class="small">' + esc(rc.s) + '</p><button type="button" class="btn" data-act="shopAdd" data-v="' + RECIPES.indexOf(rc) + '">Afegir a la llista de la compra</button></div>'); return true; }
     case 'shopAdd': { var r2 = RECIPES[Number(a.getAttribute('data-v'))]; S.shopping = S.shopping || []; r2.ing.forEach(function(x){ if (!S.shopping.some(function(y){ return y.n === x; })) S.shopping.push({ n: x, ok: false }); }); save(); closeSheet(); toast('Afegit a la llista de la compra.'); return true; }
     case 'shopClear': { var bk = S.shopping; S.shopping = []; save(); route(); toastUndo('Llista buidada.', function(){ S.shopping = bk; save(); }); return true; }
-    case 'mealRepeat': { var m = a.getAttribute('data-m'), idx = Number(a.getAttribute('data-i')), prevM = [], seen = {}; for (var j = 1; j <= 14; j++){ var lm = Lget(addDays(t, -j)).meals, x = lm && lm[m]; if (x && x.text && !seen[x.text]){ seen[x.text] = 1; prevM.push(x); } } var pick = prevM[idx]; if (pick){ var lg = L(t); lg.meals = lg.meals || {}; lg.meals[m] = { text: pick.text, tags: (pick.tags || []).slice() }; openMeal = null; save(); route(); var e = mealEval(lg.meals[m]); toast(e ? e[0] : 'Desat.', 'ok'); } return true; }
+    case 'mealRepeat': { var m = a.getAttribute('data-m'), idx = Number(a.getAttribute('data-i')), prevM = [], seen = {}; for (var j = 1; j <= 14; j++){ var lm = Lget(addDays(t, -j)).meals, x = lm && lm[m]; if (x && x.text && !seen[x.text]){ seen[x.text] = 1; prevM.push(x); } } var pick = prevM[idx]; if (pick){ var lg = L(t); lg.meals = lg.meals || {}; lg.meals[m] = { text: pick.text, tags: (pick.tags || []).slice() }; openMeal = null; save(); route(); var ev = mealEval(lg.meals[m]); toast(ev ? ev[0] : 'Desat.', 'ok'); } return true; }
     case 'plateEx': openSheet('Exemples per al plat', '<div style="display:flex;flex-direction:column;gap:12px">' + [['carbs', 'Hidrats', 'var(--carbs)'], ['protein', 'Proteïna', 'var(--protein)'], ['veg', 'Verdura i fruita', 'var(--up)']].map(function(g){ return '<div class="card" style="gap:6px"><span class="label" style="color:' + g[2] + '">' + g[1] + '</span><span class="small">' + PLATE_EX[g[0]].join(' · ') + '</span></div>'; }).join('') + '</div>'); return true;
     case 'gelCalc': openSheet('Calculadora de gels', '<label class="field">Durada prevista (minuts)<input type="number" id="g-min" class="num-in" min="20" max="400" value="' + Math.max(60, (sessionFor(t) || {}).min || 90) + '"></label><button type="button" class="btn" data-act="gelGo">Calcular</button><div id="g-out" class="card hidden"></div><p class="muted xs">Basat en les recomanacions de 30–60 g/h fins a 2,5 h i fins a 90 g/h en esforços més llargs.</p>'); return true;
     case 'gelGo': { var mn = Number($('#g-min').value) || 0, gph = mn < 60 ? 0 : (mn <= 150 ? 45 : 75), tot = Math.round(gph * Math.max(0, mn - 30) / 60), gels = Math.ceil(tot / 25); var o = $('#g-out'); o.classList.remove('hidden'); o.innerHTML = gph ? '<span class="num" style="font-size:36px">' + gels + ' gels</span><span class="small">Uns ' + tot + ' g d’hidrats (' + gph + ' g/h), començant als 30–45 min i amb aigua.</span>' : '<span class="small">Menys d’una hora: n’hi ha prou amb aigua.</span>'; return true; }
@@ -3783,7 +3786,7 @@ function handleAction(act, a){
     case 'diarySave': L(t).diary = $('#diary').value.trim(); save(); a.classList.add('saved'); toast('Nota desada.'); return true;
     case 'fav': { var id = a.getAttribute('data-id'); UI.favs = UI.favs || []; var ix = UI.favs.indexOf(id); if (ix >= 0) UI.favs.splice(ix, 1); else UI.favs.push(id); uiSave(); route(); buzz(10); return true; }
     case 'quiz': quizState = { qs: weekQuiz(), i: 0, ok: 0, ans: null }; openSheet('Qüestionari de la setmana', quizHtml()); return true;
-    case 'quizAns': { var q = quizState.qs[quizState.i], an = Number(a.getAttribute('data-v')); quizState.ans = an; if (an === q[2]){ quizState.ok++; buzzOk(); } else buzzWarn(); $('.sheet .sheet-body') ? $('.sheet .sheet-body').innerHTML = quizHtml() : openSheet('Qüestionari de la setmana', quizHtml()); return true; }
+    case 'quizAns': { var qz = quizState.qs[quizState.i], an = Number(a.getAttribute('data-v')); quizState.ans = an; if (an === qz[2]){ quizState.ok++; buzzOk(); } else buzzWarn(); $('.sheet .sheet-body') ? $('.sheet .sheet-body').innerHTML = quizHtml() : openSheet('Qüestionari de la setmana', quizHtml()); return true; }
     case 'quizNext': quizState.i++; quizState.ans = null; if ($('.sheet .sheet-body')) $('.sheet .sheet-body').innerHTML = quizHtml(); else openSheet('Qüestionari de la setmana', quizHtml()); return true;
     case 'flip': var fon = a.classList.toggle('on'); a.setAttribute('aria-pressed', fon ? 'true' : 'false'); var fb = a.querySelector('.flip-b'), ff = a.querySelector('.flip-f'); if (fb) fb.setAttribute('aria-hidden', fon ? 'false' : 'true'); if (ff) ff.setAttribute('aria-hidden', fon ? 'true' : 'false'); buzz(8); return true;
     case 'planPick': UI.plan = a.getAttribute('data-v'); uiSave(); route(); return true;
@@ -3829,14 +3832,14 @@ function handleAction(act, a){
     case 'detailsNo': UI.detailsAsk = true; uiSave(); route(); return true;
     case 'menuWeek': menuWeek = clamp(menuWeek + Number(a.getAttribute('data-v')), 0, 1); route(); return true;
     case 'menuShop': {
-      var m = weekMenu(addDays(monday(today()), 7 * menuWeek)), n = 0; S.shopping = S.shopping || [];
-      m.forEach(function(x){ [x.dinar, x.sopar].forEach(function(r){ if (r) r.ing.forEach(function(i){ if (!S.shopping.some(function(y){ return y.n === i; })){ S.shopping.push({ n: i, ok: false }); n++; } }); }); });
-      save(); buzzOk(); toast(n + ' ingredients afegits a la llista.'); go('compra'); return true;
+      var wm = weekMenu(addDays(monday(today()), 7 * menuWeek)), added = 0; S.shopping = S.shopping || [];
+      wm.forEach(function(x){ [x.dinar, x.sopar].forEach(function(r){ if (r) r.ing.forEach(function(i){ if (!S.shopping.some(function(y){ return y.n === i; })){ S.shopping.push({ n: i, ok: false }); added++; } }); }); });
+      save(); buzzOk(); toast(added + ' ingredients afegits a la llista.'); go('compra'); return true;
     }
     case 'ivNotes': {
       var last = IV.list[IV.list.length - 1]; if (!last) return true;
-      var n = {}; $$('[data-note]').forEach(function(t){ var v = t.value.trim(); if (v) n[t.getAttribute('data-note')] = v; });
-      last.notes = n; last.dirty = true; ivSave(); ivSync(); buzzOk(); toast(CLOUD.ready ? 'Notes desades al registre comú.' : 'Notes desades en aquest mòbil.'); return true;
+      var notes = {}; $$('[data-note]').forEach(function(t){ var v = t.value.trim(); if (v) notes[t.getAttribute('data-note')] = v; });
+      last.notes = notes; last.dirty = true; ivSave(); ivSync(); buzzOk(); toast(CLOUD.ready ? 'Notes desades al registre comú.' : 'Notes desades en aquest mòbil.'); return true;
     }
     case 'cloudReload': CLOUD.list = null; cloudLoad(); route(); return true;
     case 'ivCopyText': { var d = ivDataNow(); copyText(d.map(ivText).join('\n\n')); return true; }
@@ -3911,7 +3914,7 @@ document.addEventListener('click', function(e){
   var act = a.getAttribute('data-act'), t = today();
   if (handleAction(act, a)) return;
   if (act === 'noop'){ e.preventDefault(); return; }
-  if (act === 'toggle'){ var el = document.getElementById(a.getAttribute('data-target')); var open = el.classList.contains('hidden'); el.classList.toggle('hidden', !open); a.setAttribute('aria-expanded', open); if (!a.hasAttribute('data-label')) a.setAttribute('data-label', a.textContent); if (/^Veure/.test(a.getAttribute('data-label'))) a.textContent = open ? 'Amagar' : a.getAttribute('data-label'); return; }
+  if (act === 'toggle'){ var el = document.getElementById(a.getAttribute('data-target')); var open = el.classList.contains('hidden'); el.classList.toggle('hidden', !open); a.setAttribute('aria-expanded', String(open)); if (!a.hasAttribute('data-label')) a.setAttribute('data-label', a.textContent); if (/^Veure/.test(a.getAttribute('data-label'))) a.textContent = open ? 'Amagar' : a.getAttribute('data-label'); return; }
   if (act === 'create'){
     var r = readProfile({}); if (r.errors.length) return showErr(r.errors);
     r.p.periods = r.p.cycle && r.p.cycleStart ? [r.p.cycleStart] : [];
@@ -3955,7 +3958,7 @@ document.addEventListener('click', function(e){
   if (act === 'demo'){ seedDemo(); toast('Dades d’exemple carregades (8 setmanes).'); go('progres'); return; }
   if (act === 'export'){
     var json = JSON.stringify(S, null, 2);
-    var framed = false; try { framed = window.self !== window.top; } catch (er) { framed = true; }
+    var framed; try { framed = window.self !== window.top; } catch (er) { framed = true; }
     if (framed){ if (navigator.clipboard){ navigator.clipboard.writeText(json).then(function(){ toast('Dades copiades. Enganxa-les en una nota o un correu per guardar-les.'); }, function(){ toast('No s\u2019han pogut copiar les dades en aquesta vista.'); }); } return; }
     var blob = new Blob([json], { type: 'application/json' }), u = URL.createObjectURL(blob), ln = document.createElement('a');
     ln.href = u; ln.download = 'kalyos-dades-' + t + '.json'; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 1000); return;
@@ -4005,7 +4008,7 @@ function v41Init(){
   }, true);
   document.addEventListener('change', function(e){
     var id = e.target.id, ws = e.target.getAttribute && e.target.getAttribute('data-wsw');
-    if (ws){ if (e.target.checked) UI.hidden = UI.hidden.filter(function(x){ return x !== ws; }); else if (UI.hidden.indexOf(ws) < 0) UI.hidden.push(ws); uiSave(); if (lastName === 'avui') { var sc = $('#view .scroll'), y = sc ? sc.scrollTop : 0; var sheet = $('.sheet-wrap'); var keep = sheet; if (keep) keep.remove(); route(); if (keep) $('#app').appendChild(keep); } }
+    if (ws){ if (e.target.checked) UI.hidden = UI.hidden.filter(function(x){ return x !== ws; }); else if (UI.hidden.indexOf(ws) < 0) UI.hidden.push(ws); uiSave(); if (lastName === 'avui') { var sc = $('#view .scroll'), y = sc ? sc.scrollTop : 0; var sheet = $('.sheet-wrap'); var keep = sheet; if (keep) keep.remove(); route(); var sc2 = $('#view .scroll'); if (sc2) sc2.scrollTop = y; if (keep) $('#app').appendChild(keep); } }
     if (id === 'ui-cb'){ UI.cb = e.target.checked; uiSave(); }
     if (id === 'ui-nn'){ S.profile.noNumbers = e.target.checked; save(); }
     if (id === 'ck-bed' || id === 'ck-wake'){ var hh = hoursBetween($('#ck-bed').value, $('#ck-wake').value); $('#ck-h').textContent = hh == null ? '–' : fmtNum(hh); }

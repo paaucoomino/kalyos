@@ -22,8 +22,7 @@ function vProgres(){
   for (var hw = 0; hw < 8; hw++) for (var hd = 0; hd < 7; hd++){ var dd = addDays(hm, hw * 7 + hd), rv = dd > t ? null : recF(dd); heat += '<button type="button" class="hc" style="background:' + (dd > t ? 'transparent' : heatColor(rv)) + '" data-act="tip" data-v="' + fmtLong(dd) + (rv != null ? ': recuperació ' + rv : ': sense check-in') + '" aria-label="' + fmtLong(dd) + '"' + (dd > t ? ' disabled' : '') + '></button>'; }
   var year = '', ys = addDays(m0, -51 * 7);
   for (var yw = 0; yw < 52; yw++) for (var yd = 0; yd < 7; yd++){ var dy = addDays(ys, yw * 7 + yd), kv = dy > t ? -1 : kmF(dy); year += '<i style="background:' + (kv < 0 ? 'transparent' : (kv === 0 ? 'var(--raised)' : (kv < 6 ? 'var(--z2)' : (kv < 12 ? 'var(--z3)' : 'var(--brand)')))) + '"></i>'; }
-  var load7 = 0, load28 = 0; for (var j = 0; j < 28; j++){ var x2 = srpe(addDays(t, -j)); if (j < 7) load7 += x2; load28 += x2; }
-  var ratio = load28 ? load7 / (load28 / 4) : null;
+  var ld = weeklyLoad(t);
   var med = medalsList();
   var h = '<div class="scroll">' +
     '<div style="display:flex;flex-direction:column;gap:4px"><span class="muted small">' + (S.profile.race === '21K' || S.profile.race === '42K' ? (noRace(S.profile) ? 'Objectiu: ' + esc(goalName(S.profile)) : 'Cap a la ' + raceInline(S.profile.race) + ' del ' + fmtDay(S.profile.raceDate)) : 'Cap al ' + raceInline(S.profile.race) + ' del ' + fmtDay(S.profile.raceDate)) + '</span><h1>Progrés</h1></div>' + progresExtra();
@@ -41,20 +40,36 @@ function vProgres(){
     '<div class="card"><span class="label">Recuperació de cada dia · 8 setmanes</span><div class="heat">' + heat + '</div>' +
       '<div class="row xs muted" style="gap:12px;flex-wrap:wrap"><span class="row" style="gap:6px"><i class="sw" style="background:var(--recovery)"></i>Alta</span><span class="row" style="gap:6px"><i class="sw" style="background:var(--brand)"></i>Mitjana</span><span class="row" style="gap:6px"><i class="sw" style="background:var(--strain)"></i>Baixa</span></div></div>' +
     '<div class="card"><span class="label">El teu any corrent</span><div class="year" role="img" aria-label="Dies amb entrenament de les últimes 52 setmanes">' + year + '</div><div class="row xs muted" style="justify-content:space-between"><span>Fa un any</span><span>Avui</span></div></div>' +
-    '<div class="card"><span class="label">Càrrega dels últims 7 dies</span>' +
-      (ratio == null ? '<p class="muted small">Registra sessions amb l’esforç percebut per veure-la.</p>' :
-      '<div class="row" style="align-items:baseline;gap:8px"><span class="num" style="font-size:34px;line-height:1;white-space:nowrap">' + (ratio >= 1 ? '+' : '') + Math.round((ratio - 1) * 100) + ' %</span><span class="muted small">respecte a la mitjana de 4 setmanes</span></div>' +
-      '<div class="meter" role="img" aria-label="Càrrega relativa"><i style="left:30%;width:35%;background:var(--z2)"></i><i style="left:' + clamp(ratio / 2 * 100, 1, 98) + '%;width:4px;top:-4px;bottom:-4px;background:var(--text)"></i></div>' +
-      '<p class="muted xs">' + (ratio > 1.3 ? 'Has augmentat força la càrrega. Vigila les molèsties i dorm bé aquests dies.' : (ratio < 0.6 ? 'Setmana suau. Si és una descàrrega, perfecte.' : 'Càrrega estable respecte a les últimes setmanes.')) + ' És una guia orientativa: la ciència no ha trobat un llindar exacte de risc.</p>') + '</div>' +
+    loadCard(ld) +
     '<div class="card"><div class="row" style="justify-content:space-between"><span class="label">Fites</span><span class="muted xs">' + med.filter(function(x){ return x.ok; }).length + ' de ' + med.length + '</span></div><div class="medals">' + med.map(function(x){ return '<div class="medal' + (x.ok ? ' ok' : '') + '">' + medalSvg(x.ok) + '<span class="xs" style="font-weight:600">' + x.t + '</span><span class="xs muted">' + (x.ok ? 'Aconseguida' : x.d) + '</span></div>'; }).join('') + '</div></div>' +
     '<button type="button" class="btn secondary" data-act="share">Compartir el progrés</button></div>';
   return h;
+}
+/* Càrrega de cada setmana amb el mètode sRPE (Foster et al., 2001): minuts × esforç percebut (0–10)
+   de cada sessió. Es compara la setmana actual (últims 7 dies) amb els 7 dies anteriors i es mostren
+   les últimes 8 setmanes. No es fa servir el quocient agut:crònic (ACWR) ni cap llindar de «risc»:
+   no hi ha un valor validat que separi una càrrega segura d'una de perillosa. */
+function weeklyLoad(t){
+  var w = [];
+  for (var i = 7; i >= 0; i--){ var s = 0, n = 0; for (var d = 0; d < 7; d++){ var x = srpe(addDays(t, -(i * 7 + d))); if (x){ s += x; n++; } } w.push({ end: addDays(t, -i * 7), load: s, n: n }); }
+  var now = w[7].load, prev = w[6].load;
+  return { weeks: w, now: now, prev: prev, change: prev ? (now - prev) / prev : null, any: w.some(function(x){ return x.n > 0; }) };
+}
+function loadCard(ld){
+  if (!ld.any) return '<div class="card"><span class="label">Càrrega setmanal</span><p class="muted small">Registra les sessions amb els minuts i l’esforç percebut (0–10) per veure-la.</p></div>';
+  var mx = Math.max.apply(null, ld.weeks.map(function(x){ return x.load; }).concat([1]));
+  var ch = ld.change, big = ch != null && ch > 0.3;
+  return '<div class="card"><span class="label">Càrrega setmanal · minuts × esforç</span>' +
+    '<div class="row" style="align-items:baseline;gap:8px"><span class="num" style="font-size:34px;line-height:1;white-space:nowrap">' + Math.round(ld.now) + '</span><span class="muted small">últims 7 dies' + (ch == null ? '' : ' · ' + (ch >= 0 ? '+' : '−') + Math.abs(Math.round(ch * 100)) + ' % respecte als 7 anteriors') + '</span></div>' +
+    '<div class="bars" style="height:70px" role="img" aria-label="Càrrega de les últimes 8 setmanes">' + ld.weeks.map(function(x, i){ return '<div><div class="b' + (i === 7 ? ' now' : '') + '" style="height:' + Math.max(2, x.load / mx * 100) + '%;background:' + (i === 7 ? 'var(--strain)' : 'var(--z2)') + '"></div></div>'; }).join('') + '</div>' +
+    '<p class="muted xs">' + (big ? 'Aquesta setmana has pujat força la càrrega. Vigila les molèsties i dorm bé.' : (ch != null && ch < -0.4 ? 'Setmana més suau. Si és una descàrrega, perfecte.' : 'Una càrrega regular, sense salts grans, és el que convé.')) + ' És una guia: no hi ha cap llindar de risc demostrat.</p>' +
+    '<button type="button" class="link" data-act="sources" data-keys="srpe,session" data-ev="moderada">Com es calcula ›</button></div>';
 }
 /* Predicció, repte del mes, comparativa i eines (van just després de la capçalera). */
 function progresExtra(){
   var pred = prediction(), ch = challenge();
   return '<div class="card"><div class="row" style="justify-content:space-between"><span class="label">Predicció · ' + RACE_LABEL[S.profile.race] + '</span></div>' +
-    (pred ? '<span class="num" style="font-size:44px;line-height:1">' + fmtTime(pred.sec) + '</span><span class="xs muted">Confiança ' + pred.conf + ' · ' + (pred.src === 'cursa' ? 'amb la teva cursa o test del ' : 'amb la teva millor sessió del ') + fmtDay(pred.date).toLowerCase() + '</span>' : '<p class="small muted">Afegeix una cursa recent o fes un test, o registra sessions amb el temps, i calcularem el temps probable.</p>') +
+    (pred ? '<span class="num" style="font-size:44px;line-height:1">' + fmtTime(pred.sec) + '</span><span class="xs muted">Confiança ' + pred.conf + ' · ' + (pred.src === 'cursa' ? 'amb la teva cursa o test del ' : (pred.src === 'vc' ? 'amb el teu test de velocitat crítica del ' : 'amb la teva millor sessió del ')) + fmtDay(pred.date).toLowerCase() + '</span>' : '<p class="small muted">Afegeix una cursa recent o fes un test, o registra sessions amb el temps, i calcularem el temps probable.</p>') +
     '<button type="button" class="link" data-act="testSheet">' + (S.profile.testTime ? 'Actualitzar el test' : 'Fer un test de nivell') + ' ›</button></div>' +
     '<div class="card"><span class="label">Repte del mes</span><span style="font-weight:600">' + esc(ch.t) + '</span><div class="progress"><i style="width:' + (ch.done / ch.goal * 100) + '%"></i></div><span class="xs muted">' + ch.done + ' de ' + ch.goal + '</span></div>' +
     compareBlock() + '<div class="card"><span class="label">Ritme dels rodatges suaus</span>' + z2Chart() + '</div>' +

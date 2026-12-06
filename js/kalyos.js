@@ -166,7 +166,7 @@ function save(){
    Mai s'hi guarden noms, dates, números, correus ni cap text de la persona,
    i res no s'envia sol: la persona pot copiar l'informe des del Perfil i compartir-lo
    si vol (principi de minimització de dades del RGPD, art. 5.1.c). */
-var ERR_KEY = 'kalyos-errors', ERR_MAX = 20, APP_V = '4.7';
+var ERR_KEY = 'kalyos-errors', ERR_MAX = 20, APP_V = '4.8';
 
 /* Treu qualsevol dada que pugui ser personal d'un text d'error. */
 function scrub(s){
@@ -261,13 +261,32 @@ var ADJ_TXT = { rest: 'descans en lloc de la sessió', easy: 'sessió suau en ll
      per això l'exponent cap a la marató puja quan el volum és baix.
    - Tot el que registres és una cota: si has corregut 10 km en 50 min, el teu 10K és
      de 50 min o menys. La millora que s'accepta d'un sol registre és limitada (5 %)
-     per si hi ha un error en el temps o la distància. */
+     per si hi ha un error en el temps o la distància.
+   - Velocitat crítica (VC): amb dues proves a tope d'uns 3 i uns 10–12 minuts, la distància
+     és una recta respecte al temps, d = VC · t + D′ (Jones i Vanhatalo, 2017; Jones et al., 2019).
+     La VC és la frontera entre l'esforç sostenible (domini intens) i el no sostenible (sever):
+     fixa el ritme de llindar. D′ és la «reserva» que es gasta per sobre de la VC i, amb la VC,
+     fixa el ritme de les sèries. El model només és fiable entre uns 2 i 15–20 minuts: per a
+     curses més llargues es passa a Riegel a partir de l'equivalent de 12 minuts. */
 
 var RIEGEL_K = 1.06;
 var FIT_WINDOW = 42;       /* dies de registres que compten per a la forma actual */
 var RECENT_MAX = 182;      /* una cursa o test de fa més de 6 mesos ja no compta */
 var RECENT_FRESH = 84;     /* fins a 12 setmanes, confiança alta */
 var MAX_LOG_GAIN = 0.05;   /* màxima millora acceptada a partir dels registres */
+
+/* Velocitat crítica a partir de dues proves a tope.
+   cs: { d1, t1, d2, t2, date } (metres i segons). Retorna { cs (m/s), dp (D′, m) } o null si les
+   dades no tenen sentit (durades fora de 2–20 min, massa properes o valors impossibles). */
+function critSpeed(cs){
+  if (!cs) return null;
+  var d1 = Number(cs.d1), t1 = Number(cs.t1), d2 = Number(cs.d2), t2 = Number(cs.t2);
+  if (t1 > t2){ var a = d1, b = t1; d1 = d2; t1 = t2; d2 = a; t2 = b; }
+  if (!(d1 > 0 && d2 > d1 && t1 >= 100 && t2 <= 1200 && t2 - t1 >= 240)) return null;
+  var v = (d2 - d1) / (t2 - t1), dp = d1 - v * t1;
+  if (!(v >= 1.6 && v <= 7 && dp >= 30 && dp <= 600)) return null;
+  return { cs: v, dp: dp };
+}
 
 /* Temps equivalent a una altra distància (Riegel). */
 function riegel(t, d1, d2, k){ return t * Math.pow(d2 / d1, k || RIEGEL_K); }
@@ -298,6 +317,12 @@ function fitness(p, before){
   if (r && r.time > 0 && r.dist > 0 && r.date && r.date < t && daysBetween(r.date, t) <= RECENT_MAX){
     ref = { t10: riegel(r.time, r.dist, 10), src: 'cursa', date: r.date, conf: daysBetween(r.date, t) <= RECENT_FRESH ? 'alta' : 'mitjana', dist: r.dist, time: r.time };
   }
+  /* 1b. Test de velocitat crítica (si és igual o més recent que la cursa): equivalent de 12 minuts → 10K */
+  var c = p.cs, k = critSpeed(c);
+  if (k && c.date && c.date < t && daysBetween(c.date, t) <= RECENT_MAX && (!ref || c.date >= ref.date)){
+    var d12 = (k.cs * 720 + k.dp) / 1000;
+    ref = { t10: riegel(720, d12, 10), src: 'vc', date: c.date, conf: daysBetween(c.date, t) <= RECENT_FRESH ? 'alta' : 'mitjana', cs: k.cs, dp: k.dp };
+  }
   /* 2. Sense cursa: el nivell (i l'objectiu, si és prudent) */
   if (!ref){
     var lv = riegel(DEFAULT_GOAL['10K'][lvl], 10, 10), g = parseTime(p.goal), D = DIST[p.race];
@@ -317,7 +342,7 @@ function fitness(p, before){
   }
   if (best && best.t10 < ref.t10){
     var lim = ref.t10 * (1 - MAX_LOG_GAIN);
-    return { t10: Math.max(best.t10, lim), src: 'registre', date: best.date, dist: best.dist, time: best.time, conf: ref.conf === 'alta' ? 'alta' : 'mitjana', capped: best.t10 < lim };
+    return { t10: Math.max(best.t10, lim), src: 'registre', date: best.date, dist: best.dist, time: best.time, conf: ref.conf === 'alta' ? 'alta' : 'mitjana', capped: best.t10 < lim, cs: ref.cs, dp: ref.dp };
   }
   return ref;
 }
@@ -325,15 +350,24 @@ function fitness(p, before){
 /* Ritmes d'entrenament (s/km) a partir de la forma actual.
    - Sèries: ritme de 5K. Llindar: entre el ritme de 10K i el de mitja.
    - Suau i tirades: ritme de marató + 40–80 s/km (zona 2: has de poder parlar).
-   - Ritme de cursa: el de l'objectiu, però mai més d'un 3 % més ràpid que el previst. */
+   - Ritme de cursa: el de l'objectiu, però mai més d'un 3 % més ràpid que el previst.
+   - Amb velocitat crítica: llindar al 98 % de la VC (just per sota de la frontera) i sèries al
+     ritme que el model dona per a 5 km (VC + D′/temps), que és dins del domini sever. */
 function paces(p){
   var f = fitness(p), wk = weeklyKm(p), D = DIST[p.race] || 10, adj = Number(p.paceAdj) || 0;
   var pace = function(d){ return predictTime(f.t10, d, wk) / d - adj; };
   var p5 = pace(5), p10 = pace(10), pH = pace(21.0975), pM = pace(42.195);
   var pred = predictTime(f.t10, D, wk) - adj * D, g = parseTime(p.goal), goal = g || pred;
   var rpPred = pred / D, rp = g ? Math.max(g / D, rpPred * 0.97) : rpPred;
+  var thr = (p10 + pH) / 2, intP = p5, csPace = null;
+  if (f.cs){
+    csPace = 1000 / f.cs - adj;
+    intP = (5000 - f.dp) / f.cs / 5 - adj;
+    thr = Math.min(1000 / (f.cs * 0.98) - adj, pM - 5);
+    if (thr < intP + 5) thr = intP + 5;
+  }
   return {
-    goal: goal, pred: pred, rp: rp, int: p5, thr: (p10 + pH) / 2, mp: pM,
+    goal: goal, pred: pred, rp: rp, int: intP, thr: thr, mp: pM, cs: csPace, dp: f.dp ? Math.round(f.dp) : null,
     easyLo: pM + 40, easyHi: pM + 80, easy: pM + 60,
     t10: f.t10, src: f.src, fitDate: f.date || null, conf: f.conf,
     ambitious: !!(g && g / D < rpPred * 0.97),
@@ -342,6 +376,7 @@ function paces(p){
 }
 /* Text curt que explica d'on surten els ritmes. */
 function pacesOrigin(P){
+  if (P.src === 'vc') return 'Calculats amb el teu test de velocitat crítica del ' + fmtDay(P.fitDate).toLowerCase() + '.';
   if (P.src === 'cursa') return 'Calculats amb la teva cursa o test del ' + fmtDay(P.fitDate).toLowerCase() + '.';
   if (P.src === 'registre') return 'Calculats amb la teva millor sessió registrada (' + fmtDay(P.fitDate).toLowerCase() + ').';
   return (P.src === 'objectiu' ? 'Estimats amb el teu objectiu i el teu nivell.' : 'Estimats pel teu nivell.') + ' Fes un test o afegeix una cursa recent al perfil per afinar-los.';
@@ -351,7 +386,7 @@ function pacesOrigin(P){
 function syncFitness(){
   if (!S || !S.profile || !S.plan || !S.plan.paces) return false;
   var now = paces(S.profile), old = S.plan.paces;
-  if (old.t10 && Math.abs(now.t10 - old.t10) / old.t10 < 0.01 && old.src === now.src) return false;
+  if (old.t10 && Math.abs(now.t10 - old.t10) / old.t10 < 0.01 && old.src === now.src && Math.round(old.cs || 0) === Math.round(now.cs || 0)) return false;
   var created = S.plan.created;
   S.plan = buildPlan(S.profile, S.plan.from); S.plan.created = created || S.plan.created;
   if (old.t10){
@@ -778,7 +813,7 @@ function adaptLog(fromDate, toDate){
   if (p.illness && daysBetween(p.illness, toDate) < 7) out.push({ t: 'Mode malaltia: descans i sessions suaus.' });
   if (p.lowImpact) out.push({ t: 'Un rodatge a la setmana sense impacte, per protegir les articulacions.' });
   (S.fitLog || []).forEach(function(x){
-    if (x.d >= fromDate && x.d <= toDate) out.push({ d: x.d, t: cap1(fmtDay(x.d)) + ': ritmes ' + (x.to < x.from ? 'més ràpids' : 'més lents') + ' (' + Math.abs(Math.round((x.from - x.to) / x.from * 100)) + ' %) ' + (x.src === 'cursa' ? 'amb la teva cursa o test.' : (x.src === 'registre' ? 'perquè les sessions registrades mostren que estàs en més forma.' : 'segons el teu nivell.')) });
+    if (x.d >= fromDate && x.d <= toDate) out.push({ d: x.d, t: cap1(fmtDay(x.d)) + ': ritmes ' + (x.to < x.from ? 'més ràpids' : 'més lents') + ' (' + Math.abs(Math.round((x.from - x.to) / x.from * 100)) + ' %) ' + (x.src === 'cursa' ? 'amb la teva cursa o test.' : x.src === 'vc' ? 'amb el teu test de velocitat crítica.' : (x.src === 'registre' ? 'perquè les sessions registrades mostren que estàs en més forma.' : 'segons el teu nivell.')) });
   });
   for (var dd = fromDate; dd <= addDays(toDate, 6) && dd <= addDays(today(), 6); dd = addDays(dd, 1)){
     if (dd < today()) continue;
@@ -840,6 +875,32 @@ function challenge(){
   var c = list[mo % 3], v = 0;
   for (var x = start; x <= t; x = addDays(x, 1)){ var l = Lget(x); if (c.k === 'ses' && l.done) v++; if (c.k === 'ck' && l.checkin) v++; if (c.k === 'meal' && l.meals) v += MEALS.filter(function(m){ var e = mealEval(l.meals[m[0]]); return e && e[0] === 'Plat complet!'; }).length; }
   return { t: c.t, goal: c.goal, done: Math.min(v, c.goal) };
+}
+
+/* Variabilitat de la freqüència cardíaca (VFC) del matí, com a RMSSD en mil·lisegons.
+   Es guarda a cada dia com a logs[data].hrv = { ms, src }, on src és 'manual' (check-in) o
+   'rellotge' (quan l'app la llegeixi d'Apple Salut o Health Connect amb setHrv).
+   Mètode (Plews et al., 2013; Vesterinen et al., 2016):
+   - es treballa amb el logaritme de la RMSSD, que és més estable;
+   - es mira la mitjana dels últims 7 dies (amb almenys 4 mesures), no un dia sol;
+   - el teu rang normal és la mitjana ± 0,5 desviacions de les mitjanes de 7 dies de les
+     4 setmanes anteriors. Per sota del rang, convé prioritzar sessions suaus.
+   No es compara mai amb altres persones: la VFC varia molt d'una persona a una altra. */
+var HRV_MIN = 5, HRV_MAX = 250;
+function setHrv(date, ms, src){
+  ms = Number(ms); if (!(ms >= HRV_MIN && ms <= HRV_MAX)) return false;
+  L(date).hrv = { ms: Math.round(ms * 10) / 10, src: src || 'manual' };
+  return true;
+}
+function hrvLn(d){ var h = Lget(d).hrv; return h && h.ms > 0 ? Math.log(h.ms) : null; }
+function hrvRoll(d){ var v = []; for (var i = 0; i < 7; i++){ var x = hrvLn(addDays(d, -i)); if (x != null) v.push(x); } return v.length >= 4 ? avg(v) : null; }
+function hrvStatus(date){
+  var t = date || today(), now = hrvRoll(t), base = [], days = 0;
+  for (var j = 0; j < 35; j++) if (hrvLn(addDays(t, -j)) != null) days++;
+  for (var i = 7; i < 35; i++){ var r = hrvRoll(addDays(t, -i)); if (r != null) base.push(r); }
+  if (now == null || base.length < 14) return { ready: false, days: days };
+  var m = avg(base) || 0, sd = Math.sqrt(avg(base.map(function(x){ return (x - m) * (x - m); })) || 0), swc = 0.5 * Math.max(sd, 0.06);
+  return { ready: true, days: days, status: now < m - swc ? 'baixa' : (now > m + swc ? 'alta' : 'normal'), now: Math.exp(now), lo: Math.exp(m - swc), hi: Math.exp(m + swc) };
 }
 
 /* ═══ src/2-pla/6-nutricio.js ═══ */
@@ -919,6 +980,7 @@ function cycleInfo(date){
   if (day < 1) return null;
   var late = day > len;
   var ov = len - 14;
+  if (H(p).repro === 'hormonal') return { day: day, phase: day <= 5 ? 'Sagnat' : 'Sense fases naturals', len: len, start: start, late: late };
   var phase = day <= 5 ? 'Menstruació' : (day < ov - 1 ? 'Fase fol·licular' : (day <= ov + 1 ? 'Ovulació (aprox.)' : (late ? 'Fora de la durada habitual' : 'Fase lútia')));
   return { day: day, phase: phase, len: len, start: start, late: late };
 }
@@ -935,6 +997,11 @@ var SRC = {
   tid: { t: 'What is best practice for training intensity and duration distribution in endurance athletes?', c: 'Seiler S. Int J Sports Physiol Perform. 2010;5(3):276-91.', u: 'https://pubmed.ncbi.nlm.nih.gov/20861519/' },
   riegel: { t: 'Athletic records and human endurance.', c: 'Riegel PS. Am Sci. 1981;69(3):285-90.', u: 'https://nku.edu/~longa/classes/mat375/docs/CrossCountry/riegel.pdf' },
   vickers: { t: 'An empirical study of race times in recreational endurance runners.', c: 'Vickers AJ, Vertosick EA. BMC Sports Sci Med Rehabil. 2016;8:26.', u: 'https://pubmed.ncbi.nlm.nih.gov/27570626/' },
+  cs: { t: 'The ‘Critical Power’ Concept: Applications to Sports Performance with a Focus on Intermittent High-Intensity Exercise.', c: 'Jones AM, Vanhatalo A. Sports Med. 2017;47(Suppl 1):65-78. PMID: 28332113', u: 'https://pubmed.ncbi.nlm.nih.gov/28332113/' },
+  mmss: { t: 'The maximal metabolic steady state: redefining the ‘gold standard’.', c: 'Jones AM, Burnley M, Black MI, Poole DC, Vanhatalo A. Physiol Rep. 2019;7(10):e14098. PMID: 31124324', u: 'https://pubmed.ncbi.nlm.nih.gov/31124324/' },
+  hrv: { t: 'Training adaptation and heart rate variability in elite endurance athletes: opening the door to effective monitoring.', c: 'Plews DJ, Laursen PB, Stanley J, Kilding AE, Buchheit M. Sports Med. 2013;43(9):773-81.', u: 'https://doi.org/10.1007/s40279-013-0071-8' },
+  hrvplan: { t: 'Individual Endurance Training Prescription with Heart Rate Variability.', c: 'Vesterinen V, Nummela A, Heikura I, et al. Med Sci Sports Exerc. 2016;48(7):1347-54. PMID: 26909534', u: 'https://pubmed.ncbi.nlm.nih.gov/26909534/' },
+  hrvguide: { t: 'Endurance training guided individually by daily heart rate variability measurements.', c: 'Kiviniemi AM, Hautala AJ, Kinnunen H, Tulppo MP. Eur J Appl Physiol. 2007;101(6):743-51. PMID: 17849143', u: 'https://pubmed.ncbi.nlm.nih.gov/17849143/' },
   taper: { t: 'Effects of tapering on performance: a meta-analysis.', c: 'Bosquet L, Montpetit J, Arvisais D, Mujika I. Med Sci Sports Exerc. 2007;39(8):1358-65.', u: 'https://pubmed.ncbi.nlm.nih.gov/17762369/' },
   strength: { t: 'The effectiveness of exercise interventions to prevent sports injuries: a systematic review and meta-analysis of randomised controlled trials.', c: 'Lauersen JB, Bertelsen DM, Andersen LB. Br J Sports Med. 2014;48(11):871-7.', u: 'https://pubmed.ncbi.nlm.nih.gov/24100287/' },
   progress: { t: 'Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury.', c: 'Nielsen RO, et al. J Orthop Sports Phys Ther. 2014;44(10):739-47.', u: 'https://vbn.aau.dk/da/publications/excessive-progression-in-weekly-running-distance-and-risk-of-runn' },
@@ -978,7 +1045,7 @@ var KB = [
     a: 'En esforços de menys d’una hora n’hi ha prou amb aigua. Entre 1 i 2,5 hores, 30–60 g d’hidrats per hora. En esforços més llargs, fins a 90 g per hora combinant glucosa i fructosa, sempre provat abans en entrenaments.',
     you: function(){ var P = S.plan.paces; return 'El teu objectiu és ' + fmtTime(P.goal) + (P.goal > 3600 ? ': et convé practicar la ingesta a les tirades llargues.' : ': amb aigua en tens prou.'); } },
   { id: 'inj', k: ['estirar', 'estiraments', 'lesio', 'lesions', 'forca', 'prevenir'], q: 'Estirar prevé lesions?', ev: 'alta', src: ['strength'],
-    a: 'Segons una metaanàlisi d’assajos controlats, els estiraments no redueixen les lesions, mentre que l’entrenament de força les redueix fins a una tercera part. Per això el teu pla inclou força dues vegades per setmana.',
+    a: 'Segons una metaanàlisi d’assajos controlats, els estiraments no redueixen les lesions, mentre que l’entrenament de força les deixa en aproximadament un terç (unes dues terceres parts menys). Els estudis eren de diversos esports, no només de córrer. Per això el teu pla inclou força dues vegades per setmana.',
     you: function(){ return 'Els dies marcats amb «+ força» tens una rutina de 20 minuts. Estirar pot ser agradable, però no és la clau per evitar lesions.'; } },
   { id: 'prog', k: ['augmentar', 'quilometres', 'km', '10 %', '10%', 'volum', 'massa'], q: 'Quant puc augmentar els quilòmetres?', ev: 'moderada', src: ['progress', 'session'],
     a: 'Augmentar més d’un 30 % la distància setmanal s’associa a més lesions que pujar menys d’un 10 %. Un estudi recent amb dades de rellotges indica que el més important és no fer cap sessió més d’un 10 % més llarga que la més llarga de l’últim mes.',
@@ -986,8 +1053,8 @@ var KB = [
   { id: 'taper', k: ['posada a punt', 'taper', 'setmana abans', 'abans de la cursa', 'descansar abans'], q: 'Com he de descansar abans de la cursa?', ev: 'alta', src: ['taper'],
     a: 'La pauta amb més evidència és reduir el volum d’entrenament un 41–60 % durant unes dues setmanes, mantenint la intensitat i la freqüència.',
     you: function(){ var p = S.profile; return 'El teu pla ja ho fa: ' + (p.race === '21K' || p.race === '42K' ? 'les dues últimes setmanes' : 'l’última setmana') + ' baixen de volum però mantenen sèries curtes a ritme de cursa.'; } },
-  { id: 'cyc', k: ['regla', 'cicle', 'menstru', 'fase'], q: 'El cicle menstrual afecta el rendiment?', ev: 'moderada', src: ['cycle'],
-    a: 'De mitjana, molt poc: una metaanàlisi va trobar un efecte trivial a l’inici de la fase fol·licular i una gran variació entre dones. Per això es recomana adaptar-se a com et trobes, no a la fase.',
+  { id: 'cyc', k: ['regla', 'cicle', 'menstru', 'fase'], q: 'El cicle menstrual afecta el rendiment?', ev: 'baixa', src: ['cycle'],
+    a: 'De mitjana, molt poc: una metaanàlisi va trobar un efecte trivial a l’inici de la fase fol·licular, amb estudis de qualitat baixa i una gran variació entre dones. Per això es recomana adaptar-se a com et trobes, no a la fase. A la pantalla del cicle veuràs el teu propi patró.',
     you: function(){ return S.profile.cycle ? 'Marca els símptomes a la pantalla Avui i ajustarem la sessió si cal.' : 'Si vols, pots activar el seguiment del cicle al perfil.'; } },
   { id: 'sleep', k: ['son', 'dormir', 'dorm', 'insomni', 'nit'], q: 'Quant afecta dormir poc?', ev: 'moderada', src: ['sleep'],
     a: 'La falta de son s’associa a pitjor rendiment i a una recuperació més lenta, tot i que els resultats dels estudis no són del tot coincidents. Prioritzar 7–9 hores és una de les mesures més senzilles.',
@@ -1011,9 +1078,10 @@ var KB = [
   { id: 'carbload', k: ['carrega', 'càrrega', 'carbo loading', 'abans de la cursa'], q: 'Què és la càrrega d’hidrats?', ev: 'alta', src: ['carbs'], a: 'Menjar unes 10–12 g d’hidrats per kg durant 36–48 hores abans d’una cursa de més de 90 minuts. Omple els dipòsits de glucogen i ajuda a mantenir el ritme al final.', you: function(){ return S.profile.race === '21K' || S.profile.race === '42K' ? 'Per a la teva cursa té sentit. Al pla de cursa en tens exemples.' : 'Per a un ' + RACE_LABEL[S.profile.race] + ' no cal: n’hi ha prou amb menjar normal i ric en hidrats el dia abans.'; } },
   { id: 'gi', k: ['estomac', 'estómac', 'panxa', 'diarrea', 'gels'], q: 'Els gels em fan mal de panxa. Què faig?', ev: 'moderada', src: ['carbs'], a: 'L’intestí s’entrena. Pren hidrats a les tirades llargues de manera regular, començant per poca quantitat, i ves pujant. Evita la fibra i el greix abans de córrer.', you: function(){ return 'Prova a la teva pròxima tirada llarga amb mig gel cada 30 minuts.'; } },
   { id: 'rest', k: ['descans', 'dia lliure', 'no correr'], q: 'Per què hi ha dies de descans?', ev: 'moderada', src: ['polar', 'progress'], a: 'És quan el cos s’adapta a l’entrenament. Sense descans, l’esforç s’acumula i augmenta el risc de lesió.', you: function(){ return 'Pots caminar o fer mobilitat suau els dies de descans.'; } },
+  { id: 'hrv', k: ['vfc', 'hrv', 'variabilitat', 'rmssd'], q: 'Per a què serveix la variabilitat cardíaca (VFC)?', ev: 'moderada', src: ['hrv', 'hrvplan', 'hrvguide'], a: 'La VFC del matí reflecteix com està el sistema nerviós que regula la recuperació. Mirada com a mitjana de 7 dies i comparada amb el teu propi rang normal, ajuda a decidir quan fer sessions dures: en estudis amb corredors, guiar l’entrenament així va donar resultats iguals o millors que un pla fix. Un sol dia no vol dir res, i com et trobes continua sent el més important.', you: function(){ var hv = hrvStatus(); return hv.ready ? 'La teva mitjana de 7 dies és de ' + Math.round(hv.now) + ' ms (rang normal: ' + Math.round(hv.lo) + '–' + Math.round(hv.hi) + ' ms).' : 'Pots apuntar-la al check-in complet si el rellotge o una app te la dona.'; } },
   { id: 'hr', k: ['pulsacions', 'pols', 'freqüència', 'frequencia', 'cardio'], q: 'Què em diu el pols en repòs?', ev: 'baixa', src: ['srpe'], a: 'Si el pols en repòs del matí està clarament per sobre del teu habitual diversos dies, pot indicar cansament, estrès o que estàs a punt de posar-te malalt. Un sol dia no vol dir res.', you: function(){ var v = []; for (var i = 0; i < 14; i++){ var c = Lget(addDays(today(), -i)).checkin; if (c && c.rhr) v.push(Number(c.rhr)); } return v.length ? 'El teu pols mitjà dels últims dies és de ' + Math.round(avg(v)) + ' pulsacions.' : 'Pots apuntar el pols al check-in per veure la teva tendència.'; } },
   { id: 'weight', k: ['pes', 'aprimar', 'perdre pes', 'greix', 'composicio'], q: 'Puc perdre pes mentre preparo una cursa?', ev: 'moderada', src: ['wloss', 'reds'], a: 'Es pot, però a poc a poc: com a molt mig quilo per setmana, amb prou proteïna i sense retallar mai els dies intensos. Si baixes massa ràpid, perds múscul i rendiment.', you: function(){ return S.profile.bodyGoal ? 'Tens activat un objectiu de pes: la pantalla Menjar ja ho té en compte.' : 'Si ho vols, pots activar-ho al perfil. Et recomanem fer-ho amb un dietista-nutricionista.'; } },
-  { id: 'women', k: ['dona', 'corredora', 'menstrual', 'anticonceptius'], q: 'Les dones han d’entrenar diferent?', ev: 'moderada', src: ['cycle', 'reds'], a: 'Els principis d’entrenament són els mateixos. La fase del cicle té un efecte petit i molt variable en el rendiment, per això Kalyos s’adapta als símptomes i no a la fase.', you: function(){ return S.profile.cycle ? 'Al registre del cicle pots apuntar com et trobes cada dia.' : 'Si tens la regla, pots activar el seguiment del cicle al perfil.'; } },
+  { id: 'women', k: ['dona', 'corredora', 'menstrual', 'anticonceptius'], q: 'Les dones han d’entrenar diferent?', ev: 'baixa', src: ['cycle', 'reds'], a: 'Els principis d’entrenament són els mateixos. La fase del cicle té un efecte petit i molt variable en el rendiment, per això Kalyos s’adapta als símptomes i no a la fase.', you: function(){ return S.profile.cycle ? 'Al registre del cicle pots apuntar com et trobes cada dia.' : 'Si tens la regla, pots activar el seguiment del cicle al perfil.'; } },
   { id: 'preg', k: ['embaras', 'embaràs', 'embarassada', 'gestacio'], q: 'Puc córrer embarassada?', ev: 'alta', src: ['preg'], a: 'Sí, si no hi ha contraindicacions i l’equip obstètric hi està d’acord. Es recomanen uns 150 minuts setmanals d’activitat moderada. Si ja corries, pots continuar a ritme suau, escoltant el cos.', you: function(){ return H().repro === 'embaras' ? 'Tens activat el mode embaràs: el pla no té sèries ni curses.' : 'Si et quedes embarassada, indica-ho a la teva salut al perfil.'; } },
   { id: 'postpart', k: ['part', 'postpart', 'sol pelvic', 'sòl pèlvic', 'despres del part'], q: 'Quan puc tornar a córrer després del part?', ev: 'moderada', src: ['postpart'], a: 'Les guies recomanen esperar unes 12 setmanes, caminar i treballar el sòl pèlvic abans. Si notes pèrdues d’orina, pes a la zona pèlvica o dolor, consulta un fisioterapeuta de sòl pèlvic.', you: function(){ return H().repro === 'postpart' ? 'El teu pla comença caminant i passa a córrer-caminar progressivament.' : 'Si has tingut un fill fa poc, indica-ho al perfil.'; } },
   { id: 'meno', k: ['menopausa', 'perimenopausa', 'sufocacions', 'climateri'], q: 'Com afecta la menopausa a l’entrenament?', ev: 'moderada', src: ['strength', 'reds'], a: 'Amb la menopausa es perd múscul i densitat òssia més de pressa. La força dues vegades per setmana, prou proteïna, calci i vitamina D ajuden a protegir-los. Córrer continua sent molt recomanable.', you: function(){ return H().repro === 'meno' || H().repro === 'peri' ? 'El teu pla ja hi afegeix exercicis d’equilibri a la força.' : 'Si hi ets, pots indicar-ho al perfil.'; } },
@@ -1025,7 +1093,7 @@ var KB = [
 /** Temes de l'assistent: [títol, identificadors de preguntes]. @type {Array<[string, string[]]>} */
 var TOPICS = [['Entrenament', ['z2', 'prog', 'taper', 'inj', 'warm', 'rest', 'pain']], ['Menjar', ['pre', 'post', 'prot', 'dur', 'caf', 'hydr', 'carbload', 'gi', 'fasted', 'night', 'veg', 'weight']], ['Descans', ['sleep', 'cold', 'alc', 'hr']], ['Salut', ['iron', 'reds', 'women', 'cyc']], ['Material', ['shoes', 'heat']], ['Situacions especials', ['preg', 'postpart', 'meno', 'diab', 'asma', 'rw', 'trail']]];
 var TIPS = [
-  { t: 'La força dues vegades per setmana redueix les lesions esportives molt més que estirar.', src: ['strength'], ev: 'alta' },
+  { t: 'L’entrenament de força redueix les lesions esportives molt més que estirar.', src: ['strength'], ev: 'alta' },
   { t: 'Prop del 80 % del temps a ritme suau és el que fan els corredors d’èxit: permet entrenar molt amb poc desgast.', src: ['tid', 'polar'], ev: 'moderada' },
   { t: 'Abans d’una sessió intensa, un àpat ric en hidrats 1–4 hores abans t’ajuda a aguantar les últimes sèries.', src: ['nutri', 'carbs'], ev: 'alta' },
   { t: 'La cafeïna funciona a 3–6 mg per kg de pes, uns 60 minuts abans. Prova-la sempre en un entrenament.', src: ['caffeine'], ev: 'alta' },
@@ -1124,7 +1192,7 @@ var CK = [
   { k: 'soreness', q: 'Com tens les cames?', l: ['Fresques', 'Bé', 'Una mica carregades', 'Carregades', 'Molt carregades'], inv: true },
   { k: 'stress', q: 'Quin nivell d’estrès tens?', l: ['Gens', 'Poc', 'Normal', 'Força', 'Molt'], inv: true },
   { k: 'mood', q: 'Com està el teu ànim?', l: ['Malament', 'Baix', 'Normal', 'Bé', 'Molt bé'], inv: false },
-  { k: 'rhr', q: 'Pols en repòs (opcional)' },
+  { k: 'rhr', q: 'Pols i VFC en repòs (opcional)' },
   { k: 'pain', q: 'Tens dolor o molèsties?' }
 ];
 var CK_QUICK = [CK[0], { k: 'mood', q: 'Com et trobes?', l: ['Molt malament', 'Malament', 'Normal', 'Bé', 'Molt bé'], inv: false }, CK[CK.length - 1]];
@@ -1797,6 +1865,13 @@ function advice(t, s, c, lg){
       return '<div class="card warn"><span class="label" style="color:var(--ev-mod)">Recuperació baixa · ' + rc + '</span><p class="small">Avui el cos no està a punt per a una sessió exigent. Et proposem canviar-la per un rodatge suau. Tu decideixes.</p>' +
         '<div class="grid2"><button type="button" class="btn sm" data-act="adjust" data-v="easy">Canviar a suau</button><button type="button" class="btn sm secondary" data-act="adjust" data-v="keep">Mantenir-la</button></div></div>';
     }
+    var hv = hrvStatus(t);
+    if (hv.ready && hv.status === 'baixa'){
+      var good = rc != null && rc >= 70;
+      return '<div class="card"><span class="label">VFC per sota del teu rang</span><p class="small">La mitjana de 7 dies de la teva variabilitat cardíaca està per sota del que és normal per a tu. Sol voler dir que el cos encara està assimilant la càrrega. ' + (good ? 'Com que et trobes bé, pots fer la sessió; si et costa més del normal, passa a suau.' : 'Et proposem fer-la suau. Tu decideixes.') + '</p>' +
+        '<div class="grid2"><button type="button" class="btn sm' + (good ? ' secondary' : '') + '" data-act="adjust" data-v="easy">Canviar a suau</button><button type="button" class="btn sm' + (good ? '' : ' secondary') + '" data-act="adjust" data-v="keep">Mantenir-la</button></div>' +
+        '<button type="button" class="link" data-act="sources" data-keys="hrv,hrvplan,hrvguide" data-ev="moderada">Per què ›</button></div>';
+    }
     if (sy.indexOf('Cansament') >= 0 || sy.indexOf('Dolor') >= 0 || sy.indexOf('Mal son') >= 0 || (rc != null && rc < 60)){
       return '<div class="card"><span class="label">Una proposta</span><p class="small">Avui no estàs al 100 %. Pots fer la sessió amb una sèrie o un bloc menys. Tu decideixes.</p>' +
         '<div class="grid2"><button type="button" class="btn sm" data-act="adjust" data-v="reduce">Fer-ne una menys</button><button type="button" class="btn sm secondary" data-act="adjust" data-v="keep">Fer-la sencera</button></div></div>';
@@ -1898,7 +1973,7 @@ function startDemo(){ setMode('demo'); S = buildDemo(); save(); chat = []; go('a
 /* Kalyos · Pantalla: checkin. */
 function vCheckin(){
   var t = today(), c = Lget(t).checkin || {};
-  if (!ckState) ckState = { step: 0, quick: !UI.ckFull, d: { bed: c.bed || '23:30', wake: c.wake || '07:00', sleepQ: c.sleepQ, fatigue: c.fatigue, soreness: c.soreness, stress: c.stress, mood: c.mood, rhr: c.rhr || '', pain: c.pain || 0, painZone: c.painZone || null } };
+  if (!ckState) ckState = { step: 0, quick: !UI.ckFull, d: { bed: c.bed || '23:30', wake: c.wake || '07:00', sleepQ: c.sleepQ, fatigue: c.fatigue, soreness: c.soreness, stress: c.stress, mood: c.mood, rhr: c.rhr || '', hrv: Lget(t).hrv && Lget(t).hrv.src === 'manual' ? Lget(t).hrv.ms : '', pain: c.pain || 0, painZone: c.painZone || null } };
   var st = ckState, list = st.quick ? CK_QUICK : CK, q = list[st.step], body;
   if (q.k === 'sleep'){
     var hh = hoursBetween(st.d.bed, st.d.wake);
@@ -1906,7 +1981,8 @@ function vCheckin(){
       '<div class="card" style="align-items:center;gap:4px"><span class="num" id="ck-h" style="font-size:52px;line-height:1;color:var(--sleep)">' + (hh == null ? '–' : fmtNum(hh)) + '</span><span class="muted small">hores de son</span></div>' +
       '<button type="button" class="btn" data-act="ckNext">Següent</button>' + (st.step === 0 ? '<button type="button" class="link" style="align-self:center" data-act="' + (st.quick ? 'ckFull">Fer el check-in complet (8 preguntes)' : 'ckQuick">Tinc pressa: check-in de 2 preguntes') + '</button>' : '');
   } else if (q.k === 'rhr'){
-    body = '<p class="muted small">Pren-te el pols en estirat abans de llevar-te, durant 30 segons, i multiplica per 2. Si no ho has fet, salta aquest pas.</p><label class="field">Pulsacions per minut<input type="number" id="ck-rhr" class="num-in" inputmode="numeric" min="30" max="120" value="' + esc(st.d.rhr) + '" placeholder="52"></label><div class="grid2"><button type="button" class="btn" data-act="ckNext">Següent</button><button type="button" class="btn secondary" data-act="ckSkipRhr">Saltar</button></div>';
+    body = '<div style="display:flex;flex-direction:column;gap:14px"><p class="muted small">Pren-te el pols en estirat abans de llevar-te, durant 30 segons, i multiplica per 2. Si no ho has fet, salta aquest pas.</p><label class="field">Pulsacions per minut<input type="number" id="ck-rhr" class="num-in" inputmode="numeric" min="30" max="120" value="' + esc(st.d.rhr) + '" placeholder="52"></label>' +
+      '<label class="field">Variabilitat cardíaca (VFC), RMSSD en ms<input type="number" id="ck-hrv" class="num-in" inputmode="decimal" min="5" max="250" value="' + esc(st.d.hrv) + '" placeholder="60"></label><p class="hint">Només si el rellotge o una app te la dona en mesurar-la al matí. Compara’t només amb tu: cada persona té uns valors diferents.</p></div><div class="grid2"><button type="button" class="btn" data-act="ckNext">Següent</button><button type="button" class="btn secondary" data-act="ckSkipRhr">Saltar</button></div>';
   } else if (q.k === 'pain'){
     body = chipGroup('ckpain', [['0', 'Cap'], ['1', 'Lleu'], ['2', 'Moderat'], ['3', 'Fort']], String(st.d.pain || 0)) +
       '<div id="ckZone" class="' + (st.d.pain ? '' : 'hidden') + '" style="display:flex;flex-direction:column;gap:8px;align-items:center"><span class="small muted" style="align-self:flex-start">Toca on et fa mal' + (st.d.painZone ? ': <b style="color:var(--text)">' + esc(st.d.painZone) + '</b>' : '') + '</span>' + bodyMap(st.d.painZone) + '</div>' +
@@ -1920,7 +1996,7 @@ function vCheckin(){
   return topbar(st.quick ? 'Check-in ràpid' : 'Check-in del matí', 'avui') + '<div class="scroll" style="gap:22px">' +
     '<div style="display:flex;flex-direction:column;gap:10px"><div class="row xs muted" style="justify-content:space-between"><span>Pregunta ' + (st.step + 1) + ' de ' + list.length + '</span>' + (st.step > 0 ? '<button type="button" class="link xs" style="min-height:24px;padding:0" data-act="ckBack">‹ Enrere</button>' : '') + '</div><div class="progress"><i style="width:' + ((st.step + 1) / list.length * 100) + '%"></i></div></div>' +
     '<h1 class="ckq">' + esc(q.q) + '</h1>' + body +
-    '<p class="hint">La recuperació es calcula amb les teves respostes, com fan els qüestionaris de benestar en esport. A l’app final s’hi afegirà la variabilitat cardíaca del rellotge.</p></div>';
+    '<p class="hint">La recuperació es calcula amb les teves respostes, com fan els qüestionaris de benestar en esport. Si apuntes la variabilitat cardíaca (VFC), també la tindrem en compte; quan l’app es connecti al rellotge, s’hi afegirà sola.</p></div>';
 }
 
 /* ═══ src/5-pantalles/cicle.js ═══ */
@@ -1945,7 +2021,8 @@ function vCicle(){
       '<h2>' + (ci ? esc(ci.phase) : 'Sense dades') + '</h2><div class="row xs muted" style="gap:12px"><span class="row" style="gap:6px"><i class="sw" style="background:var(--cycle)"></i>Regla prevista</span><span class="row" style="gap:6px"><i class="sw" style="background:#6E5A8A"></i>Ovulació aprox.</span></div></div>' +
     '<button type="button" class="btn" data-act="period">Avui m’ha vingut la regla</button>' +
     '<div class="card"><span class="label">Com et trobes avui?</span>' + chipGroup('sym', ['Bé', 'Cansament', 'Dolor', 'Mal son', 'Rampes'], Lget(t).symptoms || [], true) + '<p class="muted xs">Si marques cansament o dolor, et proposarem rebaixar la sessió d’avui.</p></div>' +
-    whyBox('De mitjana, el rendiment només baixa una mica (un efecte trivial) a l’inici de la fase fol·licular, i la variació entre dones és molt gran. Per això Kalyos no canvia el pla segons la fase, sinó segons com et trobes cada dia.', ['cycle'], 'moderada') +
+    cyclePatternCard() +
+    whyBox('De mitjana, el rendiment només baixa una mica (un efecte trivial) a l’inici de la fase fol·licular, la qualitat dels estudis és baixa i la variació entre dones és molt gran. Per això Kalyos no canvia el pla segons la fase, sinó segons com et trobes cada dia, i et mostra el teu propi patró.', ['cycle'], 'baixa') +
     (hist.length ? '<div class="card"><span class="label">Últimes regles registrades</span><div class="rows">' + hist.map(function(x){ return '<div><span style="flex:1">' + fmtLong(x) + '</span></div>'; }).join('') + '</div></div>' : '') +
     '<p class="hint">Si el cicle s’allarga molt o desapareix, pot ser un senyal de poca energia disponible (RED-S). En aquest cas, parla amb un professional sanitari.</p></div>';
 }
@@ -1957,6 +2034,29 @@ function cicleWarning(){
   if (r === 'meno') msg = 'Has indicat menopausa: el seguiment del cicle no s’aplica. Pots desactivar-lo al perfil.';
   if (amenorrhea()) msg = 'Fa més de 3 mesos sense regla. En esportistes pot ser un senyal de poca energia (REDs). Consulta un metge o dietista-nutricionista.';
   return msg ? '<div class="card warn"><p class="small">' + esc(msg) + '</p></div>' : '';
+}
+/* El teu patró: puntuació del dia durant la regla i la resta del cicle, amb els teus check-ins.
+   La metaanàlisi recomana un enfocament individual (McNulty et al., 2020): aquí es veu si a tu
+   t'afecta, en lloc de suposar-ho. Calen almenys dos cicles i 5 check-ins a cada grup. */
+function cyclePattern(){
+  var p = S.profile, t = today(); if (!p.cycle || (p.periods || []).length < 2) return null;
+  var reg = [], rest = [];
+  for (var i = 0; i < 180; i++){
+    var d = addDays(t, -i), c = Lget(d).checkin, ci = c && cycleInfo(d), r = ci && !ci.late ? readiness(c) : null;
+    if (r == null) continue;
+    if (ci.day <= 5) reg.push(r); else rest.push(r);
+  }
+  if (reg.length < 5 || rest.length < 5) return { ready: false };
+  return { ready: true, reg: Math.round(avg(reg)), rest: Math.round(avg(rest)), n: reg.length + rest.length };
+}
+function cyclePatternCard(){
+  var cp = cyclePattern(); if (!cp) return '';
+  if (!cp.ready) return '<div class="card"><span class="label">El teu patró</span><p class="small muted">Quan tinguis dos cicles amb check-ins, et mostrarem si la regla canvia com et trobes. A cada persona li afecta diferent.</p></div>';
+  var dif = cp.rest - cp.reg;
+  return '<div class="card"><span class="label">El teu patró · ' + cp.n + ' check-ins</span><div class="rows">' +
+    '<div><span style="flex:1">Puntuació durant la regla</span><span class="num" style="font-size:22px">' + cp.reg + '</span></div>' +
+    '<div><span style="flex:1">Puntuació la resta del cicle</span><span class="num" style="font-size:22px">' + cp.rest + '</span></div></div>' +
+    '<p class="small muted">' + (dif >= 8 ? 'Durant la regla et sols trobar una mica pitjor. Aquests dies, escolta el cos i ajusta la sessió si cal.' : 'No veiem una diferència clara: la regla no sembla canviar gaire com et trobes.') + '</p></div>';
 }
 
 /* ═══ src/5-pantalles/cursa.js ═══ */
@@ -2127,11 +2227,12 @@ function vEntrenar(){
       '<div><span style="flex:1">Suau i tirades</span><span class="num" style="font-size:19px">' + fmtPace(P.easyLo) + '–' + fmtPace(P.easyHi) + '</span>' + zoneTag('Z2') + '</div>' +
       '<div><span style="flex:1">Llindar (tempo)</span><span class="num" style="font-size:19px">' + fmtPace(P.thr) + '</span>' + zoneTag('Z4') + '</div>' +
       '<div><span style="flex:1">Sèries (ritme 5K)</span><span class="num" style="font-size:19px">' + fmtPace(P.int) + '</span>' + zoneTag('Z5') + '</div>' +
-      '<div><span style="flex:1">Ritme de cursa</span><span class="num" style="font-size:19px">' + fmtPace(P.rp) + '</span>' + zoneTag(RP_ZONE[p.race]) + '</div></div>' +
+      '<div><span style="flex:1">Ritme de cursa</span><span class="num" style="font-size:19px">' + fmtPace(P.rp) + '</span>' + zoneTag(RP_ZONE[p.race]) + '</div>' +
+      (P.cs ? '<div><span style="flex:1">Velocitat crítica · D′ ' + P.dp + ' m</span><span class="num" style="font-size:19px">' + fmtPace(P.cs) + '</span></div>' : '') + '</div>' +
       '<p class="muted xs">' + esc(pacesOrigin(P)) + ' Ritmes en min/km.</p>' +
       (P.ambitious ? '<p class="small" style="color:var(--ev-mod)">El teu objectiu (' + esc(fmtTime(parseTime(p.goal))) + ') és més ràpid que el que indica la teva forma actual (' + esc(fmtTime(P.pred)) + '). Entrenem el ritme de cursa una mica per sobre de la teva forma i l’anirem acostant a l’objectiu a mesura que millores.</p>' : '') +
-      (P.estimated ? '<button type="button" class="link" data-act="testSheet">Fer un test de nivell ›</button>' : '') +
-      '<button type="button" class="link" data-act="sources" data-keys="vickers,riegel" data-ev="moderada">D’on surten aquests ritmes ›</button></div>' +
+      '<button type="button" class="link" data-act="testSheet">' + (P.estimated ? 'Fer un test de nivell ›' : 'Actualitzar amb un test ›') + '</button>' +
+      '<button type="button" class="link" data-act="sources" data-keys="' + (P.cs ? 'cs,mmss,' : '') + 'vickers,riegel" data-ev="moderada">D’on surten aquests ritmes ›</button></div>' +
     '<div class="card"><span class="label">Tirada més llarga (últims 30 dies)</span><div class="row" style="align-items:baseline;gap:8px"><span class="num" style="font-size:34px;line-height:1">' + (longest ? fmtNum(r1(longest)) + ' km' : '–') + '</span><span class="muted small">' + (longest ? 'Pròxima tirada: fins a ' + fmtNum(r1(longest * 1.1)) + ' km' : 'Registra sessions per veure-ho') + '</span></div></div>' +
     '<a class="btn secondary sm" href="#checkin">Registrar dolor o molèsties</a></div>';
 }
@@ -2348,8 +2449,7 @@ function vProgres(){
   for (var hw = 0; hw < 8; hw++) for (var hd = 0; hd < 7; hd++){ var dd = addDays(hm, hw * 7 + hd), rv = dd > t ? null : recF(dd); heat += '<button type="button" class="hc" style="background:' + (dd > t ? 'transparent' : heatColor(rv)) + '" data-act="tip" data-v="' + fmtLong(dd) + (rv != null ? ': recuperació ' + rv : ': sense check-in') + '" aria-label="' + fmtLong(dd) + '"' + (dd > t ? ' disabled' : '') + '></button>'; }
   var year = '', ys = addDays(m0, -51 * 7);
   for (var yw = 0; yw < 52; yw++) for (var yd = 0; yd < 7; yd++){ var dy = addDays(ys, yw * 7 + yd), kv = dy > t ? -1 : kmF(dy); year += '<i style="background:' + (kv < 0 ? 'transparent' : (kv === 0 ? 'var(--raised)' : (kv < 6 ? 'var(--z2)' : (kv < 12 ? 'var(--z3)' : 'var(--brand)')))) + '"></i>'; }
-  var load7 = 0, load28 = 0; for (var j = 0; j < 28; j++){ var x2 = srpe(addDays(t, -j)); if (j < 7) load7 += x2; load28 += x2; }
-  var ratio = load28 ? load7 / (load28 / 4) : null;
+  var ld = weeklyLoad(t);
   var med = medalsList();
   var h = '<div class="scroll">' +
     '<div style="display:flex;flex-direction:column;gap:4px"><span class="muted small">' + (S.profile.race === '21K' || S.profile.race === '42K' ? (noRace(S.profile) ? 'Objectiu: ' + esc(goalName(S.profile)) : 'Cap a la ' + raceInline(S.profile.race) + ' del ' + fmtDay(S.profile.raceDate)) : 'Cap al ' + raceInline(S.profile.race) + ' del ' + fmtDay(S.profile.raceDate)) + '</span><h1>Progrés</h1></div>' + progresExtra();
@@ -2367,20 +2467,36 @@ function vProgres(){
     '<div class="card"><span class="label">Recuperació de cada dia · 8 setmanes</span><div class="heat">' + heat + '</div>' +
       '<div class="row xs muted" style="gap:12px;flex-wrap:wrap"><span class="row" style="gap:6px"><i class="sw" style="background:var(--recovery)"></i>Alta</span><span class="row" style="gap:6px"><i class="sw" style="background:var(--brand)"></i>Mitjana</span><span class="row" style="gap:6px"><i class="sw" style="background:var(--strain)"></i>Baixa</span></div></div>' +
     '<div class="card"><span class="label">El teu any corrent</span><div class="year" role="img" aria-label="Dies amb entrenament de les últimes 52 setmanes">' + year + '</div><div class="row xs muted" style="justify-content:space-between"><span>Fa un any</span><span>Avui</span></div></div>' +
-    '<div class="card"><span class="label">Càrrega dels últims 7 dies</span>' +
-      (ratio == null ? '<p class="muted small">Registra sessions amb l’esforç percebut per veure-la.</p>' :
-      '<div class="row" style="align-items:baseline;gap:8px"><span class="num" style="font-size:34px;line-height:1;white-space:nowrap">' + (ratio >= 1 ? '+' : '') + Math.round((ratio - 1) * 100) + ' %</span><span class="muted small">respecte a la mitjana de 4 setmanes</span></div>' +
-      '<div class="meter" role="img" aria-label="Càrrega relativa"><i style="left:30%;width:35%;background:var(--z2)"></i><i style="left:' + clamp(ratio / 2 * 100, 1, 98) + '%;width:4px;top:-4px;bottom:-4px;background:var(--text)"></i></div>' +
-      '<p class="muted xs">' + (ratio > 1.3 ? 'Has augmentat força la càrrega. Vigila les molèsties i dorm bé aquests dies.' : (ratio < 0.6 ? 'Setmana suau. Si és una descàrrega, perfecte.' : 'Càrrega estable respecte a les últimes setmanes.')) + ' És una guia orientativa: la ciència no ha trobat un llindar exacte de risc.</p>') + '</div>' +
+    loadCard(ld) +
     '<div class="card"><div class="row" style="justify-content:space-between"><span class="label">Fites</span><span class="muted xs">' + med.filter(function(x){ return x.ok; }).length + ' de ' + med.length + '</span></div><div class="medals">' + med.map(function(x){ return '<div class="medal' + (x.ok ? ' ok' : '') + '">' + medalSvg(x.ok) + '<span class="xs" style="font-weight:600">' + x.t + '</span><span class="xs muted">' + (x.ok ? 'Aconseguida' : x.d) + '</span></div>'; }).join('') + '</div></div>' +
     '<button type="button" class="btn secondary" data-act="share">Compartir el progrés</button></div>';
   return h;
+}
+/* Càrrega de cada setmana amb el mètode sRPE (Foster et al., 2001): minuts × esforç percebut (0–10)
+   de cada sessió. Es compara la setmana actual (últims 7 dies) amb els 7 dies anteriors i es mostren
+   les últimes 8 setmanes. No es fa servir el quocient agut:crònic (ACWR) ni cap llindar de «risc»:
+   no hi ha un valor validat que separi una càrrega segura d'una de perillosa. */
+function weeklyLoad(t){
+  var w = [];
+  for (var i = 7; i >= 0; i--){ var s = 0, n = 0; for (var d = 0; d < 7; d++){ var x = srpe(addDays(t, -(i * 7 + d))); if (x){ s += x; n++; } } w.push({ end: addDays(t, -i * 7), load: s, n: n }); }
+  var now = w[7].load, prev = w[6].load;
+  return { weeks: w, now: now, prev: prev, change: prev ? (now - prev) / prev : null, any: w.some(function(x){ return x.n > 0; }) };
+}
+function loadCard(ld){
+  if (!ld.any) return '<div class="card"><span class="label">Càrrega setmanal</span><p class="muted small">Registra les sessions amb els minuts i l’esforç percebut (0–10) per veure-la.</p></div>';
+  var mx = Math.max.apply(null, ld.weeks.map(function(x){ return x.load; }).concat([1]));
+  var ch = ld.change, big = ch != null && ch > 0.3;
+  return '<div class="card"><span class="label">Càrrega setmanal · minuts × esforç</span>' +
+    '<div class="row" style="align-items:baseline;gap:8px"><span class="num" style="font-size:34px;line-height:1;white-space:nowrap">' + Math.round(ld.now) + '</span><span class="muted small">últims 7 dies' + (ch == null ? '' : ' · ' + (ch >= 0 ? '+' : '−') + Math.abs(Math.round(ch * 100)) + ' % respecte als 7 anteriors') + '</span></div>' +
+    '<div class="bars" style="height:70px" role="img" aria-label="Càrrega de les últimes 8 setmanes">' + ld.weeks.map(function(x, i){ return '<div><div class="b' + (i === 7 ? ' now' : '') + '" style="height:' + Math.max(2, x.load / mx * 100) + '%;background:' + (i === 7 ? 'var(--strain)' : 'var(--z2)') + '"></div></div>'; }).join('') + '</div>' +
+    '<p class="muted xs">' + (big ? 'Aquesta setmana has pujat força la càrrega. Vigila les molèsties i dorm bé.' : (ch != null && ch < -0.4 ? 'Setmana més suau. Si és una descàrrega, perfecte.' : 'Una càrrega regular, sense salts grans, és el que convé.')) + ' És una guia: no hi ha cap llindar de risc demostrat.</p>' +
+    '<button type="button" class="link" data-act="sources" data-keys="srpe,session" data-ev="moderada">Com es calcula ›</button></div>';
 }
 /* Predicció, repte del mes, comparativa i eines (van just després de la capçalera). */
 function progresExtra(){
   var pred = prediction(), ch = challenge();
   return '<div class="card"><div class="row" style="justify-content:space-between"><span class="label">Predicció · ' + RACE_LABEL[S.profile.race] + '</span></div>' +
-    (pred ? '<span class="num" style="font-size:44px;line-height:1">' + fmtTime(pred.sec) + '</span><span class="xs muted">Confiança ' + pred.conf + ' · ' + (pred.src === 'cursa' ? 'amb la teva cursa o test del ' : 'amb la teva millor sessió del ') + fmtDay(pred.date).toLowerCase() + '</span>' : '<p class="small muted">Afegeix una cursa recent o fes un test, o registra sessions amb el temps, i calcularem el temps probable.</p>') +
+    (pred ? '<span class="num" style="font-size:44px;line-height:1">' + fmtTime(pred.sec) + '</span><span class="xs muted">Confiança ' + pred.conf + ' · ' + (pred.src === 'cursa' ? 'amb la teva cursa o test del ' : (pred.src === 'vc' ? 'amb el teu test de velocitat crítica del ' : 'amb la teva millor sessió del ')) + fmtDay(pred.date).toLowerCase() + '</span>' : '<p class="small muted">Afegeix una cursa recent o fes un test, o registra sessions amb el temps, i calcularem el temps probable.</p>') +
     '<button type="button" class="link" data-act="testSheet">' + (S.profile.testTime ? 'Actualitzar el test' : 'Fer un test de nivell') + ' ›</button></div>' +
     '<div class="card"><span class="label">Repte del mes</span><span style="font-weight:600">' + esc(ch.t) + '</span><div class="progress"><i style="width:' + (ch.done / ch.goal * 100) + '%"></i></div><span class="xs muted">' + ch.done + ' de ' + ch.goal + '</span></div>' +
     compareBlock() + '<div class="card"><span class="label">Ritme dels rodatges suaus</span>' + z2Chart() + '</div>' +
@@ -2416,6 +2532,7 @@ function vPuntuacio(){
   var f = [['Hores de son', fmtNum(c.sleepH) + ' h', c.sleepH >= 7 ? 'up' : 'down'], ['Qualitat del son', c.sleepQ + '/5', c.sleepQ >= 4 ? 'up' : (c.sleepQ <= 2 ? 'down' : '')], ['Cansament', c.fatigue + '/5', c.fatigue <= 2 ? 'up' : (c.fatigue >= 4 ? 'down' : '')], ['Cames', c.soreness + '/5', c.soreness <= 2 ? 'up' : (c.soreness >= 4 ? 'down' : '')], ['Ànim', c.mood + '/5', c.mood >= 4 ? 'up' : (c.mood <= 2 ? 'down' : '')]];
   if (c.stress) f.push(['Estrès', c.stress + '/5', c.stress <= 2 ? 'up' : (c.stress >= 4 ? 'down' : '')]);
   if (c.rhr) f.push(['Pols en repòs', c.rhr + ' ppm', '']);
+  var hvT = Lget(t).hrv; if (hvT) f.push(['VFC (RMSSD)', fmtNum(hvT.ms) + ' ms', '']);
   if (c.pain) f.push(['Dolor', ['', 'Lleu', 'Moderat', 'Fort'][c.pain] + (c.painZone ? ' · ' + c.painZone.toLowerCase() : ''), 'down']);
   var vals = []; for (var i = 13; i >= 0; i--) vals.push(readiness(Lget(addDays(t, -i)).checkin));
   var tips = [];
@@ -2429,9 +2546,19 @@ function vPuntuacio(){
     '<p class="muted xs">L’anell d’esforç mostra la càrrega de la sessió d’avui (minuts × esforç percebut) i no compta a la puntuació.</p></div>' +
     '<div class="card"><span class="label">El que has respost</span><div class="rows">' + f.map(function(x){ return '<div><span style="flex:1">' + x[0] + '</span><span class="num" style="font-size:18px">' + esc(x[1]) + '</span>' + (x[2] === 'up' ? '<span style="color:var(--up)">●</span>' : (x[2] === 'down' ? '<span style="color:var(--down)">●</span>' : '<span class="muted">●</span>')) + '</div>'; }).join('') + '</div></div>' +
     '<div class="card"><span class="label">Últimes dues setmanes</span><div class="bars" style="height:90px">' + vals.map(function(v, i){ return '<div><div class="b' + (i === 13 ? ' now' : '') + '" style="height:' + (v || 2) + '%;background:' + (v == null ? 'var(--border)' : scoreColor(v)) + '"></div></div>'; }).join('') + '</div></div>' +
+    hrvCard(t) +
     (tips.length ? '<div class="card"><span class="label">Per millorar</span>' + tips.map(function(x){ return '<p class="small">· ' + esc(x) + '</p>'; }).join('') + '</div>' : '') +
     whyBox('La puntuació combina un qüestionari de benestar, com els que es fan servir en esport, amb el son. La càrrega es mesura amb minuts × esforç percebut, un mètode validat.', ['sleep', 'srpe'], 'moderada') +
     '<a class="btn secondary" href="#checkin">Refer el check-in</a></div>';
+}
+/* Targeta de la VFC: mitjana de 7 dies respecte al teu rang normal (vegeu hrvStatus). */
+function hrvCard(t){
+  var hv = hrvStatus(t); if (!hv.days) return '';
+  var body;
+  if (!hv.ready) body = '<p class="small muted">Portes ' + hv.days + ' dies amb la VFC apuntada. Per conèixer el teu rang normal calen unes 4 setmanes amb almenys 4 mesures cada setmana.</p>';
+  else body = '<div class="rows"><div><span style="flex:1">Mitjana de 7 dies</span><span class="num" style="font-size:22px">' + Math.round(hv.now) + ' ms</span></div><div><span style="flex:1">El teu rang normal</span><span class="num" style="font-size:18px">' + Math.round(hv.lo) + '–' + Math.round(hv.hi) + ' ms</span></div></div>' +
+    '<p class="small">' + (hv.status === 'baixa' ? 'Per sota del teu rang: aquests dies, prioritza les sessions suaus i el descans.' : (hv.status === 'alta' ? 'Per sobre del teu rang. Normalment és bon senyal, però si et notes molt cansat, fes cas de com et trobes.' : 'Dins del teu rang normal.')) + '</p>';
+  return '<div class="card"><span class="label">Variabilitat cardíaca (VFC)</span>' + body + '<p class="muted xs">Mana com et trobes: la VFC és una ajuda, no un veredicte.</p><button type="button" class="link" data-act="sources" data-keys="hrv,hrvplan,hrvguide" data-ev="moderada">Fonts ›</button></div>';
 }
 
 /* ═══ src/5-pantalles/registre.js ═══ */
@@ -2978,7 +3105,7 @@ function handleAction(act, a){
     case 'ckNext': {
       var lst = ckState.quick ? CK_QUICK : CK, k = lst[ckState.step].k;
       if (k === 'sleep'){ var hh = hoursBetween($('#ck-bed').value, $('#ck-wake').value); if (hh == null || hh < 2 || hh > 14){ toast('Revisa les hores: el son ha de durar entre 2 i 14 hores.', 'warn'); return true; } ckState.d.bed = $('#ck-bed').value; ckState.d.wake = $('#ck-wake').value; }
-      if (k === 'rhr'){ var rhr = $('#ck-rhr').value; if (rhr && (Number(rhr) < 30 || Number(rhr) > 120)){ toast('Revisa el pols: entre 30 i 120.', 'warn'); return true; } ckState.d.rhr = rhr; }
+      if (k === 'rhr'){ var rhr = $('#ck-rhr').value; if (rhr && (Number(rhr) < 30 || Number(rhr) > 120)){ toast('Revisa el pols: entre 30 i 120.', 'warn'); return true; } ckState.d.rhr = rhr; var hv = $('#ck-hrv').value; if (hv && (Number(hv) < HRV_MIN || Number(hv) > HRV_MAX)){ toast('Revisa la VFC: entre 5 i 250 ms.', 'warn'); return true; } ckState.d.hrv = hv; }
       ckState.step++; route(); return true;
     }
     case 'ckBack': ckState.step = Math.max(0, ckState.step - 1); route(); return true;
@@ -2987,6 +3114,7 @@ function handleAction(act, a){
       var need = quick ? [dd.mood] : [dd.sleepQ, dd.fatigue, dd.soreness, dd.stress, dd.mood];
       if (need.some(function(v){ return !v; })){ toast('Respon totes les preguntes abans de desar.', 'warn'); return true; }
       L(t).checkin = { sleepH: hoursBetween(dd.bed, dd.wake), bed: dd.bed, wake: dd.wake, sleepQ: quick ? (dd.mood >= 4 ? 4 : 3) : dd.sleepQ, fatigue: quick ? 6 - dd.mood : dd.fatigue, soreness: quick ? 3 : dd.soreness, stress: quick ? null : dd.stress, mood: dd.mood, rhr: dd.rhr ? Number(dd.rhr) : null, pain: pain, painZone: pain ? dd.painZone : null, quick: quick };
+      if (dd.hrv) setHrv(t, dd.hrv, 'manual'); else if (Lget(t).hrv && Lget(t).hrv.src === 'manual') delete L(t).hrv;
       save(); ckState = null; buzzOk(); go('avui'); toast('Check-in desat. Puntuació del dia: ' + readiness(L(t).checkin) + '.'); return true;
     }
     case 'rpe': { var rv = Number(a.getAttribute('data-v')); $('#l-rpe').value = String(rv); $('#rpeOut').textContent = rv + ' · ' + RPE_LABEL[rv]; $$('.rpe button').forEach(function(b){ b.setAttribute('aria-checked', b === a ? 'true' : 'false'); }); return true; }
@@ -3002,7 +3130,7 @@ function handleAction(act, a){
     case 'prange': prange = a.getAttribute('data-v'); tipText = ''; route(); return true;
     case 'tip': { tipText = a.getAttribute('data-v'); var tl = $('#tipline'); if (tl){ tl.textContent = tipText; tl.classList.add('on'); } else toast(tipText, 'info'); return true; }
     case 'ask': { var e = KB.filter(function(x){ return x.id === a.getAttribute('data-id'); })[0]; askKB(e.q, e.id); return true; }
-    case 'ckSkipRhr': ckState.d.rhr = ''; ckState.step++; route(); return true;
+    case 'ckSkipRhr': ckState.d.rhr = ''; ckState.d.hrv = ''; ckState.step++; route(); return true;
     case 'ckQuick': UI.ckFull = false; uiSave(); ckState.quick = true; ckState.step = 0; route(); return true;
     case 'bzone': ckState.d.pain = Number(groupVal('ckpain') || ckState.d.pain || 1); ckState.d.painZone = a.getAttribute('data-v'); buzz(10); route(); return true;
     case 'dayOff': { var off = Number(a.getAttribute('data-v')); avuiOff = off === 0 ? 0 : clamp(avuiOff + off, -14, 14); route(); return true; }
@@ -3017,7 +3145,20 @@ function handleAction(act, a){
     case 'propNo': p.propDone = p.propDone || {}; p.propDone[monday(t)] = 'no'; save(); route(); return true;
     case 'proClose': UI.proDay = t; uiSave(); route(); return true;
     case 'hideCycle': if (UI.hidden.indexOf('cicle') < 0) UI.hidden.push('cicle'); uiSave(); route(); toastUndo('Cicle amagat d’Avui.', function(){ UI.hidden = UI.hidden.filter(function(x){ return x !== 'cicle'; }); uiSave(); }); return true;
-    case 'testSheet': openSheet('Test de nivell', '<p class="small muted">Corre tan ràpid com puguis mantenir de manera constant, després d’escalfar 15 minuts.</p><div class="small muted">Distància</div>' + chipGroup('tdist', [['3', '3 km'], ['5', '5 km'], ['10', '10 km']], String(p.recent && [3, 5, 10].indexOf(p.recent.dist) >= 0 ? p.recent.dist : 5)) + '<label class="field">Temps<input type="text" id="t-time" class="num-in" placeholder="24:30" value=""></label><button type="button" class="btn" data-act="testSave">Afinar els ritmes</button>'); return true;
+    case 'testSheet': openSheet('Test de nivell', '<p class="small muted">Corre tan ràpid com puguis mantenir de manera constant, després d’escalfar 15 minuts.</p><div class="small muted">Distància</div>' + chipGroup('tdist', [['3', '3 km'], ['5', '5 km'], ['10', '10 km']], String(p.recent && [3, 5, 10].indexOf(p.recent.dist) >= 0 ? p.recent.dist : 5)) + '<label class="field">Temps<input type="text" id="t-time" class="num-in" placeholder="24:30" value=""></label><button type="button" class="btn" data-act="testSave">Afinar els ritmes</button><button type="button" class="link" data-act="csSheet">Més precís: test de velocitat crítica (2 proves) ›</button>'); return true;
+    case 'csSheet': {
+      var c0 = p.cs || {};
+      openSheet('Test de velocitat crítica', '<p class="small muted">Dues proves a tope, en dies diferents i després d’escalfar 15 minuts: una curta, d’uns 3 minuts, i una llarga, d’uns 10–12 minuts. Per exemple, 1.200 m i 3.600 m en una pista. Amb les dues calculem la teva velocitat crítica, el ritme que separa l’esforç que pots mantenir del que no.</p>' +
+        '<div class="row" style="gap:10px"><label class="field">Prova curta (m)<input type="number" id="cs-d1" class="num-in" inputmode="numeric" min="400" max="3000" value="' + (c0.d1 || 1200) + '"></label><label class="field">Temps<input type="text" id="cs-t1" class="num-in" placeholder="4:30" value="' + (c0.t1 ? fmtTime(c0.t1) : '') + '"></label></div>' +
+        '<div class="row" style="gap:10px"><label class="field">Prova llarga (m)<input type="number" id="cs-d2" class="num-in" inputmode="numeric" min="1500" max="6000" value="' + (c0.d2 || 3600) + '"></label><label class="field">Temps<input type="text" id="cs-t2" class="num-in" placeholder="15:00" value="' + (c0.t2 ? fmtTime(c0.t2) : '') + '"></label></div>' +
+        '<button type="button" class="btn" data-act="csSave">Calcular els ritmes</button><button type="button" class="link" data-act="sources" data-keys="cs,mmss" data-ev="moderada">Fonts ›</button>');
+      return true;
+    }
+    case 'csSave': {
+      var cs = { d1: Number($('#cs-d1').value), t1: parseTime($('#cs-t1').value), d2: Number($('#cs-d2').value), t2: parseTime($('#cs-t2').value), date: t };
+      if (!critSpeed(cs)){ toast('Revisa les proves: la curta ha de durar uns 2–5 min, la llarga uns 8–20 min, i la llarga ha de ser més lenta per quilòmetre.', 'warn'); return true; }
+      p.cs = cs; save(); syncFitness(); closeSheet(); route(); buzzOk(); toast('Ritmes calculats amb la teva velocitat crítica.'); return true;
+    }
     case 'testSave': { var tm = parseTime($('#t-time').value), dist = Number(groupVal('tdist') || 5); if (!tm || tm / dist < 150 || tm / dist > 600){ toast('Revisa el temps del test.', 'warn'); return true; } p.recent = { dist: dist, time: tm, date: t }; save(); syncFitness(); closeSheet(); route(); buzzOk(); toast('Ritmes afinats amb el test.'); return true; }
     case 'missMove': { var from = a.getAttribute('data-date'), to2 = a.getAttribute('data-to'); S.moves = S.moves || {}; S.moves[to2] = { from: from, kind: 'move' }; L(from).missHandled = true; save(); route(); toastUndo('Sessió moguda al ' + fmtDay(to2).toLowerCase() + '.', function(){ delete S.moves[to2]; L(from).missHandled = false; save(); }); return true; }
     case 'missLeave': { var d0 = a.getAttribute('data-date'); L(d0).skipped = true; L(d0).missHandled = true; save(); route(); toastUndo('D’acord, la deixem estar.', function(){ L(d0).skipped = false; L(d0).missHandled = false; save(); }); return true; }
@@ -3278,7 +3419,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){ try { navig
 window.__kalyos = { buildPlan: buildPlan, paces: paces, recScore: recScore, sleepScore: sleepScore, readiness: readiness,
   DIST: DIST, PEAK: PEAK, LONGCAP: LONGCAP, LEVELS: LEVELS, DAY_INFO: DAY_INFO, SRC: SRC, MINW: MINW,
   parseTime: parseTime, fmtPace: fmtPace, fmtTime: fmtTime, addDays: addDays, monday: monday, daysBetween: daysBetween, tr: tr,
-  migrateData: migrateData, DATA_V: DATA_V, riegel: riegel, predictTime: predictTime, marathonK: marathonK, fitness: fitness, sessionFor: sessionFor, prediction: prediction, scrub: scrub, reportIssue: reportIssue, errorLog: errorLog, errorReport: errorReport };
+  migrateData: migrateData, DATA_V: DATA_V, riegel: riegel, predictTime: predictTime, marathonK: marathonK, fitness: fitness, sessionFor: sessionFor, prediction: prediction, scrub: scrub, reportIssue: reportIssue, errorLog: errorLog, errorReport: errorReport,
+  critSpeed: critSpeed, weeklyLoad: weeklyLoad, setHrv: setHrv, hrvStatus: hrvStatus, cyclePattern: cyclePattern, cycleInfo: cycleInfo };
 /* Interfície: mida de lletra, indicador de pestanyes, pantalla d'entrada, gestos i avís sense connexió. */
 function initInterface(){
   applyUI();

@@ -58,7 +58,7 @@ function handleAction(act, a){
     case 'ckNext': {
       var lst = ckState.quick ? CK_QUICK : CK, k = lst[ckState.step].k;
       if (k === 'sleep'){ var hh = hoursBetween($('#ck-bed').value, $('#ck-wake').value); if (hh == null || hh < 2 || hh > 14){ toast('Revisa les hores: el son ha de durar entre 2 i 14 hores.', 'warn'); return true; } ckState.d.bed = $('#ck-bed').value; ckState.d.wake = $('#ck-wake').value; }
-      if (k === 'rhr'){ var rhr = $('#ck-rhr').value; if (rhr && (Number(rhr) < 30 || Number(rhr) > 120)){ toast('Revisa el pols: entre 30 i 120.', 'warn'); return true; } ckState.d.rhr = rhr; }
+      if (k === 'rhr'){ var rhr = $('#ck-rhr').value; if (rhr && (Number(rhr) < 30 || Number(rhr) > 120)){ toast('Revisa el pols: entre 30 i 120.', 'warn'); return true; } ckState.d.rhr = rhr; var hv = $('#ck-hrv').value; if (hv && (Number(hv) < HRV_MIN || Number(hv) > HRV_MAX)){ toast('Revisa la VFC: entre 5 i 250 ms.', 'warn'); return true; } ckState.d.hrv = hv; }
       ckState.step++; route(); return true;
     }
     case 'ckBack': ckState.step = Math.max(0, ckState.step - 1); route(); return true;
@@ -67,6 +67,7 @@ function handleAction(act, a){
       var need = quick ? [dd.mood] : [dd.sleepQ, dd.fatigue, dd.soreness, dd.stress, dd.mood];
       if (need.some(function(v){ return !v; })){ toast('Respon totes les preguntes abans de desar.', 'warn'); return true; }
       L(t).checkin = { sleepH: hoursBetween(dd.bed, dd.wake), bed: dd.bed, wake: dd.wake, sleepQ: quick ? (dd.mood >= 4 ? 4 : 3) : dd.sleepQ, fatigue: quick ? 6 - dd.mood : dd.fatigue, soreness: quick ? 3 : dd.soreness, stress: quick ? null : dd.stress, mood: dd.mood, rhr: dd.rhr ? Number(dd.rhr) : null, pain: pain, painZone: pain ? dd.painZone : null, quick: quick };
+      if (dd.hrv) setHrv(t, dd.hrv, 'manual'); else if (Lget(t).hrv && Lget(t).hrv.src === 'manual') delete L(t).hrv;
       save(); ckState = null; buzzOk(); go('avui'); toast('Check-in desat. Puntuació del dia: ' + readiness(L(t).checkin) + '.'); return true;
     }
     case 'rpe': { var rv = Number(a.getAttribute('data-v')); $('#l-rpe').value = String(rv); $('#rpeOut').textContent = rv + ' · ' + RPE_LABEL[rv]; $$('.rpe button').forEach(function(b){ b.setAttribute('aria-checked', b === a ? 'true' : 'false'); }); return true; }
@@ -82,7 +83,7 @@ function handleAction(act, a){
     case 'prange': prange = a.getAttribute('data-v'); tipText = ''; route(); return true;
     case 'tip': { tipText = a.getAttribute('data-v'); var tl = $('#tipline'); if (tl){ tl.textContent = tipText; tl.classList.add('on'); } else toast(tipText, 'info'); return true; }
     case 'ask': { var e = KB.filter(function(x){ return x.id === a.getAttribute('data-id'); })[0]; askKB(e.q, e.id); return true; }
-    case 'ckSkipRhr': ckState.d.rhr = ''; ckState.step++; route(); return true;
+    case 'ckSkipRhr': ckState.d.rhr = ''; ckState.d.hrv = ''; ckState.step++; route(); return true;
     case 'ckQuick': UI.ckFull = false; uiSave(); ckState.quick = true; ckState.step = 0; route(); return true;
     case 'bzone': ckState.d.pain = Number(groupVal('ckpain') || ckState.d.pain || 1); ckState.d.painZone = a.getAttribute('data-v'); buzz(10); route(); return true;
     case 'dayOff': { var off = Number(a.getAttribute('data-v')); avuiOff = off === 0 ? 0 : clamp(avuiOff + off, -14, 14); route(); return true; }
@@ -97,7 +98,20 @@ function handleAction(act, a){
     case 'propNo': p.propDone = p.propDone || {}; p.propDone[monday(t)] = 'no'; save(); route(); return true;
     case 'proClose': UI.proDay = t; uiSave(); route(); return true;
     case 'hideCycle': if (UI.hidden.indexOf('cicle') < 0) UI.hidden.push('cicle'); uiSave(); route(); toastUndo('Cicle amagat d’Avui.', function(){ UI.hidden = UI.hidden.filter(function(x){ return x !== 'cicle'; }); uiSave(); }); return true;
-    case 'testSheet': openSheet('Test de nivell', '<p class="small muted">Corre tan ràpid com puguis mantenir de manera constant, després d’escalfar 15 minuts.</p><div class="small muted">Distància</div>' + chipGroup('tdist', [['3', '3 km'], ['5', '5 km'], ['10', '10 km']], String(p.recent && [3, 5, 10].indexOf(p.recent.dist) >= 0 ? p.recent.dist : 5)) + '<label class="field">Temps<input type="text" id="t-time" class="num-in" placeholder="24:30" value=""></label><button type="button" class="btn" data-act="testSave">Afinar els ritmes</button>'); return true;
+    case 'testSheet': openSheet('Test de nivell', '<p class="small muted">Corre tan ràpid com puguis mantenir de manera constant, després d’escalfar 15 minuts.</p><div class="small muted">Distància</div>' + chipGroup('tdist', [['3', '3 km'], ['5', '5 km'], ['10', '10 km']], String(p.recent && [3, 5, 10].indexOf(p.recent.dist) >= 0 ? p.recent.dist : 5)) + '<label class="field">Temps<input type="text" id="t-time" class="num-in" placeholder="24:30" value=""></label><button type="button" class="btn" data-act="testSave">Afinar els ritmes</button><button type="button" class="link" data-act="csSheet">Més precís: test de velocitat crítica (2 proves) ›</button>'); return true;
+    case 'csSheet': {
+      var c0 = p.cs || {};
+      openSheet('Test de velocitat crítica', '<p class="small muted">Dues proves a tope, en dies diferents i després d’escalfar 15 minuts: una curta, d’uns 3 minuts, i una llarga, d’uns 10–12 minuts. Per exemple, 1.200 m i 3.600 m en una pista. Amb les dues calculem la teva velocitat crítica, el ritme que separa l’esforç que pots mantenir del que no.</p>' +
+        '<div class="row" style="gap:10px"><label class="field">Prova curta (m)<input type="number" id="cs-d1" class="num-in" inputmode="numeric" min="400" max="3000" value="' + (c0.d1 || 1200) + '"></label><label class="field">Temps<input type="text" id="cs-t1" class="num-in" placeholder="4:30" value="' + (c0.t1 ? fmtTime(c0.t1) : '') + '"></label></div>' +
+        '<div class="row" style="gap:10px"><label class="field">Prova llarga (m)<input type="number" id="cs-d2" class="num-in" inputmode="numeric" min="1500" max="6000" value="' + (c0.d2 || 3600) + '"></label><label class="field">Temps<input type="text" id="cs-t2" class="num-in" placeholder="15:00" value="' + (c0.t2 ? fmtTime(c0.t2) : '') + '"></label></div>' +
+        '<button type="button" class="btn" data-act="csSave">Calcular els ritmes</button><button type="button" class="link" data-act="sources" data-keys="cs,mmss" data-ev="moderada">Fonts ›</button>');
+      return true;
+    }
+    case 'csSave': {
+      var cs = { d1: Number($('#cs-d1').value), t1: parseTime($('#cs-t1').value), d2: Number($('#cs-d2').value), t2: parseTime($('#cs-t2').value), date: t };
+      if (!critSpeed(cs)){ toast('Revisa les proves: la curta ha de durar uns 2–5 min, la llarga uns 8–20 min, i la llarga ha de ser més lenta per quilòmetre.', 'warn'); return true; }
+      p.cs = cs; save(); syncFitness(); closeSheet(); route(); buzzOk(); toast('Ritmes calculats amb la teva velocitat crítica.'); return true;
+    }
     case 'testSave': { var tm = parseTime($('#t-time').value), dist = Number(groupVal('tdist') || 5); if (!tm || tm / dist < 150 || tm / dist > 600){ toast('Revisa el temps del test.', 'warn'); return true; } p.recent = { dist: dist, time: tm, date: t }; save(); syncFitness(); closeSheet(); route(); buzzOk(); toast('Ritmes afinats amb el test.'); return true; }
     case 'missMove': { var from = a.getAttribute('data-date'), to2 = a.getAttribute('data-to'); S.moves = S.moves || {}; S.moves[to2] = { from: from, kind: 'move' }; L(from).missHandled = true; save(); route(); toastUndo('Sessió moguda al ' + fmtDay(to2).toLowerCase() + '.', function(){ delete S.moves[to2]; L(from).missHandled = false; save(); }); return true; }
     case 'missLeave': { var d0 = a.getAttribute('data-date'); L(d0).skipped = true; L(d0).missHandled = true; save(); route(); toastUndo('D’acord, la deixem estar.', function(){ L(d0).skipped = false; L(d0).missHandled = false; save(); }); return true; }

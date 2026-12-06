@@ -123,7 +123,7 @@ function adaptLog(fromDate, toDate){
   if (p.illness && daysBetween(p.illness, toDate) < 7) out.push({ t: 'Mode malaltia: descans i sessions suaus.' });
   if (p.lowImpact) out.push({ t: 'Un rodatge a la setmana sense impacte, per protegir les articulacions.' });
   (S.fitLog || []).forEach(function(x){
-    if (x.d >= fromDate && x.d <= toDate) out.push({ d: x.d, t: cap1(fmtDay(x.d)) + ': ritmes ' + (x.to < x.from ? 'més ràpids' : 'més lents') + ' (' + Math.abs(Math.round((x.from - x.to) / x.from * 100)) + ' %) ' + (x.src === 'cursa' ? 'amb la teva cursa o test.' : (x.src === 'registre' ? 'perquè les sessions registrades mostren que estàs en més forma.' : 'segons el teu nivell.')) });
+    if (x.d >= fromDate && x.d <= toDate) out.push({ d: x.d, t: cap1(fmtDay(x.d)) + ': ritmes ' + (x.to < x.from ? 'més ràpids' : 'més lents') + ' (' + Math.abs(Math.round((x.from - x.to) / x.from * 100)) + ' %) ' + (x.src === 'cursa' ? 'amb la teva cursa o test.' : x.src === 'vc' ? 'amb el teu test de velocitat crítica.' : (x.src === 'registre' ? 'perquè les sessions registrades mostren que estàs en més forma.' : 'segons el teu nivell.')) });
   });
   for (var dd = fromDate; dd <= addDays(toDate, 6) && dd <= addDays(today(), 6); dd = addDays(dd, 1)){
     if (dd < today()) continue;

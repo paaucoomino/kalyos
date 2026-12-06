@@ -47,6 +47,18 @@ L'app s'escriu en català i el text català fa de clau, com el sistema *gettext*
 
 Les dades de cada persona són un sol objecte JSON al seu mòbil, amb un número de versió (`v`). Quan el format canvia, `src/1-base/2-dades.js` les migra soles en obrir l'app, i abans en guarda una còpia (`kalyos-v3-abans-vN`). Si alguna vegada no es poden llegir, es guarden apart (`kalyos-v3-rescat`) en lloc d'esborrar-les. Per canviar el format, segueix les regles escrites al principi d'aquell fitxer.
 
+Camps opcionals que el motor fa servir (no calen migracions perquè, si no hi són, s'ignoren):
+- `profile.recent` — una cursa o test recent `{ dist, time, date }`.
+- `profile.cs` — test de velocitat crítica `{ d1, t1, d2, t2, date }` (metres i segons).
+- `logs[data].hrv` — VFC del matí `{ ms, src }`, amb `src` = `'manual'` o `'rellotge'`. Per importar-la del rellotge, crida `setHrv(data, ms, 'rellotge')`.
+
+## Base científica del motor
+
+- **Ritmes**: de la forma actual (cursa, test o registres), amb Riegel i un exponent més prudent cap a la marató (Vickers 2016). Amb un test de **velocitat crítica** (dues proves de ~3 i ~10–12 min), el llindar és el 98 % de la VC i les sèries surten de VC + D′ (Jones i Vanhatalo 2017; Jones et al. 2019).
+- **Càrrega**: sRPE setmanal, minuts × esforç (Foster 2001). No es fa servir el quocient agut:crònic. Cap sessió supera en més d'un 10 % la tirada més llarga del mes (Frandsen 2025).
+- **VFC**: ln(RMSSD), mitjana de 7 dies respecte al rang personal (mitjana ± 0,5 DE de les 4 setmanes anteriors; Plews 2013, Vesterinen 2016). Només proposa, no imposa.
+- **Cicle**: el pla s'adapta als símptomes, no a la fase (McNulty 2020), i es mostra el patró personal.
+
 ## Informe d'errors
 
 Si alguna cosa falla, l'app ho apunta al mòbil sense cap dada personal (ni noms, ni números, ni textos) i ho mostra a **Perfil › Informe d'errors**, des d'on la persona el pot copiar i enviar si vol. Res no s'envia sol. Per saber a quin fitxer correspon una línia de l'informe:

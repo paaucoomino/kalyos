@@ -13,7 +13,7 @@ var CK = [
   { k: 'soreness', q: 'Com tens les cames?', l: ['Fresques', 'Bé', 'Una mica carregades', 'Carregades', 'Molt carregades'], inv: true },
   { k: 'stress', q: 'Quin nivell d’estrès tens?', l: ['Gens', 'Poc', 'Normal', 'Força', 'Molt'], inv: true },
   { k: 'mood', q: 'Com està el teu ànim?', l: ['Malament', 'Baix', 'Normal', 'Bé', 'Molt bé'], inv: false },
-  { k: 'rhr', q: 'Pols en repòs (opcional)' },
+  { k: 'rhr', q: 'Pols i VFC en repòs (opcional)' },
   { k: 'pain', q: 'Tens dolor o molèsties?' }
 ];
 var CK_QUICK = [CK[0], { k: 'mood', q: 'Com et trobes?', l: ['Molt malament', 'Malament', 'Normal', 'Bé', 'Molt bé'], inv: false }, CK[CK.length - 1]];

@@ -19,6 +19,7 @@ function cycleInfo(date){
   if (day < 1) return null;
   var late = day > len;
   var ov = len - 14;
+  if (H(p).repro === 'hormonal') return { day: day, phase: day <= 5 ? 'Sagnat' : 'Sense fases naturals', len: len, start: start, late: late };
   var phase = day <= 5 ? 'Menstruació' : (day < ov - 1 ? 'Fase fol·licular' : (day <= ov + 1 ? 'Ovulació (aprox.)' : (late ? 'Fora de la durada habitual' : 'Fase lútia')));
   return { day: day, phase: phase, len: len, start: start, late: late };
 }

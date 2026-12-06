@@ -124,6 +124,13 @@ function advice(t, s, c, lg){
       return '<div class="card warn"><span class="label" style="color:var(--ev-mod)">Recuperació baixa · ' + rc + '</span><p class="small">Avui el cos no està a punt per a una sessió exigent. Et proposem canviar-la per un rodatge suau. Tu decideixes.</p>' +
         '<div class="grid2"><button type="button" class="btn sm" data-act="adjust" data-v="easy">Canviar a suau</button><button type="button" class="btn sm secondary" data-act="adjust" data-v="keep">Mantenir-la</button></div></div>';
     }
+    var hv = hrvStatus(t);
+    if (hv.ready && hv.status === 'baixa'){
+      var good = rc != null && rc >= 70;
+      return '<div class="card"><span class="label">VFC per sota del teu rang</span><p class="small">La mitjana de 7 dies de la teva variabilitat cardíaca està per sota del que és normal per a tu. Sol voler dir que el cos encara està assimilant la càrrega. ' + (good ? 'Com que et trobes bé, pots fer la sessió; si et costa més del normal, passa a suau.' : 'Et proposem fer-la suau. Tu decideixes.') + '</p>' +
+        '<div class="grid2"><button type="button" class="btn sm' + (good ? ' secondary' : '') + '" data-act="adjust" data-v="easy">Canviar a suau</button><button type="button" class="btn sm' + (good ? '' : ' secondary') + '" data-act="adjust" data-v="keep">Mantenir-la</button></div>' +
+        '<button type="button" class="link" data-act="sources" data-keys="hrv,hrvplan,hrvguide" data-ev="moderada">Per què ›</button></div>';
+    }
     if (sy.indexOf('Cansament') >= 0 || sy.indexOf('Dolor') >= 0 || sy.indexOf('Mal son') >= 0 || (rc != null && rc < 60)){
       return '<div class="card"><span class="label">Una proposta</span><p class="small">Avui no estàs al 100 %. Pots fer la sessió amb una sèrie o un bloc menys. Tu decideixes.</p>' +
         '<div class="grid2"><button type="button" class="btn sm" data-act="adjust" data-v="reduce">Fer-ne una menys</button><button type="button" class="btn sm secondary" data-act="adjust" data-v="keep">Fer-la sencera</button></div></div>';

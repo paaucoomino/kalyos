@@ -99,7 +99,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){ try { navig
 window.__kalyos = { buildPlan: buildPlan, paces: paces, recScore: recScore, sleepScore: sleepScore, readiness: readiness,
   DIST: DIST, PEAK: PEAK, LONGCAP: LONGCAP, LEVELS: LEVELS, DAY_INFO: DAY_INFO, SRC: SRC, MINW: MINW,
   parseTime: parseTime, fmtPace: fmtPace, fmtTime: fmtTime, addDays: addDays, monday: monday, daysBetween: daysBetween, tr: tr,
-  migrateData: migrateData, DATA_V: DATA_V, riegel: riegel, predictTime: predictTime, marathonK: marathonK, fitness: fitness, sessionFor: sessionFor, prediction: prediction, scrub: scrub, reportIssue: reportIssue, errorLog: errorLog, errorReport: errorReport };
+  migrateData: migrateData, DATA_V: DATA_V, riegel: riegel, predictTime: predictTime, marathonK: marathonK, fitness: fitness, sessionFor: sessionFor, prediction: prediction, scrub: scrub, reportIssue: reportIssue, errorLog: errorLog, errorReport: errorReport,
+  critSpeed: critSpeed, weeklyLoad: weeklyLoad, setHrv: setHrv, hrvStatus: hrvStatus, cyclePattern: cyclePattern, cycleInfo: cycleInfo };
 /* Interfície: mida de lletra, indicador de pestanyes, pantalla d'entrada, gestos i avís sense connexió. */
 function initInterface(){
   applyUI();

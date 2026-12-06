@@ -287,6 +287,55 @@ function serve() {
     await make({ '-6': { km: 18, min: 110, rpe: 6 } }); await page.reload(); await wait(page, 1200);
     const e = await read();
     check(!e.next.some(x => x.capped), 'càrrega: si ja has fet tirades llargues, el pla no s\'escurça', JSON.stringify(e.next));
+    // Velocitat crítica (Jones i Vanhatalo 2017): d = VC · t + D′
+    const cs = await page.evaluate(() => {
+      const K = window.__kalyos, T = '2026-12-06', d = n => K.addDays(T, n);
+      const base = { race: '21K', level: 'intermedi', goalType: 'cursa', raceDate: d(90), baseKm: 30, days: 4, goal: '' };
+      const test = { d1: 1200, t1: 270, d2: 3600, t2: 900, date: d(-10) };
+      const P = K.paces(Object.assign({}, base, { cs: test }));
+      return {
+        k: K.critSpeed(test), long: K.critSpeed({ d1: 1200, t1: 270, d2: 6000, t2: 1500 }), flat: K.critSpeed({ d1: 1000, t1: 240, d2: 3000, t2: 720 }),
+        P, newerRace: K.fitness(Object.assign({}, base, { cs: test, recent: { dist: 10, time: 2900, date: d(-3) } })).src,
+        olderRace: K.fitness(Object.assign({}, base, { cs: test, recent: { dist: 10, time: 2900, date: d(-30) } })).src
+      };
+    });
+    check(Math.abs(cs.k.cs - 2400 / 630) < 1e-9 && Math.abs(cs.k.dp - (1200 - 2400 / 630 * 270)) < 1e-6, 'VC: velocitat crítica i D′ amb dues proves (1.200 m en 4:30 i 3.600 m en 15:00)', JSON.stringify(cs.k));
+    check(cs.long === null && cs.flat === null, 'VC: es rebutgen proves fora de 2–20 min o sense sentit (D′ negatiu)', JSON.stringify([cs.long, cs.flat]));
+    check(cs.P.src === 'vc' && Math.abs(cs.P.thr - 1000 / (cs.k.cs * 0.98)) < 0.5 && Math.abs(cs.P.cs - 1000 / cs.k.cs) < 0.5, 'VC: el llindar és just per sota de la velocitat crítica (98 %)', JSON.stringify({ thr: cs.P.thr, cs: cs.P.cs }));
+    check(cs.P.int < cs.P.thr && cs.P.thr < cs.P.mp && cs.P.mp < cs.P.easyLo, 'VC: sèries < llindar < marató < suau', JSON.stringify(cs.P));
+    check(cs.newerRace === 'cursa' && cs.olderRace === 'vc', 'VC: mana la dada més recent (test de VC o cursa)', cs.newerRace + ' / ' + cs.olderRace);
+    // Càrrega setmanal sRPE (Foster 2001): minuts × esforç, sense quocient agut:crònic
+    await make({ '-1': { km: 10, min: 60, rpe: 5 }, '-3': { km: 6, min: 40, rpe: 3 }, '-8': { km: 8, min: 50, rpe: 4 } }); await page.reload(); await wait(page, 1200);
+    const ld = await page.evaluate(() => { const K = window.__kalyos; return { l: K.weeklyLoad('2026-12-06'), v: (location.hash = '#progres', 1) }; });
+    await wait(page, 600);
+    const pv = await page.locator('#view').innerText();
+    check(ld.l.now === 60 * 5 + 40 * 3 && ld.l.prev === 200 && Math.abs(ld.l.change - (420 - 200) / 200) < 1e-9 && ld.l.weeks.length === 8, 'càrrega: sRPE setmanal (minuts × esforç) i canvi respecte a la setmana anterior', JSON.stringify([ld.l.now, ld.l.prev, ld.l.change]));
+    check(/Càrrega setmanal/.test(pv) && !/mitjana de 4 setmanes/.test(pv), 'càrrega: la pantalla Progrés ja no mostra el quocient agut:crònic');
+    // VFC: rang normal personal amb la mitjana de 7 dies (Plews 2013; Vesterinen 2016)
+    const hv = await page.evaluate(() => {
+      const K = window.__kalyos, T = '2026-12-06', d = n => K.addDays(T, n), s = JSON.parse(localStorage.getItem('kalyos-v3'));
+      const put = (lo) => { for (let i = 0; i < 40; i++){ const k = d(-i); s.logs[k] = s.logs[k] || {}; s.logs[k].hrv = { ms: i < 7 ? lo : 60 + (i % 3) * 4, src: 'manual' }; } localStorage.setItem('kalyos-v3', JSON.stringify(s)); };
+      put(45); return true;
+    });
+    await page.reload(); await wait(page, 1200);
+    const h1 = await page.evaluate(() => { const K = window.__kalyos; return { st: K.hrvStatus('2026-12-06'), few: K.hrvStatus('2026-10-01'), set: K.setHrv('2026-12-06', 400) }; });
+    check(hv && h1.st.ready && h1.st.status === 'baixa' && h1.st.lo > 45 && h1.st.hi < 70, 'VFC: una mitjana de 7 dies per sota del teu rang es detecta', JSON.stringify(h1.st));
+    check(!h1.few.ready && h1.set === false, 'VFC: sense prou dies no hi ha rang, i els valors impossibles es rebutgen', JSON.stringify(h1.few));
+    await page.evaluate(() => { location.hash = '#avui'; }); await wait(page, 600);
+    // Cicle: patró personal (McNulty 2020: enfocament individual)
+    const cyc = await page.evaluate(() => {
+      const K = window.__kalyos, T = '2026-12-06', d = n => K.addDays(T, n), s = JSON.parse(localStorage.getItem('kalyos-v3'));
+      s.profile.cycle = true; s.profile.cycleStart = d(-60); s.profile.periods = [d(-60), d(-32), d(-4)]; s.profile.health.repro = 'natural';
+      for (let i = 0; i < 70; i++){ const k = d(-i), ci = ((i <= 4) || (i >= 28 && i <= 32) || (i >= 56 && i <= 60)); s.logs[k] = s.logs[k] || {}; s.logs[k].checkin = ci ? { sleepH: 7, sleepQ: 2, fatigue: 4, soreness: 4, mood: 2, pain: 0 } : { sleepH: 8, sleepQ: 4, fatigue: 2, soreness: 2, mood: 4, pain: 0 }; }
+      localStorage.setItem('kalyos-v3', JSON.stringify(s)); return true;
+    });
+    await page.reload(); await wait(page, 1200);
+    const cp = await page.evaluate(() => window.__kalyos.cyclePattern());
+    check(cyc && cp && cp.ready && cp.rest - cp.reg >= 8, 'cicle: es mostra el patró personal de com et trobes durant la regla', JSON.stringify(cp));
+    const hrm = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kalyos-v3')); s.profile.health.repro = 'hormonal'; localStorage.setItem('kalyos-v3', JSON.stringify(s)); return true; });
+    await page.reload(); await wait(page, 1200);
+    const ph = await page.evaluate(() => [window.__kalyos.cycleInfo('2026-12-06').phase, window.__kalyos.cycleInfo('2026-12-12').phase].join('|'));
+    check(hrm && ph === 'Sagnat|Sense fases naturals', 'cicle: amb anticonceptius hormonals no es mostren fases naturals', ph);
     // Migració v4 → v5: el test de nivell antic passa a ser la cursa o test recent
     const mg = await page.evaluate(() => window.__kalyos.migrateData({ v: 4, profile: { race: '10K', testTime: 1500, testDist: 5 }, plan: { created: '2026-11-20' }, logs: {} }).data.profile);
     check(mg.recent && mg.recent.time === 1500 && mg.recent.dist === 5 && mg.recent.date === '2026-11-20' && !('testTime' in mg), 'dades: el test de nivell antic es converteix en «cursa o test recent»', JSON.stringify(mg));

@@ -51,3 +51,29 @@ function challenge(){
   for (var x = start; x <= t; x = addDays(x, 1)){ var l = Lget(x); if (c.k === 'ses' && l.done) v++; if (c.k === 'ck' && l.checkin) v++; if (c.k === 'meal' && l.meals) v += MEALS.filter(function(m){ var e = mealEval(l.meals[m[0]]); return e && e[0] === 'Plat complet!'; }).length; }
   return { t: c.t, goal: c.goal, done: Math.min(v, c.goal) };
 }
+
+/* Variabilitat de la freqüència cardíaca (VFC) del matí, com a RMSSD en mil·lisegons.
+   Es guarda a cada dia com a logs[data].hrv = { ms, src }, on src és 'manual' (check-in) o
+   'rellotge' (quan l'app la llegeixi d'Apple Salut o Health Connect amb setHrv).
+   Mètode (Plews et al., 2013; Vesterinen et al., 2016):
+   - es treballa amb el logaritme de la RMSSD, que és més estable;
+   - es mira la mitjana dels últims 7 dies (amb almenys 4 mesures), no un dia sol;
+   - el teu rang normal és la mitjana ± 0,5 desviacions de les mitjanes de 7 dies de les
+     4 setmanes anteriors. Per sota del rang, convé prioritzar sessions suaus.
+   No es compara mai amb altres persones: la VFC varia molt d'una persona a una altra. */
+var HRV_MIN = 5, HRV_MAX = 250;
+function setHrv(date, ms, src){
+  ms = Number(ms); if (!(ms >= HRV_MIN && ms <= HRV_MAX)) return false;
+  L(date).hrv = { ms: Math.round(ms * 10) / 10, src: src || 'manual' };
+  return true;
+}
+function hrvLn(d){ var h = Lget(d).hrv; return h && h.ms > 0 ? Math.log(h.ms) : null; }
+function hrvRoll(d){ var v = []; for (var i = 0; i < 7; i++){ var x = hrvLn(addDays(d, -i)); if (x != null) v.push(x); } return v.length >= 4 ? avg(v) : null; }
+function hrvStatus(date){
+  var t = date || today(), now = hrvRoll(t), base = [], days = 0;
+  for (var j = 0; j < 35; j++) if (hrvLn(addDays(t, -j)) != null) days++;
+  for (var i = 7; i < 35; i++){ var r = hrvRoll(addDays(t, -i)); if (r != null) base.push(r); }
+  if (now == null || base.length < 14) return { ready: false, days: days };
+  var m = avg(base) || 0, sd = Math.sqrt(avg(base.map(function(x){ return (x - m) * (x - m); })) || 0), swc = 0.5 * Math.max(sd, 0.06);
+  return { ready: true, days: days, status: now < m - swc ? 'baixa' : (now > m + swc ? 'alta' : 'normal'), now: Math.exp(now), lo: Math.exp(m - swc), hi: Math.exp(m + swc) };
+}

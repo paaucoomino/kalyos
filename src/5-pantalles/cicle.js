@@ -19,7 +19,8 @@ function vCicle(){
       '<h2>' + (ci ? esc(ci.phase) : 'Sense dades') + '</h2><div class="row xs muted" style="gap:12px"><span class="row" style="gap:6px"><i class="sw" style="background:var(--cycle)"></i>Regla prevista</span><span class="row" style="gap:6px"><i class="sw" style="background:#6E5A8A"></i>Ovulació aprox.</span></div></div>' +
     '<button type="button" class="btn" data-act="period">Avui m’ha vingut la regla</button>' +
     '<div class="card"><span class="label">Com et trobes avui?</span>' + chipGroup('sym', ['Bé', 'Cansament', 'Dolor', 'Mal son', 'Rampes'], Lget(t).symptoms || [], true) + '<p class="muted xs">Si marques cansament o dolor, et proposarem rebaixar la sessió d’avui.</p></div>' +
-    whyBox('De mitjana, el rendiment només baixa una mica (un efecte trivial) a l’inici de la fase fol·licular, i la variació entre dones és molt gran. Per això Kalyos no canvia el pla segons la fase, sinó segons com et trobes cada dia.', ['cycle'], 'moderada') +
+    cyclePatternCard() +
+    whyBox('De mitjana, el rendiment només baixa una mica (un efecte trivial) a l’inici de la fase fol·licular, la qualitat dels estudis és baixa i la variació entre dones és molt gran. Per això Kalyos no canvia el pla segons la fase, sinó segons com et trobes cada dia, i et mostra el teu propi patró.', ['cycle'], 'baixa') +
     (hist.length ? '<div class="card"><span class="label">Últimes regles registrades</span><div class="rows">' + hist.map(function(x){ return '<div><span style="flex:1">' + fmtLong(x) + '</span></div>'; }).join('') + '</div></div>' : '') +
     '<p class="hint">Si el cicle s’allarga molt o desapareix, pot ser un senyal de poca energia disponible (RED-S). En aquest cas, parla amb un professional sanitari.</p></div>';
 }
@@ -31,4 +32,27 @@ function cicleWarning(){
   if (r === 'meno') msg = 'Has indicat menopausa: el seguiment del cicle no s’aplica. Pots desactivar-lo al perfil.';
   if (amenorrhea()) msg = 'Fa més de 3 mesos sense regla. En esportistes pot ser un senyal de poca energia (REDs). Consulta un metge o dietista-nutricionista.';
   return msg ? '<div class="card warn"><p class="small">' + esc(msg) + '</p></div>' : '';
+}
+/* El teu patró: puntuació del dia durant la regla i la resta del cicle, amb els teus check-ins.
+   La metaanàlisi recomana un enfocament individual (McNulty et al., 2020): aquí es veu si a tu
+   t'afecta, en lloc de suposar-ho. Calen almenys dos cicles i 5 check-ins a cada grup. */
+function cyclePattern(){
+  var p = S.profile, t = today(); if (!p.cycle || (p.periods || []).length < 2) return null;
+  var reg = [], rest = [];
+  for (var i = 0; i < 180; i++){
+    var d = addDays(t, -i), c = Lget(d).checkin, ci = c && cycleInfo(d), r = ci && !ci.late ? readiness(c) : null;
+    if (r == null) continue;
+    if (ci.day <= 5) reg.push(r); else rest.push(r);
+  }
+  if (reg.length < 5 || rest.length < 5) return { ready: false };
+  return { ready: true, reg: Math.round(avg(reg)), rest: Math.round(avg(rest)), n: reg.length + rest.length };
+}
+function cyclePatternCard(){
+  var cp = cyclePattern(); if (!cp) return '';
+  if (!cp.ready) return '<div class="card"><span class="label">El teu patró</span><p class="small muted">Quan tinguis dos cicles amb check-ins, et mostrarem si la regla canvia com et trobes. A cada persona li afecta diferent.</p></div>';
+  var dif = cp.rest - cp.reg;
+  return '<div class="card"><span class="label">El teu patró · ' + cp.n + ' check-ins</span><div class="rows">' +
+    '<div><span style="flex:1">Puntuació durant la regla</span><span class="num" style="font-size:22px">' + cp.reg + '</span></div>' +
+    '<div><span style="flex:1">Puntuació la resta del cicle</span><span class="num" style="font-size:22px">' + cp.rest + '</span></div></div>' +
+    '<p class="small muted">' + (dif >= 8 ? 'Durant la regla et sols trobar una mica pitjor. Aquests dies, escolta el cos i ajusta la sessió si cal.' : 'No veiem una diferència clara: la regla no sembla canviar gaire com et trobes.') + '</p></div>';
 }

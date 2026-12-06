@@ -31,7 +31,10 @@ function vEntrenar(){
       '<div><span style="flex:1">Llindar (tempo)</span><span class="num" style="font-size:19px">' + fmtPace(P.thr) + '</span>' + zoneTag('Z4') + '</div>' +
       '<div><span style="flex:1">Sèries (ritme 5K)</span><span class="num" style="font-size:19px">' + fmtPace(P.int) + '</span>' + zoneTag('Z5') + '</div>' +
       '<div><span style="flex:1">Ritme de cursa</span><span class="num" style="font-size:19px">' + fmtPace(P.rp) + '</span>' + zoneTag(RP_ZONE[p.race]) + '</div></div>' +
-      '<p class="muted xs">' + (P.estimated ? 'Estimats pel teu nivell. Afegeix un temps objectiu al perfil per afinar-los.' : 'Calculats a partir del teu objectiu amb la fórmula de Riegel.') + ' Ritmes en min/km.</p></div>' +
+      '<p class="muted xs">' + esc(pacesOrigin(P)) + ' Ritmes en min/km.</p>' +
+      (P.ambitious ? '<p class="small" style="color:var(--ev-mod)">El teu objectiu (' + esc(fmtTime(parseTime(p.goal))) + ') és més ràpid que el que indica la teva forma actual (' + esc(fmtTime(P.pred)) + '). Entrenem el ritme de cursa una mica per sobre de la teva forma i l’anirem acostant a l’objectiu a mesura que millores.</p>' : '') +
+      (P.estimated ? '<button type="button" class="link" data-act="testSheet">Fer un test de nivell ›</button>' : '') +
+      '<button type="button" class="link" data-act="sources" data-keys="vickers,riegel" data-ev="moderada">D’on surten aquests ritmes ›</button></div>' +
     '<div class="card"><span class="label">Tirada més llarga (últims 30 dies)</span><div class="row" style="align-items:baseline;gap:8px"><span class="num" style="font-size:34px;line-height:1">' + (longest ? fmtNum(r1(longest)) + ' km' : '–') + '</span><span class="muted small">' + (longest ? 'Pròxima tirada: fins a ' + fmtNum(r1(longest * 1.1)) + ' km' : 'Registra sessions per veure-ho') + '</span></div></div>' +
     '<a class="btn secondary sm" href="#checkin">Registrar dolor o molèsties</a></div>';
 }

@@ -34,8 +34,8 @@ function scheduledSession(date){
   if (p.lighterWeek && monday(date) === p.lighterWeek && s.km && s.type !== 'race'){ s = JSON.parse(JSON.stringify(s)); s.km = Math.max(3, Math.round(s.km * 0.85)); s.min = Math.round(s.min * 0.85); s.note = (s.note ? s.note + ' ' : '') + 'Setmana un 15 % més lleugera, tal com vas acceptar.'; }
   return s;
 }
-/* Etapa 3 (la que fa servir tota l'app): adapta la sessió a la salut (embaràs, lesió, vistiplau mèdic, baix impacte). */
-function sessionFor(date){
+/* Etapa 3: adapta la sessió a la salut (embaràs, lesió, vistiplau mèdic, baix impacte). */
+function healthSession(date){
   var s = scheduledSession(date); if (!s || !S || !S.profile) return s;
   var p = S.profile, h = H(p);
   if (s.type === 'rest') return s;
@@ -58,6 +58,32 @@ function sessionFor(date){
     for (var i = 0; i < 7; i++){ var d = addDays(mon, i), x = scheduledSession(d); if (x && x.type === 'easy' && !x.cross && !x.rw){ first = d; break; } }
     if (first === date) return crossObj(s, 'Baix impacte: un dels rodatges de la setmana el fas en bici, el·líptica, aigua o caminant ràpid. Protegeix les articulacions i manté la forma.');
   }
+  return s;
+}
+/* Etapa 4 (la que fa servir tota l'app): cap sessió no pot ser més d'un 10 % més llarga que la
+   tirada més llarga dels últims 30 dies. En 5.200 corredors, superar-ho s'associa a més lesions
+   per sobrecàrrega, i el risc creix amb la mida del salt (Frandsen et al., Br J Sports Med 2025).
+   S'aplica als rodatges i a les tirades llargues dels pròxims 7 dies (les sèries i la cursa tenen una
+   estructura fixa; més enllà, les sessions que facis abans ja hauran pujat la referència). */
+function sessionFor(date){
+  var s = healthSession(date);
+  if (!s || !S || !S.plan || !s.km || s.dbl || s.cross || (s.type !== 'easy' && s.type !== 'long') || date < today() || daysBetween(today(), date) > 6) return s;
+  var ref = longestRun(addDays(date, -1), 29), created = S.plan.created || S.plan.from;
+  /* Al primer mes encara no hi ha prou registres: compta també la tirada més llarga de la primera
+     setmana del pla, que surt del volum que vas indicar en registrar-te. */
+  if (created && daysBetween(created, date) < 30){
+    var w0 = S.plan.weeks[0]; if (w0) w0.days.forEach(function(d){ if (d && d.km > ref) ref = d.km; });
+  }
+  if (!(ref > 0)) return s;
+  var cap = Math.max(3, Math.floor(ref * 1.1 * 2) / 2);
+  if (s.km <= cap) return s;
+  s = JSON.parse(JSON.stringify(s));
+  var planned = s.km;
+  scaleSession(s, cap / s.km);
+  s.km = Math.min(s.km, cap);
+  s.capped = planned;
+  s.note = (s.note ? s.note + ' ' : '') + 'Escurçada de ' + planned + ' a ' + s.km + ' km: no pot passar d’un 10 % més que la teva tirada més llarga dels últims 30 dies (' + fmtNum(r1(ref)) + ' km).';
+  s.src = (s.src || []).concat(['session']);
   return s;
 }
 function gentle(s, min, title, why){
@@ -96,5 +122,12 @@ function adaptLog(fromDate, toDate){
   if (h.inj && h.injDate){ var wks = h.inj === 1 ? 2 : (h.inj === 2 ? 3 : 4), end = addDays(h.injDate, 7 * wks); if (toDate < end || fromDate < end) out.push({ t: 'Tornada progressiva per la lesió fins al ' + fmtDay(end).toLowerCase() + '.' }); }
   if (p.illness && daysBetween(p.illness, toDate) < 7) out.push({ t: 'Mode malaltia: descans i sessions suaus.' });
   if (p.lowImpact) out.push({ t: 'Un rodatge a la setmana sense impacte, per protegir les articulacions.' });
+  (S.fitLog || []).forEach(function(x){
+    if (x.d >= fromDate && x.d <= toDate) out.push({ d: x.d, t: cap1(fmtDay(x.d)) + ': ritmes ' + (x.to < x.from ? 'més ràpids' : 'més lents') + ' (' + Math.abs(Math.round((x.from - x.to) / x.from * 100)) + ' %) ' + (x.src === 'cursa' ? 'amb la teva cursa o test.' : (x.src === 'registre' ? 'perquè les sessions registrades mostren que estàs en més forma.' : 'segons el teu nivell.')) });
+  });
+  for (var dd = fromDate; dd <= addDays(toDate, 6) && dd <= addDays(today(), 6); dd = addDays(dd, 1)){
+    if (dd < today()) continue;
+    var sx = sessionFor(dd); if (sx && sx.capped) out.push({ d: dd, t: cap1(fmtDay(dd)) + ': sessió escurçada a ' + sx.km + ' km perquè no superi en més d’un 10 % la teva tirada més llarga del mes.' });
+  }
   return out;
 }

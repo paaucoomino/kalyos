@@ -1,10 +1,13 @@
 /* Kalyos · Fonts científiques (sobretot PubMed). */
 var SRC = {
-  polar: { t: 'Polarized training has greater impact on key endurance variables than threshold, high intensity, or high volume training.', c: 'Stöggl T, Sperlich B. Front Physiol. 2014;5:33.', u: 'https://pubmed.ncbi.nlm.nih.gov/24550842/' },
+  polar: { t: 'Comparison of Polarized Versus Other Types of Endurance Training Intensity Distribution on Athletes’ Endurance Performance: A Systematic Review with Meta-analysis.', c: 'Oliveira PS, Boppre G, Fonseca H. Sports Med. 2024;54(8):2071-2095.', u: 'https://pubmed.ncbi.nlm.nih.gov/38717713/' },
+  tid: { t: 'What is best practice for training intensity and duration distribution in endurance athletes?', c: 'Seiler S. Int J Sports Physiol Perform. 2010;5(3):276-91.', u: 'https://pubmed.ncbi.nlm.nih.gov/20861519/' },
+  riegel: { t: 'Athletic records and human endurance.', c: 'Riegel PS. Am Sci. 1981;69(3):285-90.', u: 'https://nku.edu/~longa/classes/mat375/docs/CrossCountry/riegel.pdf' },
+  vickers: { t: 'An empirical study of race times in recreational endurance runners.', c: 'Vickers AJ, Vertosick EA. BMC Sports Sci Med Rehabil. 2016;8:26.', u: 'https://pubmed.ncbi.nlm.nih.gov/27570626/' },
   taper: { t: 'Effects of tapering on performance: a meta-analysis.', c: 'Bosquet L, Montpetit J, Arvisais D, Mujika I. Med Sci Sports Exerc. 2007;39(8):1358-65.', u: 'https://pubmed.ncbi.nlm.nih.gov/17762369/' },
   strength: { t: 'The effectiveness of exercise interventions to prevent sports injuries: a systematic review and meta-analysis of randomised controlled trials.', c: 'Lauersen JB, Bertelsen DM, Andersen LB. Br J Sports Med. 2014;48(11):871-7.', u: 'https://pubmed.ncbi.nlm.nih.gov/24100287/' },
   progress: { t: 'Excessive progression in weekly running distance and risk of running-related injuries: an association which varies according to type of injury.', c: 'Nielsen RO, et al. J Orthop Sports Phys Ther. 2014;44(10):739-47.', u: 'https://vbn.aau.dk/da/publications/excessive-progression-in-weekly-running-distance-and-risk-of-runn' },
-  session: { t: 'Spikes in running distance in a single session and the risk of running-related overuse injury (dades de rellotges Garmin).', c: 'Br J Sports Med. 2025.', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110' },
+  session: { t: 'How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study.', c: 'Frandsen JSB, Hulme A, Parner ET, et al. Br J Sports Med. 2025;59(17):e109380.', u: 'https://pubmed.ncbi.nlm.nih.gov/40623829/' },
   nutri: { t: 'Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine: Nutrition and Athletic Performance.', c: 'Thomas DT, Erdman KA, Burke LM. J Acad Nutr Diet. 2016;116(3):501-28.', u: 'https://doi.org/10.1016/j.jand.2015.12.006' },
   carbs: { t: 'Carbohydrates for training and competition.', c: 'Burke LM, Hawley JA, Wong SH, Jeukendrup AE. J Sports Sci. 2011;29 Suppl 1:S17-27.', u: 'https://pubmed.ncbi.nlm.nih.gov/21660838/' },
   protein: { t: 'International Society of Sports Nutrition Position Stand: protein and exercise.', c: 'Jäger R, Kerksick CM, Campbell BI, et al. J Int Soc Sports Nutr. 2017;14:20.', u: 'https://pubmed.ncbi.nlm.nih.gov/28642676/' },
@@ -23,4 +26,4 @@ var SRC = {
   diab: { t: 'Physical Activity/Exercise and Diabetes: A Position Statement of the American Diabetes Association.', c: 'Colberg SR, Sigal RJ, Yardley JE, et al. Diabetes Care. 2016;39(11):2065-2079. PMID: 27926890', u: 'https://pubmed.ncbi.nlm.nih.gov/27926890/' },
   efsacaf: { t: 'Scientific Opinion on the safety of caffeine.', c: 'EFSA NDA Panel. EFSA Journal. 2015;13(5):4102. doi:10.2903/j.efsa.2015.4102', u: 'https://doi.org/10.2903/j.efsa.2015.4102' }
 };
-var REVIEWED = '20 de novembre de 2026';
+var REVIEWED = '6 de desembre de 2026';

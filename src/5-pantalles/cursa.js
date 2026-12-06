@@ -1,7 +1,7 @@
 /* Kalyos · Pantalla: cursa. */
 function racePlan(){
-  var p = S.profile, P = S.plan.paces, D = DIST[p.race], pred = prediction();
-  var goal = pred ? pred.sec : P.goal, rp = goal / D, km = Math.floor(D), half = D / 2, rows = [], cum = 0;
+  var p = S.profile, P = S.plan.paces, D = DIST[p.race];
+  var goal = P.rp * D, rp = goal / D, km = Math.floor(D), half = D / 2, rows = [], cum = 0;
   for (var k = 1; k <= km; k++){ var pc = k <= half ? rp + 3 : rp - 3 * (half / (D - half)); cum += pc; rows.push([k, pc, cum]); }
   if (D > km){ var rest = D - km; cum += rest * (rp - 3); rows.push([fmtNum(r1(D)), rp - 3, cum]); }
   var gels = []; if (goal > 3600){ var every = 40 * 60, tt = every; while (tt < goal - 600){ gels.push(Math.round(tt / rp)); tt += every; } }
@@ -17,7 +17,7 @@ function vCursa(){
   var h = topbar('Pla de cursa', prev) + '<div class="scroll">' +
     '<div class="card hero race-hero" style="align-items:center;text-align:center;gap:6px">' + sIcon('race', 34, 'var(--cycle)') + '<span class="muted small">' + RACE_LABEL[p.race] + ' · ' + fmtLong(p.raceDate) + '</span><span class="num" style="font-size:64px;line-height:1">' + (after ? '✓' : Math.max(0, dl)) + '</span><span class="muted small">' + (after ? 'Cursa feta' : (dl === 1 ? 'dia' : 'dies')) + '</span></div>';
   if (after){
-    var pred = prediction();
+    var pred = prediction(p.raceDate);
     h += '<div class="card"><span class="label">El teu resultat</span><div class="row" style="gap:10px"><label class="field">Temps final<input type="text" id="rc-time" class="num-in" placeholder="1:48:30" value="' + esc(p.raceResult || '') + '"></label><button type="button" class="btn sm" style="width:auto;margin-top:22px" data-act="raceResult">Desar</button></div>' +
       (p.raceResult && pred ? '<p class="small">' + (parseTime(p.raceResult) <= pred.sec ? 'Has millorat la predicció en ' + fmtTime(pred.sec - parseTime(p.raceResult)) + '. Enhorabona!' : 'La predicció era ' + fmtTime(pred.sec) + '. Cada cursa és un aprenentatge.') + '</p>' : '') +
       (p.raceResult ? '<button type="button" class="btn sm secondary" data-act="shareCard" data-v="cursa">Compartir el resultat</button>' : '') + '</div>' +

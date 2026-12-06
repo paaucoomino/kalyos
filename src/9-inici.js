@@ -41,7 +41,7 @@ document.addEventListener('click', function(e){
   if (act === 'saveDone'){
     var dd = a.getAttribute('data-date'), km = parseFloat(($('#l-km').value || '0').replace(',', '.')), mn = parseInt($('#l-min').value, 10), rp = Number($('#l-rpe').value);
     if (!(mn > 0)){ toast('Escriu quants minuts ha durat.'); return; }
-    L(dd).done = { km: isNaN(km) ? 0 : r1(km), min: mn, rpe: rp, note: $('#l-note').value.trim() }; L(dd).skipped = false; save(); route(); buzz([20, 40, 30]); confetti();
+    L(dd).done = { km: isNaN(km) ? 0 : r1(km), min: mn, rpe: rp, note: $('#l-note').value.trim() }; L(dd).skipped = false; save(); syncFitness(); route(); buzz([20, 40, 30]); confetti();
     var lgst = longestRun(t, 30);
     toast(km && km > 0 && km >= lgst ? 'Desat. Nova tirada més llarga del mes!' : 'Sessió desada. Bona feina.'); return;
   }
@@ -87,6 +87,8 @@ document.addEventListener('submit', function(e){
 S = load();
 if (DATA_NEWER) setTimeout(function(){ toast('Les teves dades són d’una versió més nova de Kalyos. Tanca i torna a obrir l’app per actualitzar-la; mentrestant no es desaran canvis.', 'warn'); }, 600);
 if (S && S.profile && (!S.plan || S.plan.v !== 3)){ var keepCreated = S.plan; S.plan = buildPlan(S.profile, (keepCreated && keepCreated.from) || today()); S.plan.v = 3; save(); }
+/* Ritmes al dia amb la forma actual (cursa o test recent i sessions registrades). */
+if (S && S.profile && S.plan && !DATA_NEWER) syncFitness();
 initInterface();
 initQuickActions();
 initForms();
@@ -97,7 +99,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){ try { navig
 window.__kalyos = { buildPlan: buildPlan, paces: paces, recScore: recScore, sleepScore: sleepScore, readiness: readiness,
   DIST: DIST, PEAK: PEAK, LONGCAP: LONGCAP, LEVELS: LEVELS, DAY_INFO: DAY_INFO, SRC: SRC, MINW: MINW,
   parseTime: parseTime, fmtPace: fmtPace, fmtTime: fmtTime, addDays: addDays, monday: monday, daysBetween: daysBetween, tr: tr,
-  migrateData: migrateData, DATA_V: DATA_V, scrub: scrub, reportIssue: reportIssue, errorLog: errorLog, errorReport: errorReport };
+  migrateData: migrateData, DATA_V: DATA_V, riegel: riegel, predictTime: predictTime, marathonK: marathonK, fitness: fitness, sessionFor: sessionFor, prediction: prediction, scrub: scrub, reportIssue: reportIssue, errorLog: errorLog, errorReport: errorReport };
 /* Interfície: mida de lletra, indicador de pestanyes, pantalla d'entrada, gestos i avís sense connexió. */
 function initInterface(){
   applyUI();

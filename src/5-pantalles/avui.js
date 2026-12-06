@@ -32,7 +32,7 @@ function vAvui(){
     if (summaryReady()) h += '<a class="card tap" href="#resum"><span class="label">Resum setmanal</span><h3>Mira com ha anat la setmana</h3></a>';
     if (lowEnergy()) h += '<div class="card warn"><span class="label" style="color:var(--ev-mod)">Una observació</span><p class="small">Aquests dies has registrat pocs àpats per a l’entrenament que fas. Si és un descuit, cap problema. Si menges poc, recorda que entrenar amb poca energia afecta la salut i el rendiment. Un dietista-nutricionista et pot ajudar.</p></div>';
     if (sl3.length === 3 && sl3.every(function(x){ return x < 6.5; })) h += '<div class="card warn"><span class="label" style="color:var(--ev-mod)">Son</span><p class="small">Tres nits seguides per sota de 6 h i mitja. Si pots, avui avança l’hora d’anar a dormir.</p></div>';
-    if (w && w.i === 0 && !p.testTime) h += '<div class="card"><span class="label">Opcional</span><p class="small">Fes un test de 5 km (o corre 30 minuts) i afinarem els teus ritmes.</p><button type="button" class="link" data-act="testSheet">Introduir el resultat del test ›</button></div>';
+    if (w && w.i <= 1 && S.plan.paces.estimated) h += '<div class="card"><span class="label">Opcional</span><p class="small">Fes un test de 5 km (o corre 30 minuts) i afinarem els teus ritmes.</p><button type="button" class="link" data-act="testSheet">Introduir el resultat del test ›</button></div>';
   }
   if (avuiOff === 0) h += missedCard() + safetyCards() + adaptCard() + detailsCard();
   if (s && w){

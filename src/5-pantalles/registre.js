@@ -27,6 +27,7 @@ function profileForm(p, isNew, stepped){
     sec(2, 'Com corres ara?',
       chipGroup('level', LEVELS.map(function(l){ return [l, LEVEL_LABEL[l]]; }), p.level) +
       '<p class="hint" id="levelHint">' + esc(LEVEL_HINT[p.level] || '') + '</p>' +
+      recentRaceFields(p) +
       '<div class="row" style="align-items:flex-start"><label class="field">Km per setmana ara<input type="number" id="f-km" class="num-in" inputmode="numeric" min="0" max="250" value="' + esc(p.baseKm != null ? p.baseKm : '') + '" placeholder="0 si no corres"></label>' +
       '<label class="field">Edat<input type="number" id="f-age" class="num-in" inputmode="numeric" min="14" max="100" value="' + esc(p.age || '') + '" placeholder="25"></label></div>' +
       '<div class="row" style="align-items:flex-start"><label class="field">Pes (kg, opcional)<input type="number" id="f-w" class="num-in" inputmode="decimal" min="30" max="300" step="0.5" value="' + esc(p.weight || '') + '" placeholder="65"></label>' +
@@ -52,6 +53,15 @@ function profileForm(p, isNew, stepped){
       '<div class="small muted">Al·lèrgies o intoleràncies</div>' + chipGroup('allergies', ALLERGENS, p.allergies || [], true) +
       '<label class="field">' + (isNew ? 'Com et dius? (opcional)' : 'Nom') + '<input type="text" id="f-name" value="' + esc(p.name || '') + '" autocomplete="given-name"></label>') +
     '<div class="err hidden" id="f-err" role="alert"></div>';
+}
+/* Cursa o test recent (opcional): és la millor manera de saber la forma actual i calcular els ritmes. */
+function recentRaceFields(p){
+  var r = p.recent || {};
+  return '<div class="small muted">Una cursa o test dels últims 3 mesos (opcional)</div>' +
+    chipGroup('rdist', [['5', '5 km'], ['10', '10 km'], ['21.0975', 'Mitja'], ['42.195', 'Marató']], String(r.dist || 10)) +
+    '<div class="row" style="align-items:flex-start"><label class="field">Temps<input type="text" id="f-rtime" class="num-in" placeholder="52:30" value="' + (r.time ? esc(fmtTime(r.time)) : '') + '"></label>' +
+    '<label class="field">Data<input type="date" id="f-rdate" max="' + today() + '" value="' + esc(r.date || '') + '"></label></div>' +
+    '<p class="hint">Amb el temps d’una cursa recent calculem els ritmes segons la teva forma d’ara, no segons l’objectiu. Si no en tens cap, els estimem pel nivell i els anirem afinant amb el que registris.</p>';
 }
 function readProfile(base){
   var p = JSON.parse(JSON.stringify(base || {})), t = today(), e = [];
@@ -93,6 +103,13 @@ function readProfile(base){
   } else {
     p.trail = null; p.goal = ''; p.race = p.goalType === 'forma' ? '10K' : '5K';
     var mon = monday(t); p.raceDate = addDays(mon, 7 * 12 + 6);
+  }
+  var rtEl = $('#f-rtime');
+  if (rtEl && rtEl.value.trim()){
+    var rt = parseTime(rtEl.value.trim()), rd = Number(groupVal('rdist') || 10), rdt = ($('#f-rdate') || {}).value || t;
+    if (!rt || rt / rd < 150 || rt / rd > 600) e.push({ s: 2, m: 'Revisa el temps de la cursa o el test recent (per exemple, 52:30 o 1:55:00).' });
+    else if (rdt > t || daysBetween(rdt, t) > 182) e.push({ s: 2, m: 'La cursa o el test recent ha de ser dels últims 6 mesos.' });
+    else p.recent = { dist: rd, time: rt, date: rdt };
   }
   if (p.age == null) e.push({ s: 2, m: 'Escriu la teva edat: ens ajuda a fer el pla més segur.' });
   else if (p.age < 14 || p.age > 100) e.push({ s: 2, m: 'Revisa l’edat.' });

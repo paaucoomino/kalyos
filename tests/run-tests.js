@@ -222,6 +222,78 @@ function serve() {
   Object.entries(groups).forEach(([name, g]) => { check(!g.ko.length, name + ' [' + g.ok + '/' + (g.ok + g.ko.length) + ']', (process.env.ALL ? g.ko.join('; ') : g.ko.slice(0, 5).join('; ') + (g.ko.length > 5 ? ' …i ' + (g.ko.length - 5) + ' més' : ''))); });
 
 
+  console.log('7) Motor de ritmes i càrrega segura');
+  {
+    const { ctx, page } = await newPage('ca');
+    await page.goto(base + '/index.html'); await wait(page, 600);
+    // Sense dades: funcions pures
+    const u = await page.evaluate(() => {
+      const K = window.__kalyos, T = '2026-12-06', d = n => K.addDays(T, n);
+      const base = { race: '21K', level: 'intermedi', goalType: 'cursa', raceDate: d(90), baseKm: 30, days: 4, goal: '' };
+      const r10 = Object.assign({}, base, { recent: { dist: 10, time: 3000, date: d(-20) } });
+      const fRecent = K.fitness(r10), fOld = K.fitness(Object.assign({}, base, { recent: { dist: 10, time: 3000, date: d(-200) } }));
+      const pSlowGoal = K.paces(Object.assign({}, r10, { goal: '2:05:00' })), pFastGoal = K.paces(Object.assign({}, r10, { goal: '1:30:00' }));
+      const hm = 6300, m106 = K.riegel(hm, 21.0975, 42.195, 1.06);
+      return {
+        riegel: Math.round(K.riegel(1500, 5, 10)),
+        recent: fRecent, old: fOld.src,
+        easySame: Math.round(pSlowGoal.easy) === Math.round(pFastGoal.easy),
+        amb: pFastGoal.ambitious, rpCap: pFastGoal.rp >= pFastGoal.pred / 21.0975 * 0.97 - 0.01, rpSlow: Math.round(pSlowGoal.rp) === Math.round(7500 / 21.0975),
+        order: pFastGoal.int < pFastGoal.thr && pFastGoal.thr < pFastGoal.mp && pFastGoal.mp < pFastGoal.easyLo && pFastGoal.easyLo < pFastGoal.easyHi,
+        kLow: K.marathonK(30), kHigh: K.marathonK(90),
+        mLow: K.predictTime(K.riegel(hm, 21.0975, 10), 42.195, 30), mHigh: K.predictTime(K.riegel(hm, 21.0975, 10), 42.195, 90), m106
+      };
+    });
+    check(u.riegel === Math.round(1500 * Math.pow(2, 1.06)), 'ritmes: fórmula de Riegel (5K de 25:00 → 10K de 52:07)', String(u.riegel));
+    check(u.recent.src === 'cursa' && u.recent.conf === 'alta' && Math.round(u.recent.t10) === 3000, 'ritmes: una cursa recent marca la forma actual', JSON.stringify(u.recent));
+    check(u.old !== 'cursa', 'ritmes: una cursa de fa més de 6 mesos ja no compta', u.old);
+    check(u.easySame, 'ritmes: els ritmes d\'entrenament surten de la forma actual, no de l\'objectiu');
+    check(u.amb && u.rpCap, 'ritmes: amb un objectiu massa ambiciós, el ritme de cursa no passa d\'un 3 % per sobre de la forma');
+    check(u.rpSlow, 'ritmes: amb un objectiu prudent, el ritme de cursa és el de l\'objectiu');
+    check(u.order, 'ritmes: sèries < llindar < marató < suau (de més ràpid a més lent)');
+    check(u.kLow > u.kHigh && u.mLow > u.mHigh && u.mHigh >= u.m106 - 1, 'ritmes: la predicció de marató és més prudent amb poc volum (Vickers 2016)', JSON.stringify([u.kLow, u.kHigh, Math.round(u.mLow), Math.round(u.mHigh), Math.round(u.m106)]));
+
+    // Amb dades: registres i límit del 10 % per sessió (Frandsen 2025)
+    const make = (logs, extra) => page.evaluate(([logs, extra]) => {
+      const K = window.__kalyos, T = '2026-12-06', d = n => K.addDays(T, n);
+      const p = Object.assign({ name: 'Prova', race: '21K', level: 'intermedi', goalType: 'cursa', raceDate: d(70), baseKm: 30, days: 4, longDay: 6, age: 35, goal: '', allergies: [], periods: [], health: { flags: [], inj: 0, repro: 'na' } }, extra || {});
+      const from = K.monday(d(-42)), plan = K.buildPlan(p, from); plan.created = d(-42);
+      const L = {}; Object.entries(logs).forEach(([n, x]) => { L[d(Number(n))] = { done: x }; });
+      localStorage.clear(); localStorage.setItem('kalyos-ui', JSON.stringify({ lang: 'ca', hidden: [] }));
+      localStorage.setItem('kalyos-v3', JSON.stringify({ v: K.DATA_V, profile: p, plan: plan, logs: L }));
+    }, [logs, extra || {}]);
+    const read = () => page.evaluate(() => {
+      const K = window.__kalyos, T = '2026-12-06', s = JSON.parse(localStorage.getItem('kalyos-v3'));
+      const next = []; for (let i = 0; i < 7; i++){ const x = K.sessionFor(K.addDays(T, i)); if (x) next.push({ type: x.type, km: x.km, capped: x.capped || null }); }
+      return { P: s.plan.paces, fitLog: s.fitLog || [], next };
+    });
+    // 10 km en 47 min fa 5 dies (més ràpid que el nivell): millora la forma, però amb límit del 5 %
+    await make({ '-5': { km: 10, min: 47, rpe: 8 }, '-3': { km: 8, min: 44, rpe: 4, quick: true } }); await page.reload(); await wait(page, 1200);
+    const a = await read();
+    const lvl = 3000; /* nivell intermedi: 10K en 50:00 */
+    check(a.P.src === 'registre' && a.P.t10 >= lvl * 0.95 - 1 && a.P.t10 < lvl, 'ritmes: una sessió registrada més ràpida millora la forma, amb un límit del 5 %', JSON.stringify({ t10: a.P.t10, lvl }));
+    check(a.fitLog.length === 1 && a.fitLog[0].to < a.fitLog[0].from, 'ritmes: el canvi queda apuntat als «Ajustos recents»', JSON.stringify(a.fitLog));
+    // «Feta» amb un gest (copia el previst) no compta com a mesura
+    await make({ '-3': { km: 12, min: 40, rpe: 4, quick: true } }); await page.reload(); await wait(page, 1200);
+    const b = await read();
+    check(b.P.src !== 'registre', 'ritmes: les sessions marcades com a fetes amb un gest no canvien la forma', b.P.src);
+    // Tirada més llarga del mes: 8 km → cap sessió dels pròxims 7 dies passa de 8,5 km (8 × 1,1 = 8,8, arrodonit a 0,5)
+    await make({ '-12': { km: 8, min: 50, rpe: 5 }, '-9': { km: 6, min: 38, rpe: 4 }, '-5': { km: 6, min: 38, rpe: 4 } }); await page.reload(); await wait(page, 1200);
+    const c = await read();
+    const runs = c.next.filter(x => x.type === 'easy' || x.type === 'long');
+    check(runs.length > 0 && runs.every(x => x.km <= 8.5), 'càrrega: cap rodatge ni tirada dels pròxims 7 dies supera la tirada més llarga del mes en més d\'un 10 %', JSON.stringify(c.next));
+    check(c.next.some(x => x.capped), 'càrrega: la sessió escurçada ho explica', JSON.stringify(c.next));
+    // Amb una tirada llarga recent de 18 km no s'escurça res
+    await make({ '-6': { km: 18, min: 110, rpe: 6 } }); await page.reload(); await wait(page, 1200);
+    const e = await read();
+    check(!e.next.some(x => x.capped), 'càrrega: si ja has fet tirades llargues, el pla no s\'escurça', JSON.stringify(e.next));
+    // Migració v4 → v5: el test de nivell antic passa a ser la cursa o test recent
+    const mg = await page.evaluate(() => window.__kalyos.migrateData({ v: 4, profile: { race: '10K', testTime: 1500, testDist: 5 }, plan: { created: '2026-11-20' }, logs: {} }).data.profile);
+    check(mg.recent && mg.recent.time === 1500 && mg.recent.dist === 5 && mg.recent.date === '2026-11-20' && !('testTime' in mg), 'dades: el test de nivell antic es converteix en «cursa o test recent»', JSON.stringify(mg));
+    check(page.errors.length === 0, 'motor: cap error de JavaScript', page.errors.join(' | '));
+    await ctx.close();
+  }
+
   console.log('6) Dades guardades i informe d\'errors');
   {
     const { ctx, page } = await newPage('ca');

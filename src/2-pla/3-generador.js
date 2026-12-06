@@ -155,7 +155,7 @@ function easyRun(km, P, strides){
   var blocks = [{ n: 'Rodatge suau', d: km + ' km', z: 'Z2', pace: fmtPace(P.easyLo) + '–' + fmtPace(P.easyHi) + '/km' }];
   if (strides) blocks.push({ n: '6 rectes progressives de 20 s', d: 'Recupera caminant', z: 'Z4' });
   return { type: 'easy', title: strides ? 'Rodatge suau amb rectes' : 'Rodatge suau', km: km, min: km * P.easy / 60 + (strides ? 5 : 0), zone: 'Z2', blocks: blocks,
-    why: 'Prop del 80 % del temps d’entrenament a intensitat baixa construeix la base aeròbica amb poc desgast. Has de poder parlar mentre corres.', src: ['polar'], ev: 'moderada' };
+    why: 'Els corredors d’èxit fan la major part del temps d’entrenament (prop del 80 %) a intensitat baixa: construeix la base aeròbica amb poc desgast. Has de poder parlar mentre corres.', src: ['tid', 'polar'], ev: 'moderada' };
 }
 function longRun(km, phase, p, P){
   var blocks, title = 'Tirada llarga';
@@ -190,7 +190,7 @@ function quality(kind, phase, k, p, P, lvl){
       title = reps + ' × ' + dist + ' m';
       blocks = [{ n: reps + ' × ' + dist + ' m', d: '2 min trotant entre sèries', z: 'Z5', pace: fmtPace(P.int) + '/km' }];
       mainKm = reps * dist / 1000 + reps * 0.3; mainMin = reps * (dist / 1000 * P.int / 60 + 2); zone = 'Z5';
-      why = 'Les sèries a ritme de 5K milloren el consum màxim d’oxigen. Combinades amb molt volum suau (entrenament polaritzat), donen més millores que entrenar sempre a ritme mitjà.';
+      why = 'Les sèries a ritme de 5K milloren el consum màxim d’oxigen. Van acompanyades de molt volum suau: és el repartiment que fan els corredors d’èxit, tot i que comparat amb altres repartiments la diferència en el rendiment és petita.';
     } else if (phase === 'Específic'){
       var spec = { '5K': [5, 1, 2], '10K': [3, 2, 2], '21K': [3, 3, 3], '42K': [2, 5, 3] }[p.race];
       title = spec[0] + ' × ' + spec[1] + ' km a ritme de cursa';

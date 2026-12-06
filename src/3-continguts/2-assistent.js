@@ -30,8 +30,8 @@ var KB = [
   { id: 'sleep', k: ['son', 'dormir', 'dorm', 'insomni', 'nit'], q: 'Quant afecta dormir poc?', ev: 'moderada', src: ['sleep'],
     a: 'La falta de son s’associa a pitjor rendiment i a una recuperació més lenta, tot i que els resultats dels estudis no són del tot coincidents. Prioritzar 7–9 hores és una de les mesures més senzilles.',
     you: function(){ var c = Lget(today()).checkin; return c ? 'Avui has dormit ' + fmtNum(c.sleepH) + ' h.' + (c.sleepH < 7 ? ' Si pots, avança l’hora d’anar a dormir aquesta nit.' : '') : 'Fes el check-in del matí per seguir el teu son.'; } },
-  { id: 'z2', k: ['zona 2', 'z2', 'suau', 'lent', '80/20', 'polaritzat'], q: 'Per què he de córrer tan a poc a poc?', ev: 'moderada', src: ['polar'],
-    a: 'En corredors entrenats, fer la major part del volum a intensitat baixa i una petita part molt intensa (entrenament polaritzat) ha donat més millores que entrenar sempre a ritme mitjà.',
+  { id: 'z2', k: ['zona 2', 'z2', 'suau', 'lent', '80/20', 'polaritzat'], q: 'Per què he de córrer tan a poc a poc?', ev: 'moderada', src: ['tid', 'polar'],
+    a: 'Els corredors d’èxit fan la major part del volum (prop del 80 %) a intensitat baixa, perquè així poden entrenar molt amb poc desgast. Quan es compara el repartiment polaritzat (molt suau i una mica molt intens) amb altres, només ha mostrat un avantatge petit en el consum màxim d’oxigen, sobretot en atletes molt entrenats i en programes curts; en el temps de cursa, els resultats són semblants.',
     you: function(){ var P = S.plan.paces; return 'Els teus rodatges suaus haurien d’anar a ' + fmtPace(P.easyLo) + '–' + fmtPace(P.easyHi) + ' min/km. Si pots parlar, vas bé.'; } },
   { id: 'hydr', k: ['aigua', 'hidrat', 'beure', 'set', 'sals', 'sodi'], q: 'Quanta aigua he de beure quan corro?', ev: 'alta', src: ['hydr'], a: 'Beure segons la set funciona bé en la majoria de sessions. L’objectiu és no perdre més d’un 2 % del pes corporal en suor. En sessions de més d’una hora amb calor, les begudes amb sal ajuden.', you: function(){ var w = S.profile.weight || 65; return 'Per a tu, un 2 % del pes són uns ' + fmtNum(r1(w * 0.02)) + ' kg. Pesa’t abans i després d’una tirada llarga per saber quant suaes.'; } },
   { id: 'stretch', k: ['estirament', 'estirar', 'agulletes', 'flexibilitat'], q: 'Els estiraments eviten les agulletes?', ev: 'alta', src: ['stretch', 'strength'], a: 'No. Els estiraments abans o després de córrer gairebé no redueixen les agulletes. Per prevenir lesions, el que té més evidència és la força.', you: function(){ return 'Si t’agrada estirar, fes-ho, però no et saltis la força de 20 minuts del pla.'; } },
@@ -64,7 +64,7 @@ var KB = [
 var TOPICS = [['Entrenament', ['z2', 'prog', 'taper', 'inj', 'warm', 'rest', 'pain']], ['Menjar', ['pre', 'post', 'prot', 'dur', 'caf', 'hydr', 'carbload', 'gi', 'fasted', 'night', 'veg', 'weight']], ['Descans', ['sleep', 'cold', 'alc', 'hr']], ['Salut', ['iron', 'reds', 'women', 'cyc']], ['Material', ['shoes', 'heat']], ['Situacions especials', ['preg', 'postpart', 'meno', 'diab', 'asma', 'rw', 'trail']]];
 var TIPS = [
   { t: 'La força dues vegades per setmana redueix les lesions esportives molt més que estirar.', src: ['strength'], ev: 'alta' },
-  { t: 'Prop del 80 % del temps d’entrenament a ritme suau dona més millores que córrer sempre a ritme mitjà.', src: ['polar'], ev: 'moderada' },
+  { t: 'Prop del 80 % del temps a ritme suau és el que fan els corredors d’èxit: permet entrenar molt amb poc desgast.', src: ['tid', 'polar'], ev: 'moderada' },
   { t: 'Abans d’una sessió intensa, un àpat ric en hidrats 1–4 hores abans t’ajuda a aguantar les últimes sèries.', src: ['nutri', 'carbs'], ev: 'alta' },
   { t: 'La cafeïna funciona a 3–6 mg per kg de pes, uns 60 minuts abans. Prova-la sempre en un entrenament.', src: ['caffeine'], ev: 'alta' },
   { t: 'Dormir poc s’associa a pitjor rendiment i a una recuperació més lenta. Apunta a 7–9 hores.', src: ['sleep'], ev: 'moderada' },

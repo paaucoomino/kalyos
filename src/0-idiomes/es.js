@@ -1030,6 +1030,27 @@ window.KALYOS_LANG.es = {
       'Les teves dades són d’una versió més nova de Kalyos. Tanca i torna a obrir l’app per actualitzar-la; mentrestant no es desaran canvis.': 'Tus datos son de una versión más nueva de Kalyos. Cierra y vuelve a abrir la app para actualizarla; mientras tanto no se guardarán cambios.',
       'Ritme a la muntanya': 'Ritmo en la montaña',
       'A la muntanya el ritme per km no serveix: guia’t per l’esforç. Camina les pujades fortes des del principi, menja i beu cada 30–40 minuts i guarda forces per a les baixades del final.': 'En la montaña el ritmo por km no sirve: guíate por el esfuerzo. Camina las subidas fuertes desde el principio, come y bebe cada 30–40 minutos y guarda fuerzas para las bajadas del final.'
+    },
+    /* Motor de ritmes i càrrega segura */
+    {
+      'Estimats pel teu nivell.': 'Estimados por tu nivel.', 'Estimats amb el teu objectiu i el teu nivell.': 'Estimados con tu objetivo y tu nivel.',
+      'Fes un test o afegeix una cursa recent al perfil per afinar-los.': 'Haz un test o añade una carrera reciente al perfil para afinarlos.',
+      'Ritmes en min/km.': 'Ritmos en min/km.',
+      'D’on surten aquests ritmes ›': 'De dónde salen estos ritmos ›',
+      'Confiança alta': 'Confianza alta', 'Confiança mitjana': 'Confianza media', 'Confiança baixa': 'Confianza baja',
+      'Afegeix una cursa recent o fes un test, o registra sessions amb el temps, i calcularem el temps probable.': 'Añade una carrera reciente o haz un test, o registra sesiones con el tiempo, y calcularemos el tiempo probable.',
+      'Una cursa o test dels últims 3 mesos (opcional)': 'Una carrera o test de los últimos 3 meses (opcional)',
+      'Mitja': 'Media', 'Temps': 'Tiempo', 'Data': 'Fecha',
+      'Amb el temps d’una cursa recent calculem els ritmes segons la teva forma d’ara, no segons l’objectiu. Si no en tens cap, els estimem pel nivell i els anirem afinant amb el que registris.': 'Con el tiempo de una carrera reciente calculamos los ritmos según tu forma actual, no según el objetivo. Si no tienes ninguna, los estimamos por el nivel y los iremos afinando con lo que registres.',
+      'Revisa el temps de la cursa o el test recent (per exemple, 52:30 o 1:55:00).': 'Revisa el tiempo de la carrera o el test reciente (por ejemplo, 52:30 o 1:55:00).',
+      'La cursa o el test recent ha de ser dels últims 6 mesos.': 'La carrera o el test reciente debe ser de los últimos 6 meses.',
+      'Els corredors d’èxit fan la major part del temps d’entrenament (prop del 80 %) a intensitat baixa: construeix la base aeròbica amb poc desgast. Has de poder parlar mentre corres.': 'Los corredores de éxito hacen la mayor parte del tiempo de entrenamiento (cerca del 80 %) a intensidad baja: construye la base aeróbica con poco desgaste. Debes poder hablar mientras corres.',
+      'Les sèries a ritme de #K milloren el consum màxim d’oxigen. Van acompanyades de molt volum suau: és el repartiment que fan els corredors d’èxit, tot i que comparat amb altres repartiments la diferència en el rendiment és petita.': 'Las series a ritmo de #K mejoran el consumo máximo de oxígeno. Van acompañadas de mucho volumen suave: es el reparto que hacen los corredores de éxito, aunque comparado con otros repartos la diferencia en el rendimiento es pequeña.',
+      'Els corredors d’èxit fan la major part del volum (prop del 80 %) a intensitat baixa, perquè així poden entrenar molt amb poc desgast. Quan es compara el repartiment polaritzat (molt suau i una mica molt intens) amb altres, només ha mostrat un avantatge petit en el consum màxim d’oxigen, sobretot en atletes molt entrenats i en programes curts; en el temps de cursa, els resultats són semblants.': 'Los corredores de éxito hacen la mayor parte del volumen (cerca del 80 %) a intensidad baja, porque así pueden entrenar mucho con poco desgaste. Cuando se compara el reparto polarizado (muy suave y un poco muy intenso) con otros, solo ha mostrado una ventaja pequeña en el consumo máximo de oxígeno, sobre todo en atletas muy entrenados y en programas cortos; en el tiempo de carrera, los resultados son parecidos.',
+      'Prop del 80 % del temps a ritme suau és el que fan els corredors d’èxit: permet entrenar molt amb poc desgast.': 'Cerca del 80 % del tiempo a ritmo suave es lo que hacen los corredores de éxito: permite entrenar mucho con poco desgaste.',
+      'Escurçada de # a # km: no pot passar d’un # % més que la teva tirada més llarga dels últims # dies (# km).': 'Acortada de # a # km: no puede pasar de un # % más que tu tirada más larga de los últimos # días (# km).',
+      'sessió escurçada a # km perquè no superi en més d’un # % la teva tirada més llarga del mes.': 'sesión acortada a # km para que no supere en más de un # % tu tirada más larga del mes.',
+      'Entrenem el ritme de cursa una mica per sobre de la teva forma i l’anirem acostant a l’objectiu a mesura que millores.': 'Entrenamos el ritmo de carrera un poco por encima de tu forma y lo iremos acercando al objetivo a medida que mejores.'
     }
   ),
   /* Començaments de frase que porten una part variable */
@@ -1039,6 +1060,12 @@ window.KALYOS_LANG.es = {
   [/^Mitja marató/, 'Media maratón'], [/^Marató/, 'Maratón'], [/\+ força/g, '+ fuerza'], [/^Cicle: activat/, 'Ciclo: activado'], [/^Cicle: desactivat/, 'Ciclo: desactivado'], [/^Al·lèrgies: /, 'Alergias: '], [/fruits secs/g, 'frutos secos'],
   [/^Trail de /, 'Trail de '], [/^Cursa · /, 'Carrera · '], [/ setmanes de pla$/, ' semanas de plan'], [/^Falten (\d+) dies$/, 'Faltan $1 días'], [/^La sessió del /, 'La sesión del '], [/ s’ha mogut al /, ' se ha movido al '],
   [/^Tornada progressiva per la lesió fins al /, 'Vuelta progresiva por la lesión hasta el '], [/^Fins al /, 'Hasta el '],
+  [/^Calculats amb la teva cursa o test del /, 'Calculados con tu carrera o test del '], [/^Calculats amb la teva millor sessió registrada /, 'Calculados con tu mejor sesión registrada '],
+  [/^amb la teva cursa o test del /, 'con tu carrera o test del '], [/^amb la teva millor sessió del /, 'con tu mejor sesión del '],
+  [/^El teu objectiu \(([^)]+)\) és més ràpid que el que indica la teva forma actual \(([^)]+)\)\./, 'Tu objetivo ($1) es más rápido de lo que indica tu forma actual ($2).'],
+  [/^ritmes més ràpids \((\d+) %\) amb la teva cursa o test\./, 'ritmos más rápidos ($1 %) con tu carrera o test.'], [/^ritmes més lents \((\d+) %\) amb la teva cursa o test\./, 'ritmos más lentos ($1 %) con tu carrera o test.'],
+  [/^ritmes més ràpids \((\d+) %\) perquè les sessions registrades mostren que estàs en més forma\./, 'ritmos más rápidos ($1 %) porque las sesiones registradas muestran que estás en mejor forma.'],
+  [/^ritmes més (ràpids|lents) \((\d+) %\) segons el teu nivell\./, function(m, a, n){ return 'ritmos más ' + (a === 'lents' ? 'lentos' : 'rápidos') + ' (' + n + ' %) según tu nivel.'; }],
   [/^Bona base\. La pròxima vegada hi pots afegir (.+)$/, function(m, x){ return 'Buena base. La próxima vez puedes añadir ' + x.replace(/proteïna/g, 'proteína').replace(/hidrats/g, 'hidratos').replace(/verdura o fruita/g, 'verdura o fruta').replace(/ i /g, ' y '); }],
   [/ Filtre actiu: sense /, ' Filtro activo: sin '], [/^Setmana del /, 'Semana del '], [/^Tirada llarga el /, 'Tirada larga el '],
   [/setmana (\d+) de (\d+) \((Base|Construcció|Específic|Posada a punt)\)/, function(m, a, b, f){ return 'semana ' + a + ' de ' + b + ' (' + ({ Base: 'Base', 'Construcció': 'Construcción', 'Específic': 'Específico', 'Posada a punt': 'Puesta a punto' })[f] + ')'; }],

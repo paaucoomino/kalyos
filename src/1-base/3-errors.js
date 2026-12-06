@@ -5,7 +5,7 @@
    Mai s'hi guarden noms, dates, números, correus ni cap text de la persona,
    i res no s'envia sol: la persona pot copiar l'informe des del Perfil i compartir-lo
    si vol (principi de minimització de dades del RGPD, art. 5.1.c). */
-var ERR_KEY = 'kalyos-errors', ERR_MAX = 20, APP_V = '4.6';
+var ERR_KEY = 'kalyos-errors', ERR_MAX = 20, APP_V = '4.7';
 
 /* Treu qualsevol dada que pugui ser personal d'un text d'error. */
 function scrub(s){

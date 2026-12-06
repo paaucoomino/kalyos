@@ -54,7 +54,7 @@ function vProgres(){
 function progresExtra(){
   var pred = prediction(), ch = challenge();
   return '<div class="card"><div class="row" style="justify-content:space-between"><span class="label">Predicció · ' + RACE_LABEL[S.profile.race] + '</span></div>' +
-    (pred ? '<span class="num" style="font-size:44px;line-height:1">' + fmtTime(pred.sec) + '</span><span class="xs muted">Confiança ' + pred.conf + ' · basada en ' + pred.n + ' sessions de qualitat' + (S.profile.testTime ? ' i el test' : '') + '</span>' : '<p class="small muted">Registra sessions de qualitat amb l’esforç, o fes un test, i calcularem el temps probable.</p>') +
+    (pred ? '<span class="num" style="font-size:44px;line-height:1">' + fmtTime(pred.sec) + '</span><span class="xs muted">Confiança ' + pred.conf + ' · ' + (pred.src === 'cursa' ? 'amb la teva cursa o test del ' : 'amb la teva millor sessió del ') + fmtDay(pred.date).toLowerCase() + '</span>' : '<p class="small muted">Afegeix una cursa recent o fes un test, o registra sessions amb el temps, i calcularem el temps probable.</p>') +
     '<button type="button" class="link" data-act="testSheet">' + (S.profile.testTime ? 'Actualitzar el test' : 'Fer un test de nivell') + ' ›</button></div>' +
     '<div class="card"><span class="label">Repte del mes</span><span style="font-weight:600">' + esc(ch.t) + '</span><div class="progress"><i style="width:' + (ch.done / ch.goal * 100) + '%"></i></div><span class="xs muted">' + ch.done + ' de ' + ch.goal + '</span></div>' +
     compareBlock() + '<div class="card"><span class="label">Ritme dels rodatges suaus</span>' + z2Chart() + '</div>' +

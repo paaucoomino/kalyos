@@ -10,7 +10,7 @@
    3. Afegeix una prova a tests/run-tests.js amb dades de la versió anterior.
    Abans de migrar, es guarda una còpia de les dades originals (clau «…-abans-vN»),
    i si les dades no es poden llegir, es guarden apart (clau «…-rescat») en lloc d'esborrar-les. */
-var DATA_V = 4;
+var DATA_V = 5;
 
 /* Camps numèrics del perfil i dels registres de cada dia. */
 var NUM_PROFILE = ['baseKm', 'age', 'weight', 'height', 'days', 'longDay', 'cycleLen'];
@@ -37,6 +37,17 @@ var MIGRATIONS = {
       if (isObj(l.done)) NUM_DONE.forEach(function(k){ if (k in l.done) l.done[k] = toNum(l.done[k]) || 0; });
       if (isObj(l.checkin)) NUM_CHECKIN.forEach(function(k){ if (k in l.checkin) l.checkin[k] = toNum(l.checkin[k]); });
     });
+    return d;
+  },
+  /* 4 → 5: el test de nivell (testTime, testDist) passa a ser la «cursa o test recent»
+     (recent: { dist, time, date }), que el motor de ritmes fa servir per calcular la forma actual.
+     No se'n sabia la data: es pren la de creació del pla, que n'és el límit més antic. */
+  4: function(d){
+    var p = d.profile;
+    if (!p.recent && Number(p.testTime) > 0 && Number(p.testDist) > 0){
+      p.recent = { dist: Number(p.testDist), time: Number(p.testTime), date: (d.plan && d.plan.created) || today() };
+    }
+    delete p.testTime; delete p.testDist;
     return d;
   }
 };

@@ -56,7 +56,8 @@ function buildDemo(){
   var t = today(), start = addDays(monday(t), -35);
   var rd = addDays(start, 7 * 11 + 6);
   var p = { name: 'Laia', race: '21K', raceDate: rd, goal: '1:49:00', level: 'intermedi', baseKm: 26, weight: 58, days: 4, longDay: (dow(t) + 5) % 7,
-    cycle: true, cycleLen: 29, cycleStart: addDays(t, -11), periods: [addDays(t, -69), addDays(t, -40), addDays(t, -11)], allergies: ['Fruits secs'], noNumbers: false };
+    cycle: true, cycleLen: 29, cycleStart: addDays(t, -11), periods: [addDays(t, -69), addDays(t, -40), addDays(t, -11)], allergies: ['Fruits secs'], noNumbers: false,
+    recent: { dist: 10, time: 3105, date: addDays(t, -38) } };
   var st = newData(p, { demo: true });
   S = st; st.plan = buildPlan(p, start);
   var x = 7, rnd = function(){ x = (x * 9301 + 49297) % 233280; return x / 233280; };

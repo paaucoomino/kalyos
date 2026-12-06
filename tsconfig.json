@@ -8,5 +8,5 @@
     "lib": ["es2022", "dom", "dom.iterable"],
     "skipLibCheck": true
   },
-  "files": ["js/kalyos.js", "types/globals.d.ts"]
+  "files": ["src/0-idiomes/es.js", "js/kalyos.js", "types/globals.d.ts"]
 }

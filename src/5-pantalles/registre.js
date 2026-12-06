@@ -125,7 +125,7 @@ function setStep(n){
 /* (versió antiga de vRegistre eliminada: no es feia servir) */
 function doCreate(p){
   p.periods = p.cycle && p.cycleStart ? [p.cycleStart] : [];
-  S = { v: 3, profile: p, logs: {} }; S.plan = buildPlan(p, today()); save(); weekView = null;
+  S = newData(p); S.plan = buildPlan(p, today()); save(); weekView = null;
   go('avui'); buzz(30); confetti();
   toast(isRaceGoal(p) ? 'Pla creat: ' + S.plan.n + ' setmanes fins a la cursa.' : 'Pla creat: ' + S.plan.n + ' setmanes. Es renovarà sol.');
 }

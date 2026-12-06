@@ -22,7 +22,7 @@ document.addEventListener('click', function(e){
   if (act === 'create'){
     var r = readProfile({}); if (r.errors.length) return showErr(r.errors);
     r.p.periods = r.p.cycle && r.p.cycleStart ? [r.p.cycleStart] : [];
-    S = { v: 3, profile: r.p, logs: {} }; S.plan = buildPlan(r.p, t); save(); weekView = null; go('avui'); toast('Pla creat: ' + S.plan.n + ' setmanes fins a la cursa.'); return;
+    S = newData(r.p); S.plan = buildPlan(r.p, t); save(); weekView = null; go('avui'); toast('Pla creat: ' + S.plan.n + ' setmanes fins a la cursa.'); return;
   }
   if (act === 'saveProfile'){
     var r2 = readProfile(S.profile); if (r2.errors.length) return showErr(r2.errors);
@@ -85,18 +85,21 @@ document.addEventListener('submit', function(e){
   var ans = findAnswer(v); chat.push({ q: v, id: ans ? ans.id : null }); route();
 });
 S = load();
+if (DATA_NEWER) setTimeout(function(){ toast('Les teves dades són d’una versió més nova de Kalyos. Tanca i torna a obrir l’app per actualitzar-la; mentrestant no es desaran canvis.', 'warn'); }, 600);
 if (S && S.profile && (!S.plan || S.plan.v !== 3)){ var keepCreated = S.plan; S.plan = buildPlan(S.profile, (keepCreated && keepCreated.from) || today()); S.plan.v = 3; save(); }
-v41Init();
-v42Init();
-v43Init();
+initInterface();
+initQuickActions();
+initForms();
 cloudInit();
 route();
 if ('serviceWorker' in navigator && location.protocol === 'https:'){ try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch (e) {} }
 // Exposat només per a proves automàtiques
 window.__kalyos = { buildPlan: buildPlan, paces: paces, recScore: recScore, sleepScore: sleepScore, readiness: readiness,
   DIST: DIST, PEAK: PEAK, LONGCAP: LONGCAP, LEVELS: LEVELS, DAY_INFO: DAY_INFO, SRC: SRC, MINW: MINW,
-  parseTime: parseTime, fmtPace: fmtPace, fmtTime: fmtTime, addDays: addDays, monday: monday, daysBetween: daysBetween, tr: tr };
-function v41Init(){
+  parseTime: parseTime, fmtPace: fmtPace, fmtTime: fmtTime, addDays: addDays, monday: monday, daysBetween: daysBetween, tr: tr,
+  migrateData: migrateData, DATA_V: DATA_V, scrub: scrub, reportIssue: reportIssue, errorLog: errorLog, errorReport: errorReport };
+/* Interfície: mida de lletra, indicador de pestanyes, pantalla d'entrada, gestos i avís sense connexió. */
+function initInterface(){
   applyUI();
   var tabs = $('#tabs'); if (tabs && !$('.tab-ind', tabs)){ var ind = document.createElement('span'); ind.className = 'tab-ind'; ind.setAttribute('aria-hidden', 'true'); tabs.insertBefore(ind, tabs.firstChild); }
   var seen = false; try { seen = sessionStorage.getItem('kalyos-splash') === '1'; sessionStorage.setItem('kalyos-splash', '1'); } catch (e) {}
@@ -129,7 +132,8 @@ function v41Init(){
   var upd = function(){ off.classList.toggle('hidden', navigator.onLine !== false); };
   window.addEventListener('online', function(){ upd(); toast('Tornes a tenir connexió.', 'info'); }); window.addEventListener('offline', upd); upd();
 }
-function v42Init(){
+/* Botó flotant d'accions ràpides i detalls del check-in (zona de dolor). */
+function initQuickActions(){
   var fab = $('#fab');
   if (fab){ fab.setAttribute('aria-label', 'Accions ràpides'); fab.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); handleAction('fabMenu', fab); }, true); }
   document.addEventListener('click', function(e){
@@ -159,7 +163,8 @@ function v42Init(){
   }, { passive: true });
   document.addEventListener('click', function(e){ if (swiped){ e.preventDefault(); e.stopPropagation(); swiped = false; } }, true);
 }
-function v43Init(){
+/* Formularis del perfil: mostra o amaga camps segons l'objectiu, la lesió i la salut hormonal. */
+function initForms(){
   document.addEventListener('click', function(e){
     var g = e.target.closest('[data-group="goalType"] .chip, [data-group="inj"] .chip, [data-group="repro"] .chip');
     if (g) setTimeout(function(){

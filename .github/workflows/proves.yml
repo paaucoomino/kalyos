@@ -2,7 +2,8 @@
 # Cada vegada que es puja codi (o s'obre una proposta de canvi), GitHub:
 #   1. revisa l'estil del codi (ESLint),
 #   2. comprova els tipus (TypeScript),
-#   3. comprova que js/kalyos.js està al dia i executa totes les proves al navegador.
+#   3. comprova que js/kalyos.js està al dia i executa totes les proves al navegador,
+#   4. mesura el rendiment amb Lighthouse (mínim 90 en rendiment i 100 en la resta).
 # Si alguna cosa falla, el canvi surt marcat en vermell a GitHub.
 name: Proves
 
@@ -38,3 +39,5 @@ jobs:
         run: npm run typecheck
       - name: Proves
         run: npm test
+      - name: Rendiment i qualitat (Lighthouse)
+        run: npm run lighthouse

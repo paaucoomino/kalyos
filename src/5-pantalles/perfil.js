@@ -48,6 +48,7 @@ function vPerfil(){
     '<div style="display:flex;flex-direction:column;gap:10px"><span class="label">Les teves dades</span>' +
       (demo ? '' : '<button type="button" class="btn secondary sm" data-act="export">Descarregar les meves dades</button><button type="button" class="btn secondary sm" data-act="demoStart">Veure la demostració</button>') +
       '<button type="button" class="btn danger sm" data-act="wipe">' + (demo ? 'Sortir de la demostració' : (confirmDel ? 'Toca un altre cop per esborrar-ho tot' : 'Esborrar totes les dades')) + '</button>' +
+      '<button type="button" class="link" data-act="errReport">Informe d’errors' + (errorLog().length ? ' (' + errorLog().length + ')' : '') + ' ›</button>' +
       '<p class="hint">Totes les dades es guarden només en aquest mòbil. No s’envien enlloc.</p></div>' +
-    '<div class="card"><span class="label">Sobre Kalyos</span><p class="small muted">Versió web de prova 4.5. Kalyos és una app de benestar, no un producte sanitari: no diagnostica ni tracta cap malaltia. Si tens dolor persistent, una lesió o una condició de salut, consulta un professional sanitari.</p></div></div>';
+    '<div class="card"><span class="label">Sobre Kalyos</span><p class="small muted">Versió web de prova ' + APP_V + '. Kalyos és una app de benestar, no un producte sanitari: no diagnostica ni tracta cap malaltia. Si tens dolor persistent, una lesió o una condició de salut, consulta un professional sanitari.</p></div></div>';
 }

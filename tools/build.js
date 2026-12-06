@@ -19,15 +19,31 @@ const code = files.filter(f => !packs.includes(f));
 const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
 const part = f => '\n/* ═══ ' + rel(f) + ' ═══ */\n' + fs.readFileSync(f, 'utf8').replace(/\s+$/, '') + '\n';
 
+/* Els paquets d'idioma van a part (js/idiomes/xx.min.js) i només es baixen si cal. */
 const out = '/* Kalyos · FITXER GENERAT per tools/build.js a partir de src/. No l’editis: edita src/ i torna a executar «npm run build». */\n' +
-  packs.map(part).join('') +
   '\n(function(){\n\'use strict\';\n' + code.map(part).join('') + '})();\n';
 
+/* Versions comprimides (les que carrega el navegador): menys pes, més ràpid al mòbil.
+   js/kalyos.min.js.map permet veure a quina línia de src/ correspon un error. */
+const esbuild = require('esbuild');
+const jsMin = esbuild.transformSync(out, { minify: true, target: 'es2020', sourcemap: 'external', sourcefile: 'kalyos.js', legalComments: 'none', charset: 'utf8' });
+const css = fs.readFileSync(path.join(ROOT, 'css', 'kalyos.css'), 'utf8');
+const cssMin = esbuild.transformSync(css, { loader: 'css', minify: true, charset: 'utf8', target: ['safari15', 'chrome100', 'firefox100'] });
+const outputs = [
+  [OUT, out],
+  [path.join(ROOT, 'js', 'kalyos.min.js'), jsMin.code.replace(/\s*$/, '') + '\n//# sourceMappingURL=kalyos.min.js.map\n'],
+  [path.join(ROOT, 'js', 'kalyos.min.js.map'), jsMin.map],
+  [path.join(ROOT, 'css', 'kalyos.min.css'), cssMin.code]
+].concat(packs.map(f => [path.join(ROOT, 'js', 'idiomes', path.basename(f, '.js') + '.min.js'),
+  esbuild.transformSync(fs.readFileSync(f, 'utf8'), { minify: true, target: 'es2020', legalComments: 'none', charset: 'utf8' }).code]));
+fs.mkdirSync(path.join(ROOT, 'js', 'idiomes'), { recursive: true });
+
 if (process.argv.includes('--check')) {
-  const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-  if (cur !== out) { console.error('js/kalyos.js no està al dia: executa «npm run build».'); process.exit(1); }
-  console.log('js/kalyos.js està al dia (' + files.length + ' mòduls).');
+  const stale = outputs.filter(([f, c]) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== c).map(([f]) => rel(f));
+  if (stale.length) { console.error('No està al dia: ' + stale.join(', ') + '. Executa «npm run build».'); process.exit(1); }
+  console.log('js/kalyos.js i les versions comprimides estan al dia (' + files.length + ' mòduls).');
 } else {
-  fs.writeFileSync(OUT, out);
-  console.log('Creat js/kalyos.js a partir de ' + files.length + ' mòduls (' + Math.round(out.length / 1024) + ' kB).');
+  outputs.forEach(([f, c]) => fs.writeFileSync(f, c));
+  const kb = s => Math.round(Buffer.byteLength(s) / 1024) + ' kB';
+  console.log('Creat js/kalyos.js a partir de ' + files.length + ' mòduls (' + kb(out) + '); comprimit: JS ' + kb(outputs[1][1]) + ', CSS ' + kb(cssMin.code) + ' (abans ' + kb(css) + ').');
 }

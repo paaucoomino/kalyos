@@ -16,7 +16,12 @@ function renderView(){
   if (name !== lastName) ivLog({ s: name + (arg ? '/' + arg : '') });
   lastName = name;
   if (isMain) prev = name;
-  var html = R[name](arg);
+  var html;
+  try { html = R[name](arg); }
+  catch (err){
+    reportIssue('pantalla', err);
+    html = topbar('Kalyos', 'avui') + '<div class="scroll"><div class="card warn"><h3>Aquesta pantalla no s’ha pogut obrir</h3><p class="small">Les teves dades estan bé. Hem apuntat l’error (sense dades personals) a Perfil › Informe d’errors.</p><a class="btn sm" href="#avui">Tornar a Avui</a></div></div>';
+  }
   var v = $('#view'); v.className = isMain ? '' : 'noTabs'; v.setAttribute('data-anim', reduced() ? 'none' : anim);
   if (anim === 'zoom'){ v.style.setProperty('--ox', ZO.x + 'px'); v.style.setProperty('--oy', ZO.y + 'px'); }
   ZO = null;

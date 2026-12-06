@@ -44,8 +44,6 @@ function fmtPace(s){ s = Math.round(s); return Math.floor(s / 60) + ':' + pad(s 
 function fmtTime(s){ s = Math.round(s); var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x); }
 function fmtMin(m){ m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? pad(m % 60) + ' min' : '') : m + ' min'; }
 function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function L(date){ S.logs = S.logs || {}; return S.logs[date] || (S.logs[date] = {}); }
 function Lget(date){ return (S && S.logs && S.logs[date]) || {}; }
 function avg(arr){ var a = arr.filter(function(x){ return x != null; }); return a.length ? a.reduce(function(s, x){ return s + x; }, 0) / a.length : null; }

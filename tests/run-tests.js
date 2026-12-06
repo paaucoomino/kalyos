@@ -221,6 +221,82 @@ function serve() {
   results.forEach(([id, name, ok, detail]) => { groups[name] = groups[name] || { ok: 0, ko: [] }; if (ok) groups[name].ok++; else groups[name].ko.push(id + (detail != null ? ' (' + detail + ')' : '')); });
   Object.entries(groups).forEach(([name, g]) => { check(!g.ko.length, name + ' [' + g.ok + '/' + (g.ok + g.ko.length) + ']', (process.env.ALL ? g.ko.join('; ') : g.ko.slice(0, 5).join('; ') + (g.ko.length > 5 ? ' …i ' + (g.ko.length - 5) + ' més' : ''))); });
 
+
+  console.log('6) Dades guardades i informe d\'errors');
+  {
+    const { ctx, page } = await newPage('ca');
+    // Dades d'una versió antiga (v3) amb números com a text i camps que falten
+    const old = { v: 3, profile: { name: 'Prova', race: '10K', raceDate: '2027-03-14', level: 'intermedi', days: '4', weight: '65,5', age: '32', baseKm: '20', goal: '' },
+      logs: { '2026-12-01': { done: { km: '8.2', min: '45', rpe: '5' }, checkin: { sleepH: '7.5', rhr: '' } }, 'brossa': 1 } };
+    await page.goto(base + '/index.html'); await wait(page, 500);
+    await page.evaluate(o => { localStorage.clear(); localStorage.setItem('kalyos-v3', JSON.stringify(o)); }, old);
+    await page.reload(); await wait(page, 1200);
+    const m = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kalyos-v3')); return { s, before: localStorage.getItem('kalyos-v3-abans-v' + window.__kalyos.DATA_V), V: window.__kalyos.DATA_V, hash: location.hash, view: document.querySelector('#view').innerText }; });
+    const p = m.s.profile, d = m.s.logs['2026-12-01'];
+    check(m.s.v === m.V, 'dades: les dades antigues passen a la versió actual (v' + m.V + ')', 'v=' + m.s.v);
+    check(p.weight === 65.5 && p.age === 32 && p.days === 4 && p.baseKm === 20, 'dades: els números del perfil es guarden com a números', JSON.stringify(p));
+    check(d.done.km === 8.2 && d.done.min === 45 && d.checkin.sleepH === 7.5 && d.checkin.rhr === null, 'dades: els registres es guarden com a números', JSON.stringify(d));
+    check(!('brossa' in m.s.logs) && Array.isArray(p.allergies) && p.health && Array.isArray(p.health.flags), 'dades: es creen els camps que falten i es treu el que no és vàlid');
+    check(m.before && JSON.parse(m.before).v === 3, 'dades: es guarda una còpia de les dades originals abans de migrar');
+    check((m.hash === '#avui' || m.hash === '') && m.view.indexOf('Prova') >= 0 && m.s.plan && m.s.plan.weeks.length > 0, 'dades: l\'app s\'obre amb les dades migrades', m.hash);
+    const again = await page.evaluate(() => { const K = window.__kalyos, s = JSON.parse(localStorage.getItem('kalyos-v3')); return JSON.stringify(K.migrateData(s).data) === JSON.stringify(s); });
+    check(again, 'dades: migrar dues vegades no canvia res');
+    // Dades que no es poden llegir: es guarden apart i no es perden
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem('kalyos-v3', '{"profile": trencat'); });
+    await page.reload(); await wait(page, 1000);
+    const bad = await page.evaluate(() => ({ rescue: localStorage.getItem('kalyos-v3-rescat'), demo: /demostraci/i.test(document.querySelector('#view').innerText), log: window.__kalyos.errorLog() }));
+    check(bad.rescue === '{"profile": trencat' && bad.demo, 'dades: si estan malmeses, es guarden apart i l\'app torna a començar', JSON.stringify(bad));
+    check(bad.log.some(x => x.k === 'dades-json'), 'errors: s\'apunta que les dades estaven malmeses');
+    // Dades d'una versió més nova: no s'han de sobreescriure
+    await page.evaluate(o => { localStorage.clear(); o.v = 99; localStorage.setItem('kalyos-v3', JSON.stringify(o)); }, old);
+    await page.reload(); await wait(page, 1200);
+    await page.evaluate(() => { location.hash = 'checkin'; }); await wait(page, 600);
+    await page.evaluate(() => { location.hash = 'avui'; }); await wait(page, 600);
+    const newer = await page.evaluate(() => JSON.parse(localStorage.getItem('kalyos-v3')));
+    check(newer.v === 99 && newer.profile.weight === '65,5', 'dades: les dades d\'una versió més nova no es toquen', 'v=' + newer.v);
+    // Informe d'errors: sense dades personals
+    const rep = await page.evaluate(() => {
+      const K = window.__kalyos; localStorage.removeItem('kalyos-errors');
+      try { K.buildPlan(null); } catch (e) { K.reportIssue('js', e); }
+      K.reportIssue('js', new Error('No trobo «Laia Puig» laia@exemple.cat 2026-12-06 pes 65,5 kg https://exemple.cat/x'));
+      K.reportIssue('js', new Error('No trobo «Laia Puig» laia@exemple.cat 2026-12-06 pes 65,5 kg https://exemple.cat/x'));
+      return { log: K.errorLog(), txt: K.errorReport() };
+    });
+    check(rep.log.length === 2 && rep.log[1].n === 2, 'errors: s\'apunten i els repetits es compten una sola vegada', JSON.stringify(rep.log));
+    check(!/Laia|laia@|exemple|65|2026-12-06 pes/.test(rep.log.map(x => x.m).join(' ')), 'errors: l\'informe no conté noms, correus, números ni adreces', rep.log.map(x => x.m).join(' | '));
+    check(/kalyos(\.min)?\.js:\d+/.test(rep.log[0].s), 'errors: l\'informe diu a quina línia del codi ha fallat', rep.log[0].s);
+    {
+      const pos = (/kalyos(?:\.min)?\.js:(\d+:\d+)/.exec(rep.log[0].s) || [])[1] || '';
+      let where = ''; try { where = execFileSync(process.execPath, [path.join(ROOT, 'tools', 'error-line.js'), pos], { encoding: 'utf8' }).trim(); } catch { /* sense posició */ }
+      check(/^src\/2-pla\/3-generador\.js:\d+/.test(where), 'errors: tools/error-line.js porta la línia de l\'informe al fitxer de src/', pos + ' → ' + where);
+    }
+    // Una pantalla que falla mostra un missatge en lloc de deixar l'app en blanc
+    await page.evaluate(o => { localStorage.clear(); localStorage.setItem('kalyos-v3', JSON.stringify(o)); }, old);
+    await page.reload(); await wait(page, 1200);
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kalyos-v3')); s.plan.paces = null; localStorage.setItem('kalyos-v3', JSON.stringify(s)); });
+    await page.reload(); await wait(page, 1000);
+    await page.evaluate(() => { location.hash = 'entrenar'; }); await wait(page, 800);
+    const safe = await page.evaluate(() => ({ txt: document.querySelector('#view').innerText, log: window.__kalyos.errorLog() }));
+    check(/no s’ha pogut obrir/.test(safe.txt) && safe.log.some(x => x.k === 'pantalla'), 'errors: una pantalla que falla mostra un missatge i s\'apunta', safe.txt.slice(0, 80));
+    await ctx.close();
+  }
+  {
+    // El castellà només es baixa si cal, i es carrega en canviar d'idioma
+    const { ctx, page } = await newPage('ca');
+    const loaded = [];
+    page.on('request', r => { if (/idiomes\//.test(r.url())) loaded.push(r.url()); });
+    await page.goto(base + '/index.html'); await wait(page, 800);
+    await page.locator('text=/demostraci/i').first().click(); await wait(page, 2000);
+    const before = loaded.length;
+    await page.evaluate(() => { location.hash = 'perfil'; }); await wait(page, 800);
+    await page.locator('[data-act=lang][data-v=es]').click();
+    await page.waitForFunction(() => window.KALYOS_LANG && window.KALYOS_LANG.es, null, { timeout: 10000 }).catch(() => {}); await wait(page, 800);
+    const tabs = await page.locator('#tabs').innerText();
+    check(before === 0, 'idioma: en català no es baixa el paquet de castellà', String(before));
+    check(loaded.length === 1 && /Hoy/.test(tabs) && page.errors.length === 0, 'idioma: en canviar al castellà es baixa i es tradueix l\'app', tabs.replace(/\s+/g, ' ') + ' ' + page.errors.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close(); srv.close();
   console.log('\n' + passes + ' proves correctes, ' + fails + ' fallides');
   process.exit(fails ? 1 : 0);

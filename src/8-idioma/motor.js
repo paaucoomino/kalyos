@@ -1,4 +1,11 @@
 /* Kalyos · Motor d’idioma. */
+/* Baixa el paquet d'un idioma (si encara no hi és) i després crida done. */
+function loadLang(l, done){
+  if (l === 'ca' || (window.KALYOS_LANG || {})[l]) return done();
+  var s = document.createElement('script'); s.src = 'js/idiomes/' + l + '.min.js';
+  s.onload = done; s.onerror = function(){ UI.lang = 'ca'; uiSave(); done(); toast('No s’ha pogut carregar l’idioma. Torna-ho a provar amb connexió.', 'warn'); };
+  document.head.appendChild(s);
+}
 function langPack(){ var l = UI.lang || 'ca'; return l === 'ca' ? null : ((window.KALYOS_LANG || {})[l] || null); }
 function i18nOn(){ return !!langPack(); }
 /* Dates, dies i salutacions */

@@ -1014,6 +1014,22 @@ window.KALYOS_LANG.es = {
       'El descans és quan el cos s’adapta a l’entrenament. Pots caminar o fer mobilitat suau.': 'El descanso es cuando el cuerpo se adapta al entrenamiento. Puedes caminar o hacer movilidad suave.',
       'Presentació de Kalyos': 'Presentación de Kalyos', 'Ritme per quilòmetre': 'Ritmo por kilómetro',
       'Objectiu': 'Objetivo', 'Construcció': 'Construcción', 'Específic': 'Específico', 'Posada a punt': 'Puesta a punto'
+    },
+    /* Dades i informe d'errors */
+    {
+      'Informe d’errors': 'Informe de errores', 'Informe d’errors (#)': 'Informe de errores (#)',
+      'L’app ha apuntat # problema en aquest mòbil. L’informe només diu què ha fallat al codi: no inclou el teu nom, les teves dades ni res del que has escrit, i no s’envia sol.': 'La app ha anotado # problema en este móvil. El informe solo dice qué ha fallado en el código: no incluye tu nombre, tus datos ni nada de lo que has escrito, y no se envía solo.',
+      'L’app ha apuntat # problemes en aquest mòbil. L’informe només diu què ha fallat al codi: no inclou el teu nom, les teves dades ni res del que has escrit, i no s’envia sol.': 'La app ha anotado # problemas en este móvil. El informe solo dice qué ha fallado en el código: no incluye tu nombre, tus datos ni nada de lo que has escrito, y no se envía solo.',
+      'No s’ha apuntat cap error. Si en passa algun, el veuràs aquí per poder-nos-el enviar si vols.': 'No se ha anotado ningún error. Si ocurre alguno, lo verás aquí para poder enviárnoslo si quieres.',
+      'Copiar l’informe': 'Copiar el informe', 'Esborrar-lo': 'Borrarlo', 'Informe esborrat.': 'Informe borrado.',
+      'Aquesta pantalla no s’ha pogut obrir': 'Esta pantalla no se ha podido abrir',
+      'Les teves dades estan bé. Hem apuntat l’error (sense dades personals) a Perfil › Informe d’errors.': 'Tus datos están bien. Hemos anotado el error (sin datos personales) en Perfil › Informe de errores.',
+      'Tornar a Avui': 'Volver a Hoy',
+      'No s’han pogut desar les dades: el mòbil no té prou espai.': 'No se han podido guardar los datos: el móvil no tiene suficiente espacio.',
+      'Aquest codi és d’una versió més nova de Kalyos. Actualitza l’app i torna-ho a provar.': 'Este código es de una versión más nueva de Kalyos. Actualiza la app y vuelve a probarlo.',
+      'Les teves dades són d’una versió més nova de Kalyos. Tanca i torna a obrir l’app per actualitzar-la; mentrestant no es desaran canvis.': 'Tus datos son de una versión más nueva de Kalyos. Cierra y vuelve a abrir la app para actualizarla; mientras tanto no se guardarán cambios.',
+      'Ritme a la muntanya': 'Ritmo en la montaña',
+      'A la muntanya el ritme per km no serveix: guia’t per l’esforç. Camina les pujades fortes des del principi, menja i beu cada 30–40 minuts i guarda forces per a les baixades del final.': 'En la montaña el ritmo por km no sirve: guíate por el esfuerzo. Camina las subidas fuertes desde el principio, come y bebe cada 30–40 minutos y guarda fuerzas para las bajadas del final.'
     }
   ),
   /* Començaments de frase que porten una part variable */

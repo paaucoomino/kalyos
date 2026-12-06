@@ -141,7 +141,7 @@ function handleAction(act, a){
     case 'planPick': UI.plan = a.getAttribute('data-v'); uiSave(); route(); return true;
     case 'trial': if (!UI.trial){ UI.trial = t; uiSave(); route(); confetti(); toast('Prova de 14 dies activada (simulació).'); } return true;
     case 'watch': { var b = a.getAttribute('data-v'); UI.watch = UI.watch === b ? null : b; uiSave(); route(); if (UI.watch) toast(b + ' connectat (simulació).'); return true; }
-    case 'lang': UI.lang = a.getAttribute('data-v'); uiSave(); route(); return true;
+    case 'lang': UI.lang = a.getAttribute('data-v'); uiSave(); loadLang(UI.lang, route); return true;
     case 'savePrefs': { p.diet = groupVal('pdiet') || 'omnivora'; p.trainTime = $('#p-train').value || '19:00'; p.reminderTime = $('#p-rem').value || '08:00'; var mt = {}; $$('[data-mt]').forEach(function(i){ mt[i.getAttribute('data-mt')] = i.value; }); p.mealTimes = mt; p.early = $('#p-early').checked; save(); a.classList.add('saved'); buzzOk(); toast('Preferències desades.'); setTimeout(route, 600); return true; }
     case 'saveBody': {
       var blk = bodyGoalBlocked(Object.assign({}, p, { height: $('#p-height') && $('#p-height').value ? Number($('#p-height').value) : p.height }));
@@ -156,7 +156,7 @@ function handleAction(act, a){
       openSheet('Còpia de seguretat', '<p class="small muted">Copia aquest codi i guarda’l. Per recuperar les dades en un altre mòbil, enganxa’l a sota.</p><label class="field"><textarea id="bk-code" readonly style="height:90px;font-size:11px">' + code + '</textarea></label><button type="button" class="btn sm secondary" data-act="bkCopy">Copiar el codi</button><label class="field">Importar un codi<textarea id="bk-in" style="height:70px" placeholder="Enganxa aquí el codi"></textarea></label><button type="button" class="btn sm" data-act="bkImport">Importar</button>'); return true;
     }
     case 'bkCopy': UI.lastBackup = t; uiSave(); copyText($('#bk-code').value); return true;
-    case 'bkImport': { try { var obj = JSON.parse(decodeURIComponent(escape(atob($('#bk-in').value.trim())))); if (!obj.profile) throw 0; S = obj; save(); closeSheet(); go('avui'); toast('Dades importades.'); } catch (e) { toast('El codi no és vàlid.', 'warn'); } return true; }
+    case 'bkImport': { try { var obj = JSON.parse(decodeURIComponent(escape(atob($('#bk-in').value.trim())))); var mg = migrateData(obj); if (mg.error) throw 0; if (mg.newer){ toast('Aquest codi és d’una versió més nova de Kalyos. Actualitza l’app i torna-ho a provar.', 'warn'); return true; } S = mg.data; DATA_NEWER = false; save(); closeSheet(); go('avui'); toast('Dades importades.'); } catch (e) { toast('El codi no és vàlid.', 'warn'); } return true; }
     case 'taskDone': case 'taskSkip': { var ia = IV.active; if (ia){ ia.tasks = ia.tasks || []; ia.tasks.push({ i: ia.tasks.length, ms: act === 'taskDone' ? Date.now() - (ia.taskStart || Date.now()) : null, ok: act === 'taskDone' }); ia.taskStart = Date.now(); ivSave(); buzz(15); route(); } return true; }
     case 'feedback': openSheet('La teva opinió', '<p class="small muted">Què milloraries o què no funciona? Ens ajuda moltíssim.</p><label class="field"><textarea id="fb" placeholder="Escriu aquí"></textarea></label><button type="button" class="btn" data-act="fbSend">Enviar</button>'); return true;
     case 'fbSend': { var fb = $('#fb').value.trim(); if (!fb){ toast('Escriu alguna cosa.', 'warn'); return true; } S.feedback = (S.feedback || []).concat([{ d: t, s: lastName, t: fb }]); save(); ivLog({ a: 'feedback', txt: fb }); closeSheet(); toast('Gràcies per la teva opinió!'); return true; }
@@ -193,6 +193,13 @@ function handleAction(act, a){
     case 'cloudReload': CLOUD.list = null; cloudLoad(); route(); return true;
     case 'ivCopyText': { var d = ivDataNow(); copyText(d.map(ivText).join('\n\n')); return true; }
     case 'ivCopyCsv': copyText(ivCsv(ivDataNow())); return true;
+    case 'errReport': {
+      var n = errorLog().length;
+      openSheet('Informe d’errors', n ? '<p class="small">L’app ha apuntat ' + n + (n === 1 ? ' problema' : ' problemes') + ' en aquest mòbil. L’informe només diu què ha fallat al codi: no inclou el teu nom, les teves dades ni res del que has escrit, i no s’envia sol.</p><pre class="errlog" tabindex="0">' + esc(errorReport()) + '</pre><button type="button" class="btn sm" data-act="errCopy">Copiar l’informe</button><button type="button" class="btn sm secondary" data-act="errClear">Esborrar-lo</button>' : '<p class="small">No s’ha apuntat cap error. Si en passa algun, el veuràs aquí per poder-nos-el enviar si vols.</p>');
+      return true;
+    }
+    case 'errCopy': copyText(errorReport()); return true;
+    case 'errClear': storeSet(ERR_KEY, null); closeSheet(); route(); toast('Informe esborrat.'); return true;
     case 'adjust': closeSheet(true); return false;
   }
   return false;
